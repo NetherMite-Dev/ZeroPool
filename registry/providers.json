@@ -1,0 +1,400 @@
+{
+  "version": "2026.12.26",
+  "updatedAt": "2026-12-26T21:45:00+05:30",
+  "aliases": {
+    "auto": {
+      "modality": "text",
+      "strategy": "health-weighted",
+      "description": "Balanced auto-routing across verified keyless text providers with automatic failover.",
+      "candidates": [
+        { "provider": "ovhcloud-anon", "model": "qwen-3-5-397b" },
+        { "provider": "ovhcloud-anon", "model": "gpt-oss-120b" },
+        { "provider": "kilo-gateway", "model": "auto" },
+        { "provider": "llm7-io", "model": "default" },
+        { "provider": "ai-horde-text", "model": "default" }
+      ]
+    },
+    "fast": {
+      "modality": "text",
+      "strategy": "latency-first",
+      "description": "Low-latency text routing favoring fast open-weight models and BYOK Groq if configured.",
+      "candidates": [
+        { "provider": "groq-byok", "model": "llama-3.3-70b-versatile" },
+        { "provider": "ovhcloud-anon", "model": "gpt-oss-20b" },
+        { "provider": "ovhcloud-anon", "model": "qwen-3-5-9b" },
+        { "provider": "llm7-io", "model": "default" }
+      ]
+    },
+    "vision": {
+      "modality": "vision",
+      "strategy": "health-weighted",
+      "description": "Multimodal vision-language routing across keyless and optional BYOK endpoints.",
+      "candidates": [
+        { "provider": "ovhcloud-anon", "model": "qwen3-vl-30b-a3b" },
+        { "provider": "openrouter-byok", "model": "openrouter/auto" },
+        { "provider": "pollinations-byok", "model": "openai/gpt-5.4-nano" }
+      ]
+    },
+    "image-best": {
+      "modality": "image",
+      "strategy": "health-weighted",
+      "description": "Keyless image generation routing with Pollinations Classic primary and AI Horde failover.",
+      "candidates": [
+        { "provider": "pollinations-image-classic", "model": "flux" },
+        { "provider": "pollinations-byok", "model": "flux" },
+        { "provider": "ai-horde-image", "model": "Deliberate" }
+      ]
+    },
+    "audio-best": {
+      "modality": "audio",
+      "strategy": "health-weighted",
+      "description": "Text-to-speech routing across EU-hosted keyless TTS and optional BYOK endpoints.",
+      "candidates": [
+        { "provider": "ovhcloud-anon", "model": "nvr-tts-en-us" },
+        { "provider": "pollinations-byok", "model": "nova" }
+      ]
+    },
+    "stt-best": {
+      "modality": "stt",
+      "strategy": "health-weighted",
+      "description": "Speech-to-text transcription routing.",
+      "candidates": [
+        { "provider": "ovhcloud-anon", "model": "whisper-large-v3-turbo" },
+        { "provider": "ovhcloud-anon", "model": "whisper-large-v3" },
+        { "provider": "groq-byok", "model": "whisper-large-v3-turbo" }
+      ]
+    },
+    "video-best": {
+      "modality": "video",
+      "strategy": "priority-order",
+      "description": "Video generation routing (uses BYOK Pollinations or LLM7 when configured).",
+      "candidates": [
+        { "provider": "pollinations-byok", "model": "default" },
+        { "provider": "llm7-io", "model": "default" }
+      ]
+    },
+    "embed-best": {
+      "modality": "embedding",
+      "strategy": "health-weighted",
+      "description": "OpenAI-compatible embedding routing.",
+      "candidates": [
+        { "provider": "ovhcloud-anon", "model": "bge-m3" },
+        { "provider": "ovhcloud-anon", "model": "qwen3-embedding-8b" },
+        { "provider": "pollinations-byok", "model": "openai/text-embedding-3-small" }
+      ]
+    },
+    "search-best": {
+      "modality": "search",
+      "strategy": "priority-order",
+      "description": "Keyless web search across DuckDuckGo Instant Answer and Wikipedia REST, plus SearXNG if configured.",
+      "candidates": [
+        { "provider": "searxng-public", "model": "general" },
+        { "provider": "duckduckgo-instant", "model": "instant" },
+        { "provider": "wikipedia-rest", "model": "search" }
+      ]
+    }
+  },
+  "providers": [
+    {
+      "id": "ovhcloud-anon",
+      "name": "OVHcloud AI Endpoints (Anonymous)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "authType": "keyless",
+      "placeholderKey": "unused",
+      "priority": 10,
+      "modalities": ["text", "vision", "audio", "stt", "embedding"],
+      "models": [
+        { "id": "qwen-3-5-397b", "name": "Qwen 3.5 397B", "modalities": ["text"] },
+        { "id": "gpt-oss-120b", "name": "GPT-OSS 120B", "modalities": ["text"] },
+        { "id": "gpt-oss-20b", "name": "GPT-OSS 20B", "modalities": ["text"] },
+        { "id": "qwen-3-5-9b", "name": "Qwen 3.5 9B", "modalities": ["text"] },
+        { "id": "qwen3-vl-30b-a3b", "name": "Qwen3 VL 30B A3B", "modalities": ["text", "vision"] },
+        { "id": "mistral-small-3-2-24b-instruct-2506", "name": "Mistral Small 3.2 24B", "modalities": ["text"] },
+        { "id": "Qwen3Guard-Gen-8B", "name": "Qwen3Guard Gen 8B", "modalities": ["text"], "contextWindow": 32768 },
+        { "id": "whisper-large-v3-turbo", "name": "Whisper Large v3 Turbo", "modalities": ["stt"] },
+        { "id": "whisper-large-v3", "name": "Whisper Large v3", "modalities": ["stt"] },
+        { "id": "nvr-tts-en-us", "name": "Riva TTS (EN-US)", "modalities": ["audio"] },
+        { "id": "nvr-tts-de-de", "name": "Riva TTS (DE-DE)", "modalities": ["audio"] },
+        { "id": "nvr-tts-es-es", "name": "Riva TTS (ES-ES)", "modalities": ["audio"] },
+        { "id": "nvr-tts-it-it", "name": "Riva TTS (IT-IT)", "modalities": ["audio"] },
+        { "id": "bge-m3", "name": "BGE-M3 Embeddings", "modalities": ["embedding"] },
+        { "id": "qwen3-embedding-8b", "name": "Qwen3 Embedding 8B", "modalities": ["embedding"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "2 RPM per IP without a key (400 RPM with optional free account key).",
+      "docsUrl": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "EU-hosted OpenAI-compatible inference. Zero signup required for anonymous testing."
+    },
+    {
+      "id": "pollinations-image-classic",
+      "name": "Pollinations Image (Free API Classic)",
+      "adapter": "pollinations-image-classic",
+      "baseUrl": "https://image.pollinations.ai",
+      "authType": "keyless",
+      "priority": 12,
+      "modalities": ["image"],
+      "models": [
+        { "id": "flux", "name": "Flux (Classic Keyless)", "modalities": ["image"] }
+      ],
+      "healthCheckPath": "/",
+      "rateLimitNote": "No key, no sign-in. 1 image per 45 seconds per IP, scaled to fit 768x768.",
+      "docsUrl": "https://gen.pollinations.ai/docs",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Classic zero-login image endpoint. For higher resolution or text/audio/video/embeddings, configure pollinations-byok."
+    },
+    {
+      "id": "ai-horde-image",
+      "name": "AI Horde (Image Workers)",
+      "adapter": "ai-horde-image",
+      "baseUrl": "https://aihorde.net/api/v2",
+      "authType": "keyless",
+      "placeholderKey": "0000000000",
+      "priority": 25,
+      "modalities": ["image"],
+      "models": [
+        { "id": "Deliberate", "name": "Deliberate (SD)", "modalities": ["image"] },
+        { "id": "ICBINP - I Can't Believe It's Not Photography", "name": "ICBINP", "modalities": ["image"] },
+        { "id": "AlbedoBase XL (SDXL)", "name": "AlbedoBase XL", "modalities": ["image"] }
+      ],
+      "healthCheckPath": "/status/heartbeat",
+      "rateLimitNote": "Anonymous key 0000000000 supported with volunteer queue (lower priority).",
+      "docsUrl": "https://aihorde.net/docs/image/",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Community volunteer GPU network. Async submit + poll handled automatically by the adapter."
+    },
+    {
+      "id": "ai-horde-text",
+      "name": "AI Horde (Text Workers)",
+      "adapter": "ai-horde-text",
+      "baseUrl": "https://aihorde.net/api/v2",
+      "authType": "keyless",
+      "placeholderKey": "0000000000",
+      "priority": 35,
+      "modalities": ["text"],
+      "models": [
+        { "id": "default", "name": "Any Available Horde Worker", "modalities": ["text"] }
+      ],
+      "healthCheckPath": "/status/heartbeat",
+      "rateLimitNote": "Anonymous key 0000000000 supported with volunteer queue (lower priority).",
+      "docsUrl": "https://aihorde.net/",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Best-effort decentralized fallback for text completions."
+    },
+    {
+      "id": "kilo-gateway",
+      "name": "Kilo Gateway (Free Tier)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "authType": "keyless",
+      "placeholderKey": "unused",
+      "priority": 18,
+      "modalities": ["text"],
+      "models": [
+        { "id": "auto", "name": "Kilo Free Auto", "modalities": ["text"], "contextWindow": 1000000 }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Keyless free model access listed at up to ~200 req/hr depending on active free models.",
+      "docsUrl": "https://kilo.ai/gateway",
+      "lastVerified": "2026-12-26",
+      "status": "experimental",
+      "notes": "Universal OpenAI-compatible gateway. Some models require a Kilo key; auto-routes cleanly when healthy."
+    },
+    {
+      "id": "llm7-io",
+      "name": "LLM7.io",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.llm7.io/v1",
+      "authType": "keyless",
+      "placeholderKey": "unused",
+      "priority": 20,
+      "modalities": ["text", "image", "video"],
+      "models": [
+        { "id": "default", "name": "LLM7 Default", "modalities": ["text"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Small anonymous allowance without account (~10 RPM reported); free token raises limits.",
+      "docsUrl": "https://github.com/chigwell/llm7.io",
+      "lastVerified": "2026-12-26",
+      "status": "experimental",
+      "notes": "OpenAI-compatible gateway covering text, image, and video endpoints."
+    },
+    {
+      "id": "duckduckgo-instant",
+      "name": "DuckDuckGo Instant Answer",
+      "adapter": "duckduckgo-search",
+      "baseUrl": "https://api.duckduckgo.com",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["search"],
+      "models": [
+        { "id": "instant", "name": "Instant Answers & Topics", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/?q=test&format=json&no_html=1",
+      "rateLimitNote": "No key required. Instant answers/abstracts only (not full SERP).",
+      "docsUrl": "https://duckduckgo.com/api",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Fast keyless entity/summary lookup."
+    },
+    {
+      "id": "wikipedia-rest",
+      "name": "Wikipedia Search API",
+      "adapter": "wikipedia-search",
+      "baseUrl": "https://en.wikipedia.org/w/api.php",
+      "authType": "keyless",
+      "priority": 20,
+      "modalities": ["search"],
+      "models": [
+        { "id": "search", "name": "Wikipedia Full-Text Search", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "?action=query&list=search&srsearch=test&srlimit=1&format=json",
+      "rateLimitNote": "No key required. Respect Wikimedia User-Agent policy and moderate rates.",
+      "docsUrl": "https://www.mediawiki.org/wiki/API:Search",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Reliable keyless encyclopedic knowledge search."
+    },
+    {
+      "id": "searxng-public",
+      "name": "SearXNG JSON Instance",
+      "adapter": "searxng-search",
+      "baseUrl": "https://searx.be",
+      "authType": "keyless",
+      "priority": 10,
+      "modalities": ["search"],
+      "models": [
+        { "id": "general", "name": "Web Metasearch", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/search?q=test&format=json",
+      "rateLimitNote": "Public instances often disable JSON or throttle aggressively. Self-host SearXNG for best reliability.",
+      "docsUrl": "https://docs.searxng.org/dev/search_api.html",
+      "lastVerified": "2026-12-26",
+      "status": "experimental",
+      "notes": "Replace baseUrl in dashboard or env with your own SearXNG instance for full SERP coverage."
+    },
+    {
+      "id": "ollama-local",
+      "name": "Ollama (Local Zero-Key)",
+      "adapter": "openai-compatible",
+      "baseUrl": "http://localhost:11434/v1",
+      "authType": "local-no-key",
+      "placeholderKey": "ollama",
+      "priority": 5,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [
+        { "id": "llama3.2", "name": "Llama 3.2 (Local)", "modalities": ["text"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unlimited local inference (enabled via ALLOW_LOCAL_PROVIDERS=true).",
+      "docsUrl": "https://ollama.com/",
+      "lastVerified": "2026-12-26",
+      "status": "disabled",
+      "notes": "Set ALLOW_LOCAL_PROVIDERS=true to probe and route to local Ollama."
+    },
+    {
+      "id": "lmstudio-local",
+      "name": "LM Studio (Local Zero-Key)",
+      "adapter": "openai-compatible",
+      "baseUrl": "http://localhost:1234/v1",
+      "authType": "local-no-key",
+      "placeholderKey": "lm-studio",
+      "priority": 6,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [
+        { "id": "local-model", "name": "Active LM Studio Model", "modalities": ["text"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unlimited local inference (enabled via ALLOW_LOCAL_PROVIDERS=true).",
+      "docsUrl": "https://lmstudio.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "disabled",
+      "notes": "Set ALLOW_LOCAL_PROVIDERS=true to probe and route to local LM Studio server."
+    },
+    {
+      "id": "pollinations-byok",
+      "name": "Pollinations Unified API (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://gen.pollinations.ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "POLLINATIONS_API_KEY",
+      "priority": 8,
+      "modalities": ["text", "vision", "image", "audio", "stt", "video", "embedding"],
+      "models": [
+        { "id": "openai/gpt-5.4-nano", "name": "GPT-5.4 Nano (via Pollinations)", "modalities": ["text", "vision"] },
+        { "id": "openai/text-embedding-3-small", "name": "Text Embedding 3 Small", "modalities": ["embedding"] },
+        { "id": "flux", "name": "Flux", "modalities": ["image"] },
+        { "id": "nova", "name": "Nova Voice TTS", "modalities": ["audio"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Requires free/paid Pollinations key from enter.pollinations.ai.",
+      "docsUrl": "https://gen.pollinations.ai/docs",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Optional BYOK slot unlocking text, audio, video, high-res image, and embeddings."
+    },
+    {
+      "id": "groq-byok",
+      "name": "Groq (Optional Free-Tier BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "GROQ_API_KEY",
+      "priority": 4,
+      "modalities": ["text", "stt"],
+      "models": [
+        { "id": "llama-3.3-70b-versatile", "name": "Llama 3.3 70B Versatile", "modalities": ["text"] },
+        { "id": "whisper-large-v3-turbo", "name": "Whisper Large v3 Turbo", "modalities": ["stt"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Free tier with email signup; ultra-fast token throughput.",
+      "docsUrl": "https://console.groq.com/docs",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Optional BYOK slot for ultra-fast chat and Whisper transcription."
+    },
+    {
+      "id": "openrouter-byok",
+      "name": "OpenRouter (Optional Free-Tier BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "authType": "byok-optional",
+      "envKeyName": "OPENROUTER_API_KEY",
+      "priority": 9,
+      "modalities": ["text", "vision"],
+      "models": [
+        { "id": "openrouter/auto", "name": "OpenRouter Auto", "modalities": ["text", "vision"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Free tier models available (daily limits apply, e.g., ~50 req/day on free models).",
+      "docsUrl": "https://openrouter.ai/docs",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Optional BYOK slot aggregating dozens of free and paid models."
+    },
+    {
+      "id": "nvidia-nim-byok",
+      "name": "NVIDIA NIM (Optional Free-Tier BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "authType": "byok-optional",
+      "envKeyName": "NVIDIA_API_KEY",
+      "priority": 11,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [
+        { "id": "meta/llama-3.1-70b-instruct", "name": "Llama 3.1 70B Instruct", "modalities": ["text"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Free developer tier via email signup at build.nvidia.com.",
+      "docsUrl": "https://build.nvidia.com/",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Optional BYOK slot with broad open-weight model catalog."
+    }
+  ]
+}

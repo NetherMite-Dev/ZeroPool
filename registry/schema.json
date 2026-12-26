@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ZeroPool Provider Registry",
+  "type": "object",
+  "required": ["version", "updatedAt", "aliases", "providers"],
+  "properties": {
+    "version": { "type": "string" },
+    "updatedAt": { "type": "string" },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["modality", "strategy", "candidates"],
+        "properties": {
+          "modality": {
+            "type": "string",
+            "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search"]
+          },
+          "strategy": {
+            "type": "string",
+            "enum": ["health-weighted", "latency-first", "priority-order", "round-robin"]
+          },
+          "description": { "type": "string" },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["provider", "model"],
+              "properties": {
+                "provider": { "type": "string" },
+                "model": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "adapter",
+          "baseUrl",
+          "authType",
+          "modalities",
+          "models",
+          "rateLimitNote",
+          "docsUrl",
+          "lastVerified",
+          "status"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "adapter": {
+            "type": "string",
+            "enum": [
+              "openai-compatible",
+              "pollinations-image-classic",
+              "ai-horde-image",
+              "ai-horde-text",
+              "duckduckgo-search",
+              "searxng-search",
+              "wikipedia-search"
+            ]
+          },
+          "baseUrl": { "type": "string" },
+          "authType": {
+            "type": "string",
+            "enum": ["keyless", "local-no-key", "byok-optional"]
+          },
+          "placeholderKey": { "type": "string" },
+          "priority": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "modalities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search"]
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "modalities"],
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "modalities": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "contextWindow": { "type": "integer" }
+              }
+            }
+          },
+          "healthCheckPath": { "type": "string" },
+          "rateLimitNote": { "type": "string" },
+          "docsUrl": { "type": "string" },
+          "envKeyName": { "type": "string" },
+          "lastVerified": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["active", "degraded", "experimental", "disabled"]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

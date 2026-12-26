@@ -1,0 +1,25 @@
+services:
+  zeropool:
+    build: .
+    container_name: zeropool
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      PORT: "8787"
+      HOST: "0.0.0.0"
+      DATA_DIR: "/app/data"
+      ADMIN_TOKEN: "${ADMIN_TOKEN:-change-me-in-production}"
+      ENCRYPTION_SECRET: "${ENCRYPTION_SECRET:-}"
+      REGISTRY_PATH: "/app/registry/providers.json"
+      REGISTRY_REMOTE_URL: "${REGISTRY_REMOTE_URL:-https://raw.githubusercontent.com/NetherMite-Dev/ZeroPool/main/registry/providers.json}"
+      REGISTRY_SYNC_INTERVAL_MS: "${REGISTRY_SYNC_INTERVAL_MS:-21600000}"
+      HEALTH_PROBE_INTERVAL_MS: "${HEALTH_PROBE_INTERVAL_MS:-300000}"
+      REQUEST_TIMEOUT_MS: "${REQUEST_TIMEOUT_MS:-45000}"
+      ALLOW_LOCAL_PROVIDERS: "${ALLOW_LOCAL_PROVIDERS:-false}"
+    volumes:
+      - zeropool_data:/app/data
+      - ./registry:/app/registry:ro
+
+volumes:
+  zeropool_data:

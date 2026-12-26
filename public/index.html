@@ -3,783 +3,1428 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroPool — Self-Hosted Keyless AI Gateway</title>
+  <title>ZeroPool v2 — Self-Hosted Multimodal AI Provider Pool</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --surface: #12161c;
-      --surface-2: #191f28;
-      --border: #252d38;
-      --text: #eef2f6;
-      --muted: #93a0b2;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --info: #38bdf8;
-      --radius: 8px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #0b0e13;
+      --surface: #121720;
+      --elevated: #181f2b;
+      --border: #232c3b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #34d399;
+      --accent-dim: rgba(52, 211, 153, 0.14);
+      --blue: #60a5fa;
+      --blue-dim: rgba(96, 165, 250, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-dim: rgba(248, 113, 113, 0.14);
+      --purple: #c084fc;
+      --purple-dim: rgba(192, 132, 252, 0.14);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; }
+
     body {
+      margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-sans);
+      font-family: var(--sans);
       font-size: 14px;
       line-height: 1.5;
-      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .mono { font-family: var(--font-mono); font-size: 12px; }
-    button, input, select, textarea { font-family: inherit; font-size: 13px; }
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+
+    :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-    .shell { display: flex; min-height: 100vh; }
-    .sidebar {
-      width: 224px;
-      flex-shrink: 0;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 20px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
     }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 4px 10px 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 10px;
+      gap: 12px;
     }
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: var(--accent);
-      color: #041b11;
-      font-weight: 800;
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #2563eb);
       display: grid;
       place-items: center;
-      font-size: 14px;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      letter-spacing: -0.5px;
     }
-    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-    .brand span { font-size: 11px; color: var(--muted); display: block; }
-    .nav-btn {
-      width: 100%;
-      min-height: 38px;
-      text-align: left;
-      background: transparent;
-      border: 1px solid transparent;
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .sub {
+      font-size: 12px;
       color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
     }
-    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
-    .nav-btn.active {
-      background: var(--surface-2);
+
+    .version-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      background: var(--elevated);
+      color: var(--text);
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: #222b3a;
+      border-color: #36445a;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #06281c;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #2cc48c;
+    }
+
+    button.danger {
+      background: var(--red-dim);
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    button.danger:hover {
+      background: rgba(248, 113, 113, 0.24);
+    }
+
+    button.sm {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi .value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+    }
+
+    nav.tabs button {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+    }
+
+    nav.tabs button:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    nav.tabs button.active {
+      background: var(--elevated);
       color: var(--text);
       border-color: var(--border);
       font-weight: 600;
     }
-    .main { flex: 1; padding: 28px 32px; max-width: 1200px; }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
+
+    .panel {
+      display: none;
     }
-    .topbar h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
-    .btn {
-      min-height: 36px;
-      padding: 6px 14px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      cursor: pointer;
-      font-weight: 500;
-      transition: background-color 120ms ease, border-color 120ms ease;
+
+    .panel.active {
+      display: block;
     }
-    .btn:hover { border-color: #3a4657; }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #03170e;
-      font-weight: 600;
-    }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-danger { color: #fca5a5; border-color: #4c1d1d; background: #1f1214; }
-    .btn-danger:hover { border-color: var(--danger); }
-    .grid-kpi {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
+      margin-bottom: 16px;
     }
-    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .kpi-value { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    table { width: 100%; border-collapse: collapse; }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .chip.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
     th, td {
       padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
       text-align: left;
-      vertical-align: middle;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+
+    th {
+      background: var(--elevated);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
     tr:last-child td { border-bottom: none; }
+
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--muted);
+      white-space: nowrap;
     }
-    .badge.ok { color: #6ee7b7; border-color: #065f46; background: #052e23; }
-    .badge.warn { color: #fcd34d; border-color: #78350f; background: #2b1a07; }
-    .badge.err { color: #fca5a5; border-color: #7f1d1d; background: #2a1012; }
-    .badge.info { color: #7dd3fc; border-color: #0c4a6e; background: #082436; }
-    .input, select, textarea {
+
+    .b-green { background: var(--accent-dim); color: var(--accent); }
+    .b-blue { background: var(--blue-dim); color: var(--blue); }
+    .b-amber { background: var(--amber-dim); color: var(--amber); }
+    .b-red { background: var(--red-dim); color: var(--red); }
+    .b-purple { background: var(--purple-dim); color: var(--purple); }
+    .b-gray { background: #1f2735; color: var(--muted); }
+
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .muted { color: var(--muted); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .mod-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .health-bar {
+      width: 72px;
+      height: 6px;
+      background: #1f2735;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .health-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .scope-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 10px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      padding: 8px 10px;
-      min-height: 36px;
-      width: 100%;
+      border-radius: 7px;
     }
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .scopes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
-    .scope-chip {
+
+    .scope-grid label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      gap: 5px;
+      color: var(--text);
+      font-size: 12px;
       cursor: pointer;
-      font-size: 12px;
     }
-    pre {
-      background: var(--bg);
+
+    pre.code {
+      background: #080b0f;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
+      border-radius: 8px;
+      padding: 14px;
       overflow-x: auto;
-      font-family: var(--font-mono);
+      font-family: var(--mono);
       font-size: 12px;
-      line-height: 1.5;
-      color: #d1d9e6;
+      line-height: 1.55;
+      margin: 0;
+      color: #dbeafe;
     }
-    .login-wrap {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-    .login-card { width: 100%; max-width: 400px; }
-    .notice {
-      background: #06291f;
-      border: 1px solid #065f46;
-      color: #a7f3d0;
+
+    .banner {
       padding: 12px 14px;
-      border-radius: 6px;
-      margin-bottom: 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
-    .error-banner {
-      background: #2a1012;
-      border: 1px solid #7f1d1d;
-      color: #fecaca;
-      padding: 10px 12px;
+
+    .banner.success {
+      background: var(--accent-dim);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--accent);
+    }
+
+    .banner.error {
+      background: var(--red-dim);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--red);
+    }
+
+    .alias-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .alias-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alias-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chain-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .chain-step {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
       border-radius: 6px;
-      margin-bottom: 14px;
-      display: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
     }
-    .table-wrap { overflow-x: auto; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .muted { color: var(--muted); }
-    .mt-16 { margin-top: 16px; }
-    .mb-12 { margin-bottom: 12px; }
-    .bar-track { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
-    @media (max-width: 820px) {
-      .shell { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 10px; }
-      .brand { display: none; }
-      .nav-btn { width: auto; white-space: nowrap; }
-      .main { padding: 18px 16px; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
     }
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; animation: none !important; }
-    }
+
+    .toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div id="loginView" class="login-wrap">
-    <div class="card login-card">
-      <div class="brand" style="border:none;padding:0 0 14px;margin:0">
-        <div class="brand-mark">Z</div>
-        <div><h1>ZeroPool</h1><span>Self-Hosted Keyless AI Gateway</span></div>
-      </div>
-      <p class="muted mb-12">Enter your <span class="mono">ADMIN_TOKEN</span> to manage API keys, providers, and live logs.</p>
-      <div id="loginError" class="error-banner"></div>
-      <label class="kpi-label" for="adminTokenInput">Admin Token</label>
-      <input id="adminTokenInput" class="input mb-12" type="password" placeholder="Paste ADMIN_TOKEN" autocomplete="off" />
-      <button id="loginBtn" class="btn btn-primary" style="width:100%">Unlock Dashboard</button>
-    </div>
-  </div>
-
-  <div id="appView" class="shell" style="display:none">
-    <aside class="sidebar" aria-label="Dashboard navigation">
+  <div class="shell">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">Z</div>
-        <div><h1>ZeroPool</h1><span id="regBadge" class="mono">v—</span></div>
-      </div>
-      <button class="nav-btn active" data-tab="overview">Overview</button>
-      <button class="nav-btn" data-tab="keys">API Keys</button>
-      <button class="nav-btn" data-tab="providers">Providers & BYOK</button>
-      <button class="nav-btn" data-tab="logs">Request Logs</button>
-      <button class="nav-btn" data-tab="playground">Playground</button>
-      <div style="flex:1"></div>
-      <button id="logoutBtn" class="nav-btn">Sign Out</button>
-    </aside>
-
-    <main class="main">
-      <div class="topbar">
-        <h2 id="pageTitle">Overview</h2>
-        <div class="actions">
-          <button id="probeBtn" class="btn">Probe Providers</button>
-          <button id="syncBtn" class="btn">Sync Registry</button>
-          <button id="refreshBtn" class="btn btn-primary">Refresh</button>
+        <div class="logo">ZP</div>
+        <div>
+          <h1>ZeroPool <span class="version-pill">v2.0</span></h1>
+          <div class="sub" id="registryMeta">Self-hosted multimodal AI provider pool</div>
         </div>
       </div>
+      <div class="top-actions">
+        <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token" style="width:170px;" />
+        <button id="btnConnect" class="primary">Connect</button>
+        <button id="btnSync">Sync Registry</button>
+        <button id="btnProbe">Probe Pool</button>
+        <button id="btnClearCache">Clear Cache</button>
+      </div>
+    </header>
 
-      <div id="globalNotice" class="notice" style="display:none"></div>
-      <div id="globalError" class="error-banner"></div>
+    <div id="authNotice" class="banner error hidden">
+      <span id="authNoticeText">Enter your ZEROPOOL_ADMIN_TOKEN to connect to the admin API.</span>
+    </div>
 
-      <section id="tab-overview" class="panel active">
-        <div class="grid-kpi" id="kpiGrid"></div>
-        <div class="form-row">
-          <div class="card">
-            <h3 class="mb-12" style="font-size:15px">Quickstart (OpenAI SDK)</h3>
-            <pre id="quickstartCode"></pre>
+    <section class="kpi-grid" aria-label="Pool metrics">
+      <div class="kpi">
+        <div class="label">Pool Health</div>
+        <div class="value" id="kpiHealth">-</div>
+        <div class="meta" id="kpiHealthMeta">Healthy / Total providers</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Registry Mix</div>
+        <div class="value" id="kpiMix">-</div>
+        <div class="meta" id="kpiMixMeta">Keyless / Local / BYOK</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Total Requests</div>
+        <div class="value" id="kpiReqs">-</div>
+        <div class="meta" id="kpiReqsMeta">24h volume</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Avg Latency</div>
+        <div class="value" id="kpiLatency">-</div>
+        <div class="meta" id="kpiLatencyMeta">Across successful calls</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Response Cache</div>
+        <div class="value" id="kpiCache">-</div>
+        <div class="meta" id="kpiCacheMeta">Hits / Misses / Entries</div>
+      </div>
+      <div class="kpi">
+        <div class="label">API Keys</div>
+        <div class="value" id="kpiKeys">-</div>
+        <div class="meta" id="kpiKeysMeta">Active / Total scoped keys</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="active" data-tab="providers" role="tab">Providers</button>
+      <button data-tab="aliases" role="tab">Smart Aliases</button>
+      <button data-tab="keys" role="tab">API Keys</button>
+      <button data-tab="playground" role="tab">Playground</button>
+      <button data-tab="quickstart" role="tab">Quickstart</button>
+      <button data-tab="logs" role="tab">Request Logs</button>
+    </nav>
+
+    <!-- PROVIDERS TAB -->
+    <section id="tab-providers" class="panel active">
+      <div class="toolbar">
+        <div class="filter-group">
+          <input id="providerSearch" type="text" placeholder="Search provider, model, adapter..." style="width:240px;" />
+          <select id="modalityFilter" aria-label="Filter by modality">
+            <option value="">All modalities</option>
+            <option value="text">text</option>
+            <option value="vision">vision</option>
+            <option value="image">image</option>
+            <option value="audio">audio</option>
+            <option value="stt">stt</option>
+            <option value="video">video</option>
+            <option value="embedding">embedding</option>
+            <option value="search">search</option>
+            <option value="reader">reader</option>
+          </select>
+          <button class="chip active" data-auth="">All</button>
+          <button class="chip" data-auth="keyless">Keyless</button>
+          <button class="chip" data-auth="local-no-key">Local</button>
+          <button class="chip" data-auth="byok-optional">BYOK</button>
+          <button class="chip" data-auth="custom">Custom</button>
+        </div>
+        <button id="btnToggleCustomForm" class="primary">+ Add Custom Provider</button>
+      </div>
+
+      <div id="customProviderCard" class="card hidden">
+        <h2>Add Custom OpenAI-Compatible Provider</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="cpId">Provider ID (lowercase slug)</label>
+            <input id="cpId" type="text" placeholder="my-vllm-box" />
           </div>
-          <div class="card">
-            <h3 class="mb-12" style="font-size:15px">Traffic by Modality</h3>
-            <div id="modalityChart" class="muted">No requests logged yet.</div>
+          <div class="field">
+            <label for="cpName">Display Name</label>
+            <input id="cpName" type="text" placeholder="My Home GPU Server" />
+          </div>
+          <div class="field">
+            <label for="cpBaseUrl">OpenAI-Compatible Base URL</label>
+            <input id="cpBaseUrl" type="url" placeholder="https://example.com/v1" />
+          </div>
+          <div class="field">
+            <label for="cpAuthType">Auth Type</label>
+            <select id="cpAuthType">
+              <option value="keyless">keyless</option>
+              <option value="local-no-key">local-no-key</option>
+              <option value="byok-optional">byok-optional</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cpModel">Default Model ID</label>
+            <input id="cpModel" type="text" placeholder="llama-3.3-70b" />
+          </div>
+          <div class="field">
+            <label for="cpByok">Optional API Key (encrypted at rest)</label>
+            <input id="cpByok" type="password" placeholder="Optional" />
           </div>
         </div>
-      </section>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Modalities</label>
+          <div class="scope-grid" id="cpModalities"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnSaveCustomProvider" class="primary">Save Custom Provider</button>
+          <button id="btnCancelCustomProvider">Cancel</button>
+        </div>
+      </div>
 
-      <section id="tab-keys" class="panel">
-        <div class="card mb-12">
-          <h3 class="mb-12" style="font-size:15px">Create Scoped API Key</h3>
-          <div class="form-row">
-            <div>
-              <label class="kpi-label" for="keyName">Key Name</label>
-              <input id="keyName" class="input" placeholder="e.g. Local App, Coding Agent" />
-            </div>
-            <div>
-              <label class="kpi-label" for="keyRpm">RPM Limit</label>
-              <input id="keyRpm" class="input tabular" type="number" value="60" min="1" />
-            </div>
-            <div>
-              <label class="kpi-label" for="keyRpd">Daily Limit</label>
-              <input id="keyRpd" class="input tabular" type="number" value="2000" min="1" />
-            </div>
-            <div>
-              <label class="kpi-label" for="keyQuota">Monthly Quota (0 = unlimited)</label>
-              <input id="keyQuota" class="input tabular" type="number" value="50000" min="0" />
-            </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Auth / Adapter</th>
+              <th>Modalities</th>
+              <th>Health</th>
+              <th>BYOK / Endpoint</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="providersBody">
+            <tr><td colspan="6" class="muted">Connect with your admin token to load providers.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALIASES TAB -->
+    <section id="tab-aliases" class="panel">
+      <div class="card">
+        <h2>Smart Routing Aliases</h2>
+        <p class="muted" style="margin:0 0 14px;">
+          Pass any alias as the <span class="mono">model</span> parameter. ZeroPool automatically routes across healthy candidates, triggers circuit breakers on errors, and supports parallel hedged racing on <span class="mono">race</span> aliases or via <span class="mono">X-ZeroPool-Race: true</span>.
+        </p>
+        <div class="alias-grid" id="aliasesGrid"></div>
+      </div>
+    </section>
+
+    <!-- API KEYS TAB -->
+    <section id="tab-keys" class="panel">
+      <div id="newKeyBanner" class="banner success hidden">
+        <div>
+          <strong>New API Key Created (copy now — shown once):</strong>
+          <div class="mono" id="newKeyValue" style="margin-top:4px; font-size:13px;"></div>
+        </div>
+        <button id="btnCopyNewKey" class="sm primary">Copy Key</button>
+      </div>
+
+      <div class="card">
+        <h2>Create Scoped API Key</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="keyName">Key Name</label>
+            <input id="keyName" type="text" placeholder="Claude Code / Production App" />
           </div>
-          <div class="kpi-label">Allowed Modalities</div>
-          <div id="keyScopes" class="scopes"></div>
-          <button id="createKeyBtn" class="btn btn-primary">Generate Key</button>
-        </div>
-
-        <div class="card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th><th>Prefix</th><th>Scopes</th><th>Limits</th><th>Usage</th><th>Status</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="keysTbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab-providers" class="panel">
-        <div class="card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Provider</th><th>Auth</th><th>Modalities</th><th>Health</th><th>Latency</th><th>BYOK / Override</th><th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="providersTbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab-logs" class="panel">
-        <div class="card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th><th>Modality</th><th>Requested</th><th>Routed To</th><th>Status</th><th>Attempts</th><th>Latency</th>
-              </tr>
-            </thead>
-            <tbody id="logsTbody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="tab-playground" class="panel">
-        <div class="card">
-          <div class="form-row">
-            <div>
-              <label class="kpi-label" for="pgModality">Modality</label>
-              <select id="pgModality">
-                <option value="text">Text / Chat</option>
-                <option value="image">Image Generation</option>
-                <option value="search">Web Search</option>
-                <option value="embedding">Embeddings</option>
-              </select>
-            </div>
-            <div>
-              <label class="kpi-label" for="pgModel">Alias or provider/model</label>
-              <input id="pgModel" class="input mono" value="auto" />
-            </div>
+          <div class="field">
+            <label for="keyRpm">RPM Limit</label>
+            <input id="keyRpm" type="number" value="60" min="1" max="10000" />
           </div>
-          <label class="kpi-label" for="pgInput">Prompt / Query</label>
-          <textarea id="pgInput" rows="3" placeholder="Say hello in one sentence."></textarea>
-          <div class="actions mt-16">
-            <button id="pgRunBtn" class="btn btn-primary">Send Request</button>
-            <span id="pgMeta" class="muted mono"></span>
+          <div class="field">
+            <label for="keyRpd">RPD Limit</label>
+            <input id="keyRpd" type="number" value="2000" min="1" max="1000000" />
           </div>
-          <pre id="pgOutput" class="mt-16" style="min-height:120px">Response will appear here.</pre>
-          <div id="pgImageWrap" class="mt-16"></div>
+          <div class="field">
+            <label for="keyQuota">Monthly Quota (0 = unlimited)</label>
+            <input id="keyQuota" type="number" value="0" min="0" max="10000000" />
+          </div>
         </div>
-      </section>
-    </main>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Allowed Modality Scopes</label>
+          <div class="scope-grid" id="keyScopes"></div>
+        </div>
+        <button id="btnCreateKey" class="primary">Generate API Key</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name / Prefix</th>
+              <th>Scopes</th>
+              <th>Limits (RPM / RPD)</th>
+              <th>Usage</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="keysBody">
+            <tr><td colspan="6" class="muted">No keys loaded.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PLAYGROUND TAB -->
+    <section id="tab-playground" class="panel">
+      <div class="card">
+        <h2>Multimodal Playground</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="pgModality">Modality</label>
+            <select id="pgModality">
+              <option value="text">Chat / Text (/v1/chat/completions)</option>
+              <option value="reader">Web Reader (/v1/reader — URL to Markdown)</option>
+              <option value="search">Web & Research Search (/v1/search)</option>
+              <option value="image">Image Generation (/v1/images/generations)</option>
+              <option value="audio">Text-to-Speech (/v1/audio/speech)</option>
+              <option value="embedding">Embeddings (/v1/embeddings)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pgModel">Model or Alias</label>
+            <input id="pgModel" type="text" value="auto" placeholder="auto, fast, coding, reader-best, search-papers..." />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <label style="display:flex; align-items:center; gap:7px; cursor:pointer; padding:7px 0;">
+              <input id="pgRace" type="checkbox" />
+              <span>Parallel Hedged Race (fastest of top 2)</span>
+            </label>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="pgInput" id="pgInputLabel">Prompt / Query / URL</label>
+          <textarea id="pgInput" rows="3" placeholder="Ask anything, enter a search query, or paste a URL for reader mode..."></textarea>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button id="btnRunPg" class="primary">Run Request</button>
+          <span id="pgMeta" class="mono muted"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Response</h2>
+        <div id="pgVisual" style="margin-bottom:12px;"></div>
+        <pre class="code" id="pgOutput">Run a request to inspect the live response and routing headers.</pre>
+      </div>
+    </section>
+
+    <!-- QUICKSTART TAB -->
+    <section id="tab-quickstart" class="panel">
+      <div class="card">
+        <h2>Drop-in SDK & CLI Quickstart</h2>
+        <div class="filter-group" style="margin-bottom:12px;">
+          <button class="chip active" data-qs="openai-js">OpenAI JS/TS</button>
+          <button class="chip" data-qs="python">Python</button>
+          <button class="chip" data-qs="claude">Claude Code / Anthropic</button>
+          <button class="chip" data-qs="curl">cURL (Chat + Reader + Search)</button>
+          <button class="chip" data-qs="cli">ZeroPool CLI</button>
+        </div>
+        <div style="position:relative;">
+          <button id="btnCopyQs" class="sm" style="position:absolute; top:10px; right:10px;">Copy</button>
+          <pre class="code" id="qsCode"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGS TAB -->
+    <section id="tab-logs" class="panel">
+      <div class="toolbar">
+        <h2 style="margin:0; font-size:15px;">Recent Gateway Requests</h2>
+        <button id="btnRefreshLogs">Refresh Logs</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Modality</th>
+              <th>Provider / Model</th>
+              <th>Status</th>
+              <th>Latency</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="6" class="muted">No logs loaded.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const MODALITIES = ["text", "vision", "image", "audio", "stt", "video", "embedding", "search"];
-    const TITLES = {
-      overview: "Overview",
-      keys: "API Keys",
-      providers: "Providers & BYOK",
-      logs: "Request Logs",
-      playground: "Playground"
+    const ALL_MODALITIES = ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"];
+    const state = {
+      token: localStorage.getItem("zeropool_admin_token") || "",
+      providers: [],
+      aliases: {},
+      authFilter: "",
+      qsTab: "openai-js",
     };
-
-    let adminToken = sessionStorage.getItem("zp_admin_token") || "";
-    let activeTab = "overview";
 
     const $ = (id) => document.getElementById(id);
 
-    function showNotice(text, copyText) {
-      const el = $("globalNotice");
-      el.innerHTML = "";
-      const span = document.createElement("span");
-      span.className = "mono";
-      span.textContent = text;
-      el.appendChild(span);
-      if (copyText) {
-        const b = document.createElement("button");
-        b.className = "btn";
-        b.textContent = "Copy";
-        b.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(copyText);
-            b.textContent = "Copied";
-          } catch {
-            b.textContent = "Copy failed";
-          }
-        };
-        el.appendChild(b);
-      }
-      el.style.display = "flex";
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function showError(text) {
-      const el = $("globalError");
-      el.textContent = text;
-      el.style.display = text ? "block" : "none";
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     async function api(path, opts = {}) {
-      const res = await fetch(path, {
-        ...opts,
-        headers: {
-          "Content-Type": "application/json",
-          "X-Admin-Token": adminToken,
-          ...(opts.headers || {})
-        }
-      });
-      if (res.status === 401) {
-        sessionStorage.removeItem("zp_admin_token");
-        adminToken = "";
-        $("appView").style.display = "none";
-        $("loginView").style.display = "grid";
-        throw new Error("Invalid admin token.");
+      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      if (state.token) headers["X-Admin-Token"] = state.token;
+      const res = await fetch(path, Object.assign({}, opts, { headers }));
+      const text = await res.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch { data = text; }
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+        throw new Error(msg);
       }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
       return data;
     }
 
-    function renderScopesCheckboxes() {
-      const wrap = $("keyScopes");
-      wrap.innerHTML = "";
-      for (const m of MODALITIES) {
-        const label = document.createElement("label");
-        label.className = "scope-chip";
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.value = m;
-        cb.checked = true;
-        label.appendChild(cb);
-        label.appendChild(document.createTextNode(m));
-        wrap.appendChild(label);
-      }
+    function renderScopeCheckboxes(containerId, defaultChecked) {
+      const box = $(containerId);
+      box.innerHTML = ALL_MODALITIES.map((m) => `
+        <label>
+          <input type="checkbox" value="${m}" ${defaultChecked.includes(m) ? "checked" : ""} />
+          <span>${m}</span>
+        </label>
+      `).join("");
     }
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
+    function getCheckedValues(containerId) {
+      return Array.from($(containerId).querySelectorAll("input[type=checkbox]:checked")).map((i) => i.value);
     }
 
-    async function loadOverview() {
-      const d = await api("/api/admin/overview");
-      $("regBadge").textContent = `v${d.registry.version}`;
-      const cards = [
-        ["Healthy Providers", `${d.healthyProviders} / ${d.totalProviders}`, `${d.registry.keylessCount} keyless`],
-        ["Active API Keys", `${d.activeKeys}`, `${d.totalKeys} total`],
-        ["Requests (24h)", `${d.stats.last24hRequests}`, `${d.stats.totalRequests} lifetime`],
-        ["Success Rate", `${d.stats.successRate}%`, `avg ${d.stats.avgLatencyMs}ms`]
-      ];
-      $("kpiGrid").innerHTML = cards.map(([l, v, s]) => `
-        <div class="card">
-          <div class="kpi-label">${esc(l)}</div>
-          <div class="kpi-value tabular">${esc(v)}</div>
-          <div class="kpi-sub tabular">${esc(s)}</div>
-        </div>`).join("");
-
-      const base = window.location.origin;
-      $("quickstartCode").textContent =
-`import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "${base}/v1",
-  apiKey: "YOUR_ZEROPOOL_KEY"
-});
-
-const res = await client.chat.completions.create({
-  model: "auto",
-  messages: [{ role: "user", content: "Hello from ZeroPool!" }]
-});`;
-
-      const mods = d.stats.byModality || [];
-      if (mods.length === 0) {
-        $("modalityChart").textContent = "No requests logged yet.";
-      } else {
-        const max = Math.max(...mods.map((x) => x.count), 1);
-        $("modalityChart").innerHTML = mods.map((x) => `
-          <div class="mb-12">
-            <div style="display:flex;justify-content:space-between">
-              <span class="mono">${esc(x.modality)}</span>
-              <span class="tabular muted">${x.count}</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${Math.round((x.count / max) * 100)}%"></div></div>
-          </div>`).join("");
-      }
-    }
-
-    async function loadKeys() {
-      const { keys } = await api("/api/admin/keys");
-      const tb = $("keysTbody");
-      if (!keys.length) {
-        tb.innerHTML = '<tr><td colspan="7" class="muted">No API keys created yet.</td></tr>';
+    async function loadAll() {
+      if (!state.token) {
+        $("authNotice").classList.remove("hidden");
         return;
       }
-      tb.innerHTML = keys.map((k) => `
-        <tr>
-          <td><strong>${esc(k.name)}</strong></td>
-          <td class="mono">${esc(k.prefix)}...</td>
-          <td>${k.scopes.map((s) => `<span class="badge">${esc(s)}</span>`).join(" ")}</td>
-          <td class="tabular muted">${k.rpmLimit}/m · ${k.rpdLimit}/d</td>
-          <td class="tabular">${k.usedRequests} / ${k.monthlyQuota || "∞"}</td>
-          <td><span class="badge ${k.enabled ? "ok" : "err"}">${k.enabled ? "Active" : "Revoked"}</span></td>
-          <td class="actions">
-            <button class="btn" data-toggle-key="${esc(k.id)}" data-next="${k.enabled ? "0" : "1"}">${k.enabled ? "Disable" : "Enable"}</button>
-            <button class="btn btn-danger" data-del-key="${esc(k.id)}">Delete</button>
-          </td>
-        </tr>`).join("");
+      try {
+        const [ov, prov, keys, logs] = await Promise.all([
+          api("/api/admin/overview"),
+          api("/api/admin/providers"),
+          api("/api/admin/keys"),
+          api("/api/admin/logs?limit=60"),
+        ]);
+        $("authNotice").classList.add("hidden");
+        state.providers = prov.providers || [];
+        state.aliases = ov.aliases || {};
+        renderOverview(ov);
+        renderProviders();
+        renderAliases();
+        renderKeys(keys.keys || []);
+        renderLogs(logs.logs || []);
+      } catch (err) {
+        $("authNoticeText").textContent = `Admin API error: ${err.message}`;
+        $("authNotice").classList.remove("hidden");
+      }
     }
 
-    async function loadProviders() {
-      const { providers } = await api("/api/admin/providers");
-      $("providersTbody").innerHTML = providers.map((p) => {
-        const rt = p.runtime || {};
-        const open = rt.circuitOpenUntil && rt.circuitOpenUntil > Date.now();
-        const score = rt.healthScore ?? 80;
-        const hClass = !rt.enabled ? "" : open ? "err" : score >= 70 ? "ok" : "warn";
-        const hLabel = !rt.enabled ? "Disabled" : open ? "Circuit Open" : `${score}%`;
-        const authClass = p.authType === "keyless" ? "ok" : p.authType === "local-no-key" ? "info" : "warn";
-        const keyNote = p.authType === "byok-optional"
-          ? (rt.hasByokKey || p.envKeyConfigured ? "Key saved" : "No key set")
-          : (rt.customBaseUrl ? "Custom URL" : "Default");
+    function renderOverview(ov) {
+      const reg = ov.registry || {};
+      $("registryMeta").textContent = `Registry ${reg.version || "local"} • ${ov.totalProviders || 0} providers • ${Object.keys(ov.aliases || {}).length} smart aliases`;
+      $("kpiHealth").textContent = `${ov.healthyProviders ?? 0} / ${ov.totalProviders ?? 0}`;
+      $("kpiHealthMeta").textContent = "Healthy & circuit-closed";
+
+      const kl = reg.keylessCount ?? 0;
+      const lo = reg.localCount ?? 0;
+      const bk = reg.byokCount ?? 0;
+      $("kpiMix").textContent = `${kl} / ${lo} / ${bk}`;
+      $("kpiMixMeta").textContent = `Keyless / Local / BYOK (+${reg.customCount ?? 0} custom)`;
+
+      const st = ov.stats || {};
+      $("kpiReqs").textContent = String(st.totalRequests ?? 0);
+      $("kpiReqsMeta").textContent = `${st.last24hRequests ?? 0} in last 24h • ${st.errorRatePct ?? 0}% err`;
+
+      $("kpiLatency").textContent = `${Math.round(st.avgLatencyMs ?? 0)} ms`;
+      $("kpiLatencyMeta").textContent = "Mean upstream latency";
+
+      const ca = ov.cache || {};
+      $("kpiCache").textContent = `${ca.hitRate ?? 0}%`;
+      $("kpiCacheMeta").textContent = `${ca.hits ?? 0} hits / ${ca.misses ?? 0} misses (${ca.entries ?? 0} cached)`;
+
+      $("kpiKeys").textContent = `${ov.activeKeys ?? 0} / ${ov.totalKeys ?? 0}`;
+      $("kpiKeysMeta").textContent = "Active / Total scoped keys";
+    }
+
+    function renderProviders() {
+      const q = ($("providerSearch").value || "").trim().toLowerCase();
+      const mod = $("modalityFilter").value;
+      const filtered = state.providers.filter((p) => {
+        if (state.authFilter === "custom" && !p.isCustom) return false;
+        if (state.authFilter && state.authFilter !== "custom" && p.authType !== state.authFilter) return false;
+        if (mod && !(p.modalities || []).includes(mod)) return false;
+        if (q) {
+          const hay = [
+            p.id,
+            p.name,
+            p.adapter,
+            p.baseUrl,
+            ...(p.models || []).map((m) => m.id),
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = $("providersBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">No providers match the current filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p) => {
+        const rt = p.runtime || { enabled: true, healthScore: 100, circuitOpenUntil: 0, ewmaLatencyMs: 0, hasByokKey: false };
+        const score = Math.round(rt.healthScore ?? 100);
+        const barColor = score >= 75 ? "var(--accent)" : score >= 45 ? "var(--amber)" : "var(--red)";
+        const circuitOpen = (rt.circuitOpenUntil || 0) > Date.now();
+        const authBadge = p.authType === "keyless"
+          ? `<span class="badge b-green">keyless</span>`
+          : p.authType === "local-no-key"
+          ? `<span class="badge b-blue">local</span>`
+          : `<span class="badge b-amber">byok-optional</span>`;
+        const customBadge = p.isCustom ? ` <span class="badge b-purple">custom</span>` : "";
+        const keyBadge = rt.hasByokKey || p.envKeyConfigured
+          ? `<span class="badge b-green">key set</span>`
+          : p.authType === "byok-optional"
+          ? `<span class="badge b-gray">no key</span>`
+          : `<span class="badge b-gray">not required</span>`;
+
         return `
-        <tr>
-          <td><strong>${esc(p.name)}</strong><div class="mono muted">${esc(p.id)}</div></td>
-          <td><span class="badge ${authClass}">${esc(p.authType)}</span></td>
-          <td>${p.modalities.map((m) => `<span class="badge">${esc(m)}</span>`).join(" ")}</td>
-          <td><span class="badge ${hClass} tabular">${esc(hLabel)}</span></td>
-          <td class="tabular muted">${rt.ewmaLatencyMs ?? "—"}ms</td>
-          <td class="muted mono">${esc(keyNote)}</td>
-          <td class="actions">
-            <button class="btn" data-toggle-prov="${esc(p.id)}" data-next="${rt.enabled ? "0" : "1"}">${rt.enabled ? "Disable" : "Enable"}</button>
-            ${p.authType === "byok-optional" ? `<button class="btn" data-set-byok="${esc(p.id)}">Set Key</button>` : ""}
-            <button class="btn" data-set-url="${esc(p.id)}" data-cur="${esc(rt.customBaseUrl || p.baseUrl)}">URL</button>
-          </td>
-        </tr>`;
+          <tr>
+            <td>
+              <strong>${esc(p.name)}</strong>${customBadge}
+              <div class="mono muted">${esc(p.id)}</div>
+              <div class="muted" style="font-size:11px; margin-top:2px;">${esc(p.rateLimitNote || "")}</div>
+            </td>
+            <td>
+              ${authBadge}
+              <div class="mono muted" style="margin-top:4px;">${esc(p.adapter)}</div>
+            </td>
+            <td>
+              <div class="mod-list">
+                ${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}
+              </div>
+              <div class="muted" style="font-size:11px; margin-top:4px;">${(p.models || []).length} model(s)</div>
+            </td>
+            <td class="num">
+              <div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit open</span>' : ""}</div>
+              <div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div>
+              <div class="muted" style="font-size:11px; margin-top:3px;">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div>
+            </td>
+            <td>
+              <div style="margin-bottom:5px;">${keyBadge}</div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <input type="password" data-byok="${esc(p.id)}" placeholder="Set BYOK key" style="width:125px; padding:4px 7px; font-size:12px;" />
+                <button class="sm" data-save-byok="${esc(p.id)}">Save</button>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">
+                  ${rt.enabled ? "Disable" : "Enable"}
+                </button>
+                ${p.isCustom ? `<button class="sm danger" data-del-provider="${esc(p.id)}">Delete</button>` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
       }).join("");
     }
 
-    async function loadLogs() {
-      const { logs } = await api("/api/admin/logs?limit=100");
-      const tb = $("logsTbody");
-      if (!logs.length) {
-        tb.innerHTML = '<tr><td colspan="7" class="muted">No requests logged yet.</td></tr>';
+    function renderAliases() {
+      const grid = $("aliasesGrid");
+      const entries = Object.entries(state.aliases || {});
+      if (!entries.length) {
+        grid.innerHTML = `<div class="muted">No aliases loaded.</div>`;
         return;
       }
-      tb.innerHTML = logs.map((l) => `
-        <tr>
-          <td class="mono muted">${esc(l.createdAt.replace("T", " ").slice(0, 19))}</td>
-          <td><span class="badge">${esc(l.modality)}</span></td>
-          <td class="mono">${esc(l.requestedModel)}</td>
-          <td class="mono">${esc(l.providerId)}/${esc(l.resolvedModel)}</td>
-          <td><span class="badge ${l.ok ? "ok" : "err"} tabular">${l.statusCode}</span></td>
-          <td class="tabular">${l.attempts}</td>
-          <td class="tabular">${l.latencyMs}ms</td>
-        </tr>`).join("");
+      grid.innerHTML = entries.map(([name, cfg]) => {
+        const stratBadge = cfg.strategy === "race"
+          ? `<span class="badge b-purple">race (hedged)</span>`
+          : cfg.strategy === "latency-first"
+          ? `<span class="badge b-blue">latency</span>`
+          : `<span class="badge b-green">priority</span>`;
+        return `
+          <div class="alias-card">
+            <div class="alias-head">
+              <div>
+                <span class="mono" style="font-size:14px; font-weight:700;">${esc(name)}</span>
+                <span class="badge b-gray" style="margin-left:6px;">${esc(cfg.modality)}</span>
+              </div>
+              ${stratBadge}
+            </div>
+            <div class="chain-list">
+              ${(cfg.candidates || []).map((step) => `<span class="chain-step">${esc(step.provider + "/" + step.model)}</span>`).join("")}
+            </div>
+            <div>
+              <button class="sm" data-try-alias="${esc(name)}" data-try-mod="${esc(cfg.modality)}">Try in Playground</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    async function refreshCurrent() {
-      showError("");
-      try {
-        if (activeTab === "overview") await loadOverview();
-        else if (activeTab === "keys") await loadKeys();
-        else if (activeTab === "providers") await loadProviders();
-        else if (activeTab === "logs") await loadLogs();
-      } catch (err) {
-        showError(err.message);
+    function renderKeys(keys) {
+      const tbody = $("keysBody");
+      if (!keys.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">No API keys created yet.</td></tr>`;
+        return;
       }
+      tbody.innerHTML = keys.map((k) => `
+        <tr>
+          <td>
+            <strong>${esc(k.name)}</strong>
+            <div class="mono muted">${esc(k.prefix)}...</div>
+          </td>
+          <td>
+            <div class="mod-list">
+              ${(k.scopes || []).map((s) => `<span class="badge b-gray">${esc(s)}</span>`).join("")}
+            </div>
+          </td>
+          <td class="num">${k.rpmLimit} / ${k.rpdLimit}</td>
+          <td class="num">${k.usedRequests ?? 0} reqs</td>
+          <td>${k.enabled ? '<span class="badge b-green">active</span>' : '<span class="badge b-red">disabled</span>'}</td>
+          <td>
+            <div style="display:flex; gap:5px;">
+              <button class="sm" data-toggle-key="${esc(k.id)}" data-enabled="${k.enabled ? "1" : "0"}">
+                ${k.enabled ? "Disable" : "Enable"}
+              </button>
+              <button class="sm danger" data-del-key="${esc(k.id)}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
     }
 
-    document.querySelectorAll(".nav-btn[data-tab]").forEach((btn) => {
+    function renderLogs(logs) {
+      const tbody = $("logsBody");
+      if (!logs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">No requests logged yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = logs.map((l) => {
+        const ok = l.statusCode >= 200 && l.statusCode < 300;
+        return `
+          <tr>
+            <td class="mono muted">${esc((l.createdAt || "").replace("T", " ").slice(0, 19))}</td>
+            <td><span class="badge b-gray">${esc(l.modality)}</span></td>
+            <td>
+              <div class="mono">${esc(l.providerId)}</div>
+              <div class="muted" style="font-size:11px;">${esc(l.resolvedModel || "")}</div>
+            </td>
+            <td><span class="badge ${ok ? "b-green" : "b-red"}">${l.statusCode}</span></td>
+            <td class="num">${Math.round(l.latencyMs || 0)} ms</td>
+            <td class="muted" style="font-size:12px;">${esc(l.errorMessage || "OK")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderQuickstart() {
+      const origin = window.location.origin;
+      const snippets = {
+        "openai-js": `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "${origin}/v1",
+  apiKey: "zp_live_your_key_here",
+});
+
+// Auto-routed chat across healthy keyless providers
+const res = await client.chat.completions.create({
+  model: "auto", // or "fast", "coding", "reasoning", "ovhcloud-anon/qwen-3-5-397b"
+  messages: [{ role: "user", content: "Explain circuit breakers in 3 bullets." }],
+});
+console.log(res.choices[0].message.content);`,
+
+        "python": `from openai import OpenAI
+
+client = OpenAI(
+    base_url="${origin}/v1",
+    api_key="zp_live_your_key_here",
+)
+
+resp = client.chat.completions.create(
+    model="coding",
+    messages=[{"role": "user", "content": "Write a fast Python LRU cache."}],
+    extra_headers={"X-ZeroPool-Race": "true"},
+)
+print(resp.choices[0].message.content)`,
+
+        "claude": `# Point Claude Code or any Anthropic SDK directly at ZeroPool!
+export ANTHROPIC_BASE_URL="${origin}"
+export ANTHROPIC_API_KEY="zp_live_your_key_here"
+
+# Or call /v1/messages directly:
+curl ${origin}/v1/messages \\
+  -H "x-api-key: zp_live_your_key_here" \\
+  -H "anthropic-version: 2023-06-01" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "coding",
+    "max_tokens": 512,
+    "messages": [{"role": "user", "content": "Hello from Anthropic Messages API!"}]
+  }'`,
+
+        "curl": `# 1. Keyless URL-to-Markdown Reader (Jina Reader + HTML fallback)
+curl ${origin}/v1/reader \\
+  -H "Authorization: Bearer zp_live_your_key_here" \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://example.com"}'
+
+# 2. Keyless Academic & Web Search (arXiv / OpenAlex / HN / SearXNG)
+curl ${origin}/v1/search \\
+  -H "Authorization: Bearer zp_live_your_key_here" \\
+  -H "Content-Type: application/json" \\
+  -d '{"query": "speculative decoding", "model": "search-papers", "limit": 5}'`,
+
+        "cli": `# Use the built-in zero-dependency ZeroPool CLI
+export ZEROPOOL_URL="${origin}"
+export ZEROPOOL_ADMIN_TOKEN="your_admin_token"
+
+npx zeropool status
+npx zeropool providers
+npx zeropool probe
+npx zeropool sync
+npx zeropool keys create "my-agent"
+npx zeropool cache clear`
+      };
+      $("qsCode").textContent = snippets[state.qsTab] || snippets["openai-js"];
+    }
+
+    // Event bindings
+    $("btnConnect").addEventListener("click", () => {
+      state.token = $("adminToken").value.trim();
+      localStorage.setItem("zeropool_admin_token", state.token);
+      loadAll();
+    });
+
+    $("btnSync").addEventListener("click", async () => {
+      try {
+        const res = await api("/api/admin/registry/sync", { method: "POST" });
+        toast(res.updated ? `Registry updated to ${res.version}` : "Registry already up to date");
+        loadAll();
+      } catch (e) { toast(`Sync failed: ${e.message}`); }
+    });
+
+    $("btnProbe").addEventListener("click", async () => {
+      try {
+        await api("/api/admin/providers/probe", { method: "POST" });
+        toast("Health probe completed");
+        loadAll();
+      } catch (e) { toast(`Probe failed: ${e.message}`); }
+    });
+
+    $("btnClearCache").addEventListener("click", async () => {
+      try {
+        const res = await api("/api/admin/cache/clear", { method: "POST" });
+        toast(`Cleared ${res.cleared ?? 0} cached entries`);
+        loadAll();
+      } catch (e) { toast(`Cache clear failed: ${e.message}`); }
+    });
+
+    document.querySelectorAll("nav.tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll(".nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${activeTab}`));
-        $("pageTitle").textContent = TITLES[activeTab] || "ZeroPool";
-        refreshCurrent();
+        document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(`tab-${btn.dataset.tab}`).classList.add("active");
       });
     });
 
-    $("loginBtn").addEventListener("click", async () => {
-      const val = $("adminTokenInput").value.trim();
-      if (!val) return;
-      adminToken = val;
+    $("providerSearch").addEventListener("input", renderProviders);
+    $("modalityFilter").addEventListener("change", renderProviders);
+    document.querySelectorAll("[data-auth]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-auth]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.authFilter = btn.dataset.auth;
+        renderProviders();
+      });
+    });
+
+    $("btnToggleCustomForm").addEventListener("click", () => {
+      $("customProviderCard").classList.toggle("hidden");
+    });
+    $("btnCancelCustomProvider").addEventListener("click", () => {
+      $("customProviderCard").classList.add("hidden");
+    });
+    $("btnSaveCustomProvider").addEventListener("click", async () => {
       try {
-        await api("/api/admin/overview");
-        sessionStorage.setItem("zp_admin_token", adminToken);
-        $("loginError").style.display = "none";
-        $("loginView").style.display = "none";
-        $("appView").style.display = "flex";
-        refreshCurrent();
-      } catch (err) {
-        $("loginError").textContent = err.message;
-        $("loginError").style.display = "block";
+        const payload = {
+          id: $("cpId").value.trim(),
+          name: $("cpName").value.trim(),
+          baseUrl: $("cpBaseUrl").value.trim(),
+          authType: $("cpAuthType").value,
+          defaultModel: $("cpModel").value.trim() || "default",
+          modalities: getCheckedValues("cpModalities"),
+          byokKey: $("cpByok").value.trim() || undefined,
+        };
+        await api("/api/admin/providers", { method: "POST", body: JSON.stringify(payload) });
+        toast(`Added custom provider ${payload.id}`);
+        $("customProviderCard").classList.add("hidden");
+        loadAll();
+      } catch (e) { toast(`Error: ${e.message}`); }
+    });
+
+    $("providersBody").addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      try {
+        if (btn.dataset.toggleProvider) {
+          const id = btn.dataset.toggleProvider;
+          const next = btn.dataset.enabled !== "1";
+          await api(`/api/admin/providers/${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ enabled: next }),
+          });
+          toast(`${id} ${next ? "enabled" : "disabled"}`);
+          loadAll();
+        } else if (btn.dataset.saveByok) {
+          const id = btn.dataset.saveByok;
+          const input = document.querySelector(`input[data-byok="${CSS.escape(id)}"]`);
+          const val = input ? input.value.trim() : "";
+          await api(`/api/admin/providers/${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ byokKey: val || null }),
+          });
+          if (input) input.value = "";
+          toast(val ? `Saved BYOK key for ${id}` : `Cleared BYOK key for ${id}`);
+          loadAll();
+        } else if (btn.dataset.delProvider) {
+          const id = btn.dataset.delProvider;
+          await api(`/api/admin/providers/${encodeURIComponent(id)}`, { method: "DELETE" });
+          toast(`Deleted custom provider ${id}`);
+          loadAll();
+        }
+      } catch (e) { toast(`Error: ${e.message}`); }
+    });
+
+    $("aliasesGrid").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-try-alias]");
+      if (!btn) return;
+      const mod = btn.dataset.tryMod;
+      const alias = btn.dataset.tryAlias;
+      if (["text", "reader", "search", "image", "audio", "embedding"].includes(mod)) {
+        $("pgModality").value = mod;
       }
+      $("pgModel").value = alias;
+      document.querySelector('nav.tabs button[data-tab="playground"]').click();
+      toast(`Loaded ${alias} in Playground`);
     });
 
-    $("logoutBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("zp_admin_token");
-      adminToken = "";
-      $("appView").style.display = "none";
-      $("loginView").style.display = "grid";
-    });
-
-    $("refreshBtn").addEventListener("click", refreshCurrent);
-
-    $("probeBtn").addEventListener("click", async () => {
-      $("probeBtn").disabled = true;
+    $("btnCreateKey").addEventListener("click", async () => {
       try {
-        await api("/api/admin/providers/probe", { method: "POST" });
-        showNotice("Provider health probes completed.");
-        await refreshCurrent();
-      } catch (e) { showError(e.message); }
-      finally { $("probeBtn").disabled = false; }
-    });
-
-    $("syncBtn").addEventListener("click", async () => {
-      $("syncBtn").disabled = true;
-      try {
-        const res = await api("/api/admin/registry/sync", { method: "POST" });
-        showNotice(res.error ? `Sync warning: ${res.error}` : `Registry ${res.updated ? "updated to" : "already at"} v${res.version}.`);
-        await refreshCurrent();
-      } catch (e) { showError(e.message); }
-      finally { $("syncBtn").disabled = false; }
-    });
-
-    $("createKeyBtn").addEventListener("click", async () => {
-      const name = $("keyName").value.trim();
-      const scopes = Array.from(document.querySelectorAll("#keyScopes input:checked")).map((i) => i.value);
-      if (!name || !scopes.length) {
-        showError("Enter a key name and select at least one modality.");
-        return;
-      }
-      try {
-        const { rawKey } = await api("/api/admin/keys", {
-          method: "POST",
-          body: JSON.stringify({
-            name,
-            scopes,
-            rpmLimit: Number($("keyRpm").value) || 60,
-            rpdLimit: Number($("keyRpd").value) || 2000,
-            monthlyQuota: Number($("keyQuota").value) || 0
-          })
-        });
+        const payload = {
+          name: $("keyName").value.trim() || "Untitled Key",
+          scopes: getCheckedValues("keyScopes"),
+          rpmLimit: Number($("keyRpm").value) || 60,
+          rpdLimit: Number($("keyRpd").value) || 2000,
+          monthlyQuota: Number($("keyQuota").value) || 0,
+        };
+        const res = await api("/api/admin/keys", { method: "POST", body: JSON.stringify(payload) });
+        $("newKeyValue").textContent = res.rawKey;
+        $("newKeyBanner").classList.remove("hidden");
         $("keyName").value = "";
-        showNotice(`New key (shown once): ${rawKey}`, rawKey);
-        await loadKeys();
-      } catch (e) { showError(e.message); }
+        toast("API key generated");
+        loadAll();
+      } catch (e) { toast(`Error: ${e.message}`); }
     });
 
-    $("keysTbody").addEventListener("click", async (e) => {
-      const t = e.target;
-      if (t.dataset.toggleKey) {
-        await api(`/api/admin/keys/${t.dataset.toggleKey}`, {
-          method: "PATCH",
-          body: JSON.stringify({ enabled: t.dataset.next === "1" })
-        });
-        loadKeys();
-      } else if (t.dataset.delKey) {
-        await api(`/api/admin/keys/${t.dataset.delKey}`, { method: "DELETE" });
-        loadKeys();
-      }
+    $("btnCopyNewKey").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("newKeyValue").textContent);
+      toast("API key copied");
     });
 
-    $("providersTbody").addEventListener("click", async (e) => {
-      const t = e.target;
-      if (t.dataset.toggleProv) {
-        await api(`/api/admin/providers/${t.dataset.toggleProv}`, {
-          method: "PATCH",
-          body: JSON.stringify({ enabled: t.dataset.next === "1" })
-        });
-        loadProviders();
-      } else if (t.dataset.setByok) {
-        const val = prompt(`Enter optional BYOK API key for ${t.dataset.setByok} (leave blank to clear):`);
-        if (val === null) return;
-        await api(`/api/admin/providers/${t.dataset.setByok}`, {
-          method: "PATCH",
-          body: JSON.stringify({ byokKey: val.trim() || null })
-        });
-        showNotice(`Updated BYOK key for ${t.dataset.setByok}.`);
-        loadProviders();
-      } else if (t.dataset.setUrl) {
-        const val = prompt(`Override baseUrl for ${t.dataset.setUrl}:`, t.dataset.cur || "");
-        if (val === null) return;
-        await api(`/api/admin/providers/${t.dataset.setUrl}`, {
-          method: "PATCH",
-          body: JSON.stringify({ customBaseUrl: val.trim() || null })
-        });
-        loadProviders();
-      }
+    $("keysBody").addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      try {
+        if (btn.dataset.toggleKey) {
+          const id = btn.dataset.toggleKey;
+          const next = btn.dataset.enabled !== "1";
+          await api(`/api/admin/keys/${encodeURIComponent(id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ enabled: next }),
+          });
+          toast(`Key ${next ? "enabled" : "disabled"}`);
+          loadAll();
+        } else if (btn.dataset.delKey) {
+          await api(`/api/admin/keys/${encodeURIComponent(btn.dataset.delKey)}`, { method: "DELETE" });
+          toast("Key deleted");
+          loadAll();
+        }
+      } catch (e) { toast(`Error: ${e.message}`); }
     });
 
     $("pgModality").addEventListener("change", () => {
-      const map = { text: "auto", image: "image-best", search: "search-best", embedding: "embed-best" };
-      $("pgModel").value = map[$("pgModality").value] || "auto";
+      const m = $("pgModality").value;
+      const defaults = {
+        text: "auto",
+        reader: "reader-best",
+        search: "search-best",
+        image: "image-best",
+        audio: "audio-best",
+        embedding: "embed-best",
+      };
+      $("pgModel").value = defaults[m] || "auto";
     });
 
-    $("pgRunBtn").addEventListener("click", async () => {
+    $("btnRunPg").addEventListener("click", async () => {
       const modality = $("pgModality").value;
-      const model = $("pgModel").value.trim();
-      const text = $("pgInput").value.trim();
-      if (!text) return;
-      $("pgOutput").textContent = "Calling ZeroPool...";
-      $("pgImageWrap").innerHTML = "";
-      $("pgMeta").textContent = "";
+      const model = $("pgModel").value.trim() || "auto";
+      const input = $("pgInput").value.trim();
+      const race = $("pgRace").checked;
+      if (!input) { toast("Enter a prompt, query, or URL first"); return; }
 
-      const payload =
-        modality === "text" ? { messages: [{ role: "user", content: text }], stream: false } :
-        modality === "image" ? { prompt: text, size: "768x768" } :
-        modality === "search" ? { query: text, limit: 6 } :
-        { input: text };
+      let payload;
+      if (modality === "text") payload = { model, messages: [{ role: "user", content: input }] };
+      else if (modality === "reader") payload = { url: input, model };
+      else if (modality === "search") payload = { query: input, model, limit: 5 };
+      else if (modality === "image") payload = { prompt: input, model, size: "768x768" };
+      else if (modality === "audio") payload = { input, model, voice: "alloy" };
+      else payload = { input, model };
+
+      $("pgOutput").textContent = "Running request...";
+      $("pgVisual").innerHTML = "";
+      $("pgMeta").textContent = "";
 
       try {
         const res = await fetch("/api/admin/playground", {
           method: "POST",
-          headers: { "Content-Type": "application/json", "X-Admin-Token": adminToken },
-          body: JSON.stringify({ modality, model, payload })
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Token": state.token,
+          },
+          body: JSON.stringify({ modality, model, payload, race }),
         });
-        const prov = res.headers.get("X-ZeroPool-Provider") || "—";
-        const mod = res.headers.get("X-ZeroPool-Model") || "—";
-        const ms = res.headers.get("X-ZeroPool-Latency-Ms") || "—";
-        $("pgMeta").textContent = `HTTP ${res.status} · ${prov}/${mod} · ${ms}ms`;
-        const data = await res.json();
-        $("pgOutput").textContent = JSON.stringify(data, null, 2);
-        if (modality === "image" && data?.data?.[0]?.url) {
-          const img = document.createElement("img");
-          img.src = data.data[0].url;
-          img.alt = text;
-          img.style.maxWidth = "420px";
-          img.style.borderRadius = "8px";
-          img.style.border = "1px solid var(--border)";
-          $("pgImageWrap").appendChild(img);
+        const prov = res.headers.get("X-ZeroPool-Provider") || "-";
+        const modUsed = res.headers.get("X-ZeroPool-Model") || "-";
+        const lat = res.headers.get("X-ZeroPool-Latency-Ms") || "-";
+        const cache = res.headers.get("X-ZeroPool-Cache") || "-";
+        const raced = res.headers.get("X-ZeroPool-Raced") === "true" ? " • RACED" : "";
+        $("pgMeta").textContent = `Provider: ${prov} • Model: ${modUsed} • ${lat}ms • Cache: ${cache}${raced}`;
+
+        const ct = res.headers.get("content-type") || "";
+        if (ct.startsWith("audio/")) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          $("pgVisual").innerHTML = `<audio controls src="${url}"></audio>`;
+          $("pgOutput").textContent = `Received audio stream (${blob.size} bytes, ${ct})`;
+        } else {
+          const text = await res.text();
+          try {
+            const json = JSON.parse(text);
+            if (modality === "image" && json.data && json.data[0] && json.data[0].url) {
+              $("pgVisual").innerHTML = `<img src="${esc(json.data[0].url)}" alt="Generated" style="max-width:380px; border-radius:8px; border:1px solid var(--border);" />`;
+            }
+            $("pgOutput").textContent = JSON.stringify(json, null, 2);
+          } catch {
+            $("pgOutput").textContent = text;
+          }
         }
-      } catch (err) {
-        $("pgOutput").textContent = String(err.message || err);
+        loadAll();
+      } catch (e) {
+        $("pgOutput").textContent = `Request failed: ${e.message}`;
       }
     });
 
-    renderScopesCheckboxes();
-    if (adminToken) {
-      $("loginView").style.display = "none";
-      $("appView").style.display = "flex";
-      refreshCurrent();
+    document.querySelectorAll("[data-qs]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-qs]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.qsTab = btn.dataset.qs;
+        renderQuickstart();
+      });
+    });
+
+    $("btnCopyQs").addEventListener("click", async () => {
+      await navigator.clipboard.writeText($("qsCode").textContent);
+      toast("Snippet copied");
+    });
+
+    $("btnRefreshLogs").addEventListener("click", loadAll);
+
+    // Init
+    renderScopeCheckboxes("keyScopes", ALL_MODALITIES);
+    renderScopeCheckboxes("cpModalities", ["text"]);
+    renderQuickstart();
+    if (state.token) {
+      $("adminToken").value = state.token;
+      loadAll();
+    } else {
+      $("authNotice").classList.remove("hidden");
     }
   </script>
 </body>

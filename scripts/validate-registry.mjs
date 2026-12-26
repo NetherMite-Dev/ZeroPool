@@ -10,6 +10,12 @@ const VALID_ADAPTERS = new Set([
   "duckduckgo-search",
   "searxng-search",
   "wikipedia-search",
+  "hn-algolia-search",
+  "arxiv-search",
+  "openalex-search",
+  "github-search",
+  "jina-reader",
+  "direct-html-reader",
 ]);
 const VALID_MODALITIES = new Set([
   "text",
@@ -20,6 +26,7 @@ const VALID_MODALITIES = new Set([
   "video",
   "embedding",
   "search",
+  "reader",
 ]);
 const VALID_AUTH = new Set(["keyless", "local-no-key", "byok-optional"]);
 const VALID_STATUS = new Set(["active", "degraded", "experimental", "disabled"]);

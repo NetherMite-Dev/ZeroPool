@@ -14,11 +14,11 @@
         "properties": {
           "modality": {
             "type": "string",
-            "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search"]
+            "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"]
           },
           "strategy": {
             "type": "string",
-            "enum": ["health-weighted", "latency-first", "priority-order", "round-robin"]
+            "enum": ["health-weighted", "latency-first", "priority-order", "round-robin", "race"]
           },
           "description": { "type": "string" },
           "candidates": {
@@ -64,7 +64,13 @@
               "ai-horde-text",
               "duckduckgo-search",
               "searxng-search",
-              "wikipedia-search"
+              "wikipedia-search",
+              "hn-algolia-search",
+              "arxiv-search",
+              "openalex-search",
+              "github-search",
+              "jina-reader",
+              "direct-html-reader"
             ]
           },
           "baseUrl": { "type": "string" },
@@ -78,7 +84,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search"]
+              "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"]
             }
           },
           "models": {
@@ -89,10 +95,7 @@
               "properties": {
                 "id": { "type": "string" },
                 "name": { "type": "string" },
-                "modalities": {
-                  "type": "array",
-                  "items": { "type": "string" }
-                },
+                "modalities": { "type": "array", "items": { "type": "string" } },
                 "contextWindow": { "type": "integer" }
               }
             }

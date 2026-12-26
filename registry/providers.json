@@ -1,28 +1,57 @@
 {
-  "version": "2026.12.26",
-  "updatedAt": "2026-12-26T21:45:00+05:30",
+  "version": "2026.12.26-v2",
+  "updatedAt": "2026-12-26T22:10:00+05:30",
   "aliases": {
     "auto": {
       "modality": "text",
       "strategy": "health-weighted",
-      "description": "Balanced auto-routing across verified keyless text providers with automatic failover.",
+      "description": "Balanced auto-routing across verified keyless & configured text providers with automatic failover.",
       "candidates": [
         { "provider": "ovhcloud-anon", "model": "qwen-3-5-397b" },
         { "provider": "ovhcloud-anon", "model": "gpt-oss-120b" },
         { "provider": "kilo-gateway", "model": "auto" },
         { "provider": "llm7-io", "model": "default" },
+        { "provider": "gemini-byok", "model": "gemini-3.8-flash" },
+        { "provider": "groq-byok", "model": "llama-3.3-70b-versatile" },
         { "provider": "ai-horde-text", "model": "default" }
       ]
     },
     "fast": {
       "modality": "text",
-      "strategy": "latency-first",
-      "description": "Low-latency text routing favoring fast open-weight models and BYOK Groq if configured.",
+      "strategy": "race",
+      "description": "Hedged parallel racing across the fastest two healthy text providers for minimal tail latency.",
       "candidates": [
         { "provider": "groq-byok", "model": "llama-3.3-70b-versatile" },
+        { "provider": "cerebras-byok", "model": "llama-3.3-70b" },
+        { "provider": "sambanova-byok", "model": "Meta-Llama-3.3-70B-Instruct" },
         { "provider": "ovhcloud-anon", "model": "gpt-oss-20b" },
         { "provider": "ovhcloud-anon", "model": "qwen-3-5-9b" },
         { "provider": "llm7-io", "model": "default" }
+      ]
+    },
+    "coding": {
+      "modality": "text",
+      "strategy": "health-weighted",
+      "description": "High-context coding models for agents, Claude Code (/v1/messages), and IDE copilots.",
+      "candidates": [
+        { "provider": "kilo-gateway", "model": "auto" },
+        { "provider": "ovhcloud-anon", "model": "qwen-3-5-397b" },
+        { "provider": "ovhcloud-anon", "model": "deepseek-v4-1-flash-1017" },
+        { "provider": "gemini-byok", "model": "gemini-3.8-flash" },
+        { "provider": "mistral-byok", "model": "codestral-latest" },
+        { "provider": "openrouter-byok", "model": "openrouter/auto" }
+      ]
+    },
+    "reasoning": {
+      "modality": "text",
+      "strategy": "priority-order",
+      "description": "Large-parameter reasoning models with keyless fallback.",
+      "candidates": [
+        { "provider": "ovhcloud-anon", "model": "qwen-3-5-397b" },
+        { "provider": "ovhcloud-anon", "model": "gpt-oss-120b" },
+        { "provider": "gemini-byok", "model": "gemini-4-hydrogen" },
+        { "provider": "nvidia-nim-byok", "model": "meta/llama-3.1-70b-instruct" },
+        { "provider": "huggingface-byok", "model": "openai/gpt-oss-120b" }
       ]
     },
     "vision": {
@@ -31,6 +60,7 @@
       "description": "Multimodal vision-language routing across keyless and optional BYOK endpoints.",
       "candidates": [
         { "provider": "ovhcloud-anon", "model": "qwen3-vl-30b-a3b" },
+        { "provider": "gemini-byok", "model": "gemini-3.8-flash" },
         { "provider": "openrouter-byok", "model": "openrouter/auto" },
         { "provider": "pollinations-byok", "model": "openai/gpt-5.4-nano" }
       ]
@@ -42,13 +72,14 @@
       "candidates": [
         { "provider": "pollinations-image-classic", "model": "flux" },
         { "provider": "pollinations-byok", "model": "flux" },
-        { "provider": "ai-horde-image", "model": "Deliberate" }
+        { "provider": "ai-horde-image", "model": "Deliberate" },
+        { "provider": "together-byok", "model": "black-forest-labs/FLUX.1-schnell-Free" }
       ]
     },
     "audio-best": {
       "modality": "audio",
       "strategy": "health-weighted",
-      "description": "Text-to-speech routing across EU-hosted keyless TTS and optional BYOK endpoints.",
+      "description": "Text-to-speech routing across EU-hosted keyless Riva TTS and optional BYOK endpoints.",
       "candidates": [
         { "provider": "ovhcloud-anon", "model": "nvr-tts-en-us" },
         { "provider": "pollinations-byok", "model": "nova" }
@@ -57,7 +88,7 @@
     "stt-best": {
       "modality": "stt",
       "strategy": "health-weighted",
-      "description": "Speech-to-text transcription routing.",
+      "description": "Speech-to-text Whisper transcription routing.",
       "candidates": [
         { "provider": "ovhcloud-anon", "model": "whisper-large-v3-turbo" },
         { "provider": "ovhcloud-anon", "model": "whisper-large-v3" },
@@ -67,7 +98,7 @@
     "video-best": {
       "modality": "video",
       "strategy": "priority-order",
-      "description": "Video generation routing (uses BYOK Pollinations or LLM7 when configured).",
+      "description": "Video generation routing across configured video-capable endpoints.",
       "candidates": [
         { "provider": "pollinations-byok", "model": "default" },
         { "provider": "llm7-io", "model": "default" }
@@ -76,21 +107,43 @@
     "embed-best": {
       "modality": "embedding",
       "strategy": "health-weighted",
-      "description": "OpenAI-compatible embedding routing.",
+      "description": "OpenAI-compatible embedding routing (BGE-M3 & Qwen3 keyless primary).",
       "candidates": [
         { "provider": "ovhcloud-anon", "model": "bge-m3" },
         { "provider": "ovhcloud-anon", "model": "qwen3-embedding-8b" },
+        { "provider": "gemini-byok", "model": "text-embedding-004" },
+        { "provider": "cohere-byok", "model": "embed-multilingual-v3.0" },
         { "provider": "pollinations-byok", "model": "openai/text-embedding-3-small" }
       ]
     },
     "search-best": {
       "modality": "search",
       "strategy": "priority-order",
-      "description": "Keyless web search across DuckDuckGo Instant Answer and Wikipedia REST, plus SearXNG if configured.",
+      "description": "General keyless search across SearXNG, DuckDuckGo Instant, Wikipedia, Hacker News, and GitHub.",
       "candidates": [
         { "provider": "searxng-public", "model": "general" },
         { "provider": "duckduckgo-instant", "model": "instant" },
-        { "provider": "wikipedia-rest", "model": "search" }
+        { "provider": "wikipedia-rest", "model": "search" },
+        { "provider": "hn-algolia", "model": "stories" },
+        { "provider": "github-public-search", "model": "repositories" }
+      ]
+    },
+    "search-papers": {
+      "modality": "search",
+      "strategy": "race",
+      "description": "Keyless academic literature search racing arXiv and OpenAlex.",
+      "candidates": [
+        { "provider": "arxiv-search", "model": "papers" },
+        { "provider": "openalex-search", "model": "works" }
+      ]
+    },
+    "reader-best": {
+      "modality": "reader",
+      "strategy": "priority-order",
+      "description": "Keyless URL-to-Markdown extraction via Jina Reader (20 RPM keyless) with direct HTML-to-Markdown fallback.",
+      "candidates": [
+        { "provider": "jina-reader", "model": "markdown" },
+        { "provider": "direct-html-reader", "model": "markdown" }
       ]
     }
   },
@@ -108,7 +161,10 @@
         { "id": "qwen-3-5-397b", "name": "Qwen 3.5 397B", "modalities": ["text"] },
         { "id": "gpt-oss-120b", "name": "GPT-OSS 120B", "modalities": ["text"] },
         { "id": "gpt-oss-20b", "name": "GPT-OSS 20B", "modalities": ["text"] },
+        { "id": "deepseek-v4-1-flash-1017", "name": "DeepSeek V4.1 Flash", "modalities": ["text"] },
         { "id": "qwen-3-5-9b", "name": "Qwen 3.5 9B", "modalities": ["text"] },
+        { "id": "gemma-4-26b-a4b", "name": "Gemma 4 26B A4B", "modalities": ["text"] },
+        { "id": "nemotron3-nano-30b", "name": "Nemotron 3 Nano 30B", "modalities": ["text"] },
         { "id": "qwen3-vl-30b-a3b", "name": "Qwen3 VL 30B A3B", "modalities": ["text", "vision"] },
         { "id": "mistral-small-3-2-24b-instruct-2506", "name": "Mistral Small 3.2 24B", "modalities": ["text"] },
         { "id": "Qwen3Guard-Gen-8B", "name": "Qwen3Guard Gen 8B", "modalities": ["text"], "contextWindow": 32768 },
@@ -126,7 +182,7 @@
       "docsUrl": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
       "lastVerified": "2026-12-26",
       "status": "active",
-      "notes": "EU-hosted OpenAI-compatible inference. Zero signup required for anonymous testing."
+      "notes": "EU-hosted OpenAI-compatible inference across text, vision, TTS, Whisper STT, and embeddings."
     },
     {
       "id": "pollinations-image-classic",
@@ -136,15 +192,13 @@
       "authType": "keyless",
       "priority": 12,
       "modalities": ["image"],
-      "models": [
-        { "id": "flux", "name": "Flux (Classic Keyless)", "modalities": ["image"] }
-      ],
+      "models": [{ "id": "flux", "name": "Flux (Classic Keyless)", "modalities": ["image"] }],
       "healthCheckPath": "/",
-      "rateLimitNote": "No key, no sign-in. 1 image per 45 seconds per IP, scaled to fit 768x768.",
+      "rateLimitNote": "No key, no sign-in. 1 image per 45s per IP, scaled within 768x768.",
       "docsUrl": "https://gen.pollinations.ai/docs",
       "lastVerified": "2026-12-26",
       "status": "active",
-      "notes": "Classic zero-login image endpoint. For higher resolution or text/audio/video/embeddings, configure pollinations-byok."
+      "notes": "Zero-login classic image endpoint."
     },
     {
       "id": "ai-horde-image",
@@ -153,7 +207,7 @@
       "baseUrl": "https://aihorde.net/api/v2",
       "authType": "keyless",
       "placeholderKey": "0000000000",
-      "priority": 25,
+      "priority": 24,
       "modalities": ["image"],
       "models": [
         { "id": "Deliberate", "name": "Deliberate (SD)", "modalities": ["image"] },
@@ -161,11 +215,11 @@
         { "id": "AlbedoBase XL (SDXL)", "name": "AlbedoBase XL", "modalities": ["image"] }
       ],
       "healthCheckPath": "/status/heartbeat",
-      "rateLimitNote": "Anonymous key 0000000000 supported with volunteer queue (lower priority).",
+      "rateLimitNote": "Anonymous key 0000000000 supported with volunteer GPU queue.",
       "docsUrl": "https://aihorde.net/docs/image/",
       "lastVerified": "2026-12-26",
       "status": "active",
-      "notes": "Community volunteer GPU network. Async submit + poll handled automatically by the adapter."
+      "notes": "Community volunteer GPU network with automatic async submit + poll."
     },
     {
       "id": "ai-horde-text",
@@ -176,15 +230,13 @@
       "placeholderKey": "0000000000",
       "priority": 35,
       "modalities": ["text"],
-      "models": [
-        { "id": "default", "name": "Any Available Horde Worker", "modalities": ["text"] }
-      ],
+      "models": [{ "id": "default", "name": "Any Available Horde Worker", "modalities": ["text"] }],
       "healthCheckPath": "/status/heartbeat",
-      "rateLimitNote": "Anonymous key 0000000000 supported with volunteer queue (lower priority).",
+      "rateLimitNote": "Anonymous key 0000000000 supported with volunteer queue.",
       "docsUrl": "https://aihorde.net/",
       "lastVerified": "2026-12-26",
       "status": "active",
-      "notes": "Best-effort decentralized fallback for text completions."
+      "notes": "Decentralized fallback for text generation."
     },
     {
       "id": "kilo-gateway",
@@ -193,17 +245,15 @@
       "baseUrl": "https://api.kilo.ai/api/gateway",
       "authType": "keyless",
       "placeholderKey": "unused",
-      "priority": 18,
+      "priority": 16,
       "modalities": ["text"],
-      "models": [
-        { "id": "auto", "name": "Kilo Free Auto", "modalities": ["text"], "contextWindow": 1000000 }
-      ],
+      "models": [{ "id": "auto", "name": "Kilo Free Auto", "modalities": ["text"], "contextWindow": 1000000 }],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Keyless free model access listed at up to ~200 req/hr depending on active free models.",
+      "rateLimitNote": "Up to ~200 req/hr keyless on active free coding models.",
       "docsUrl": "https://kilo.ai/gateway",
       "lastVerified": "2026-12-26",
       "status": "experimental",
-      "notes": "Universal OpenAI-compatible gateway. Some models require a Kilo key; auto-routes cleanly when healthy."
+      "notes": "OpenAI-compatible coding model gateway."
     },
     {
       "id": "llm7-io",
@@ -212,17 +262,48 @@
       "baseUrl": "https://api.llm7.io/v1",
       "authType": "keyless",
       "placeholderKey": "unused",
-      "priority": 20,
+      "priority": 19,
       "modalities": ["text", "image", "video"],
-      "models": [
-        { "id": "default", "name": "LLM7 Default", "modalities": ["text"] }
-      ],
+      "models": [{ "id": "default", "name": "LLM7 Default", "modalities": ["text"] }],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Small anonymous allowance without account (~10 RPM reported); free token raises limits.",
+      "rateLimitNote": "Small anonymous allowance (~10 RPM reported); free token raises ceiling.",
       "docsUrl": "https://github.com/chigwell/llm7.io",
       "lastVerified": "2026-12-26",
       "status": "experimental",
-      "notes": "OpenAI-compatible gateway covering text, image, and video endpoints."
+      "notes": "OpenAI-compatible gateway covering text, image, and video."
+    },
+    {
+      "id": "jina-reader",
+      "name": "Jina Reader (Keyless URL-to-Markdown)",
+      "adapter": "jina-reader",
+      "baseUrl": "https://r.jina.ai",
+      "authType": "keyless",
+      "envKeyName": "JINA_API_KEY",
+      "priority": 8,
+      "modalities": ["reader"],
+      "models": [{ "id": "markdown", "name": "ReaderLM Markdown Extractor", "modalities": ["reader"] }],
+      "healthCheckPath": "/https://example.com",
+      "rateLimitNote": "20 RPM completely keyless (500 RPM with optional free key + 10M tokens).",
+      "docsUrl": "https://jina.ai/reader/",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Converts any webpage or PDF into clean LLM-ready Markdown."
+    },
+    {
+      "id": "direct-html-reader",
+      "name": "ZeroPool Direct HTML Reader (Built-in)",
+      "adapter": "direct-html-reader",
+      "baseUrl": "https://example.com",
+      "authType": "keyless",
+      "priority": 25,
+      "modalities": ["reader"],
+      "models": [{ "id": "markdown", "name": "Zero-Dependency HTML-to-Markdown", "modalities": ["reader"] }],
+      "healthCheckPath": "/",
+      "rateLimitNote": "Unlimited local extraction (respects target website rate limits).",
+      "docsUrl": "https://github.com/NetherMite-Dev/ZeroPool",
+      "lastVerified": "2026-12-26",
+      "status": "active",
+      "notes": "Built-in zero-dependency fallback when Jina Reader is rate-limited."
     },
     {
       "id": "duckduckgo-instant",
@@ -230,17 +311,14 @@
       "adapter": "duckduckgo-search",
       "baseUrl": "https://api.duckduckgo.com",
       "authType": "keyless",
-      "priority": 15,
+      "priority": 14,
       "modalities": ["search"],
-      "models": [
-        { "id": "instant", "name": "Instant Answers & Topics", "modalities": ["search"] }
-      ],
+      "models": [{ "id": "instant", "name": "Instant Answers & Topics", "modalities": ["search"] }],
       "healthCheckPath": "/?q=test&format=json&no_html=1",
-      "rateLimitNote": "No key required. Instant answers/abstracts only (not full SERP).",
+      "rateLimitNote": "No key required. Instant answers/abstracts.",
       "docsUrl": "https://duckduckgo.com/api",
       "lastVerified": "2026-12-26",
-      "status": "active",
-      "notes": "Fast keyless entity/summary lookup."
+      "status": "active"
     },
     {
       "id": "wikipedia-rest",
@@ -248,17 +326,75 @@
       "adapter": "wikipedia-search",
       "baseUrl": "https://en.wikipedia.org/w/api.php",
       "authType": "keyless",
-      "priority": 20,
+      "priority": 18,
       "modalities": ["search"],
-      "models": [
-        { "id": "search", "name": "Wikipedia Full-Text Search", "modalities": ["search"] }
-      ],
+      "models": [{ "id": "search", "name": "Wikipedia Full-Text Search", "modalities": ["search"] }],
       "healthCheckPath": "?action=query&list=search&srsearch=test&srlimit=1&format=json",
-      "rateLimitNote": "No key required. Respect Wikimedia User-Agent policy and moderate rates.",
+      "rateLimitNote": "No key required; moderate rates.",
       "docsUrl": "https://www.mediawiki.org/wiki/API:Search",
       "lastVerified": "2026-12-26",
-      "status": "active",
-      "notes": "Reliable keyless encyclopedic knowledge search."
+      "status": "active"
+    },
+    {
+      "id": "hn-algolia",
+      "name": "Hacker News Algolia API",
+      "adapter": "hn-algolia-search",
+      "baseUrl": "https://hn.algolia.com/api/v1",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["search"],
+      "models": [{ "id": "stories", "name": "HN Stories & Discussions", "modalities": ["search"] }],
+      "healthCheckPath": "/search?query=ai&hitsPerPage=1",
+      "rateLimitNote": "No key required. High-speed public tech/startup news search.",
+      "docsUrl": "https://hn.algolia.com/api",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "arxiv-search",
+      "name": "arXiv Research API",
+      "adapter": "arxiv-search",
+      "baseUrl": "https://export.arxiv.org/api/query",
+      "authType": "keyless",
+      "priority": 12,
+      "modalities": ["search"],
+      "models": [{ "id": "papers", "name": "arXiv Preprints", "modalities": ["search"] }],
+      "healthCheckPath": "?search_query=all:llm&max_results=1",
+      "rateLimitNote": "No key required. Please keep under 1 req / 3s.",
+      "docsUrl": "https://info.arxiv.org/help/api/index.html",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "openalex-search",
+      "name": "OpenAlex Scholarly Graph",
+      "adapter": "openalex-search",
+      "baseUrl": "https://api.openalex.org",
+      "authType": "keyless",
+      "priority": 13,
+      "modalities": ["search"],
+      "models": [{ "id": "works", "name": "OpenAlex Scientific Works", "modalities": ["search"] }],
+      "healthCheckPath": "/works?search=transformer&per-page=1",
+      "rateLimitNote": "No key required. 100,000 req/day polite pool.",
+      "docsUrl": "https://docs.openalex.org/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "github-public-search",
+      "name": "GitHub Public Repository Search",
+      "adapter": "github-search",
+      "baseUrl": "https://api.github.com",
+      "authType": "keyless",
+      "envKeyName": "GITHUB_TOKEN",
+      "priority": 20,
+      "modalities": ["search"],
+      "models": [{ "id": "repositories", "name": "GitHub Repo Search", "modalities": ["search"] }],
+      "healthCheckPath": "/rate_limit",
+      "rateLimitNote": "10 search req/min unauthenticated (30 req/min with optional GITHUB_TOKEN).",
+      "docsUrl": "https://docs.github.com/en/rest/search",
+      "lastVerified": "2026-12-26",
+      "status": "active"
     },
     {
       "id": "searxng-public",
@@ -268,15 +404,12 @@
       "authType": "keyless",
       "priority": 10,
       "modalities": ["search"],
-      "models": [
-        { "id": "general", "name": "Web Metasearch", "modalities": ["search"] }
-      ],
+      "models": [{ "id": "general", "name": "Web Metasearch", "modalities": ["search"] }],
       "healthCheckPath": "/search?q=test&format=json",
-      "rateLimitNote": "Public instances often disable JSON or throttle aggressively. Self-host SearXNG for best reliability.",
+      "rateLimitNote": "Public instances may disable JSON; override baseUrl with your own SearXNG.",
       "docsUrl": "https://docs.searxng.org/dev/search_api.html",
       "lastVerified": "2026-12-26",
-      "status": "experimental",
-      "notes": "Replace baseUrl in dashboard or env with your own SearXNG instance for full SERP coverage."
+      "status": "experimental"
     },
     {
       "id": "ollama-local",
@@ -285,17 +418,14 @@
       "baseUrl": "http://localhost:11434/v1",
       "authType": "local-no-key",
       "placeholderKey": "ollama",
-      "priority": 5,
+      "priority": 4,
       "modalities": ["text", "vision", "embedding"],
-      "models": [
-        { "id": "llama3.2", "name": "Llama 3.2 (Local)", "modalities": ["text"] }
-      ],
+      "models": [{ "id": "llama3.2", "name": "Llama 3.2 (Local)", "modalities": ["text"] }],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Unlimited local inference (enabled via ALLOW_LOCAL_PROVIDERS=true).",
+      "rateLimitNote": "Unlimited private local inference (set ALLOW_LOCAL_PROVIDERS=true).",
       "docsUrl": "https://ollama.com/",
       "lastVerified": "2026-12-26",
-      "status": "disabled",
-      "notes": "Set ALLOW_LOCAL_PROVIDERS=true to probe and route to local Ollama."
+      "status": "disabled"
     },
     {
       "id": "lmstudio-local",
@@ -304,43 +434,103 @@
       "baseUrl": "http://localhost:1234/v1",
       "authType": "local-no-key",
       "placeholderKey": "lm-studio",
-      "priority": 6,
+      "priority": 5,
       "modalities": ["text", "vision", "embedding"],
-      "models": [
-        { "id": "local-model", "name": "Active LM Studio Model", "modalities": ["text"] }
-      ],
+      "models": [{ "id": "local-model", "name": "Active LM Studio Model", "modalities": ["text"] }],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Unlimited local inference (enabled via ALLOW_LOCAL_PROVIDERS=true).",
+      "rateLimitNote": "Unlimited private local inference (set ALLOW_LOCAL_PROVIDERS=true).",
       "docsUrl": "https://lmstudio.ai/",
       "lastVerified": "2026-12-26",
-      "status": "disabled",
-      "notes": "Set ALLOW_LOCAL_PROVIDERS=true to probe and route to local LM Studio server."
+      "status": "disabled"
     },
     {
-      "id": "pollinations-byok",
-      "name": "Pollinations Unified API (BYOK)",
+      "id": "llamacpp-local",
+      "name": "llama.cpp Server (Local Zero-Key)",
       "adapter": "openai-compatible",
-      "baseUrl": "https://gen.pollinations.ai/v1",
+      "baseUrl": "http://localhost:8080/v1",
+      "authType": "local-no-key",
+      "placeholderKey": "llamacpp",
+      "priority": 5,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [{ "id": "default", "name": "Active GGUF Model", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unlimited private local C++ inference.",
+      "docsUrl": "https://github.com/ggml-org/llama.cpp",
+      "lastVerified": "2026-12-26",
+      "status": "disabled"
+    },
+    {
+      "id": "vllm-local",
+      "name": "vLLM Server (Local Zero-Key)",
+      "adapter": "openai-compatible",
+      "baseUrl": "http://localhost:8000/v1",
+      "authType": "local-no-key",
+      "placeholderKey": "vllm",
+      "priority": 5,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [{ "id": "default", "name": "Active vLLM Model", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unlimited high-throughput local GPU inference.",
+      "docsUrl": "https://docs.vllm.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "disabled"
+    },
+    {
+      "id": "jan-local",
+      "name": "Jan Desktop Server (Local Zero-Key)",
+      "adapter": "openai-compatible",
+      "baseUrl": "http://localhost:1337/v1",
+      "authType": "local-no-key",
+      "placeholderKey": "jan",
+      "priority": 6,
+      "modalities": ["text"],
+      "models": [{ "id": "default", "name": "Active Jan Model", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unlimited local inference via Jan Local API Server.",
+      "docsUrl": "https://jan.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "disabled"
+    },
+    {
+      "id": "localai-local",
+      "name": "LocalAI (Local Multimodal Zero-Key)",
+      "adapter": "openai-compatible",
+      "baseUrl": "http://localhost:8080/v1",
+      "authType": "local-no-key",
+      "placeholderKey": "localai",
+      "priority": 6,
+      "modalities": ["text", "image", "audio", "stt", "embedding"],
+      "models": [{ "id": "default", "name": "LocalAI Default", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unlimited self-hosted multimodal inference.",
+      "docsUrl": "https://localai.io/",
+      "lastVerified": "2026-12-26",
+      "status": "disabled"
+    },
+    {
+      "id": "gemini-byok",
+      "name": "Google Gemini API / AI Studio (No-Card Free BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
       "authType": "byok-optional",
-      "envKeyName": "POLLINATIONS_API_KEY",
-      "priority": 8,
-      "modalities": ["text", "vision", "image", "audio", "stt", "video", "embedding"],
+      "envKeyName": "GEMINI_API_KEY",
+      "priority": 3,
+      "modalities": ["text", "vision", "audio", "embedding"],
       "models": [
-        { "id": "openai/gpt-5.4-nano", "name": "GPT-5.4 Nano (via Pollinations)", "modalities": ["text", "vision"] },
-        { "id": "openai/text-embedding-3-small", "name": "Text Embedding 3 Small", "modalities": ["embedding"] },
-        { "id": "flux", "name": "Flux", "modalities": ["image"] },
-        { "id": "nova", "name": "Nova Voice TTS", "modalities": ["audio"] }
+        { "id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen", "modalities": ["text", "vision"] },
+        { "id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash", "modalities": ["text", "vision"] },
+        { "id": "gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite", "modalities": ["text", "vision"] },
+        { "id": "text-embedding-004", "name": "Gemini Embeddings", "modalities": ["embedding"] }
       ],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Requires free/paid Pollinations key from enter.pollinations.ai.",
-      "docsUrl": "https://gen.pollinations.ai/docs",
+      "rateLimitNote": "Free tier with no credit card via Google AI Studio (regional terms apply).",
+      "docsUrl": "https://ai.google.dev/gemini-api/docs/openai",
       "lastVerified": "2026-12-26",
-      "status": "active",
-      "notes": "Optional BYOK slot unlocking text, audio, video, high-res image, and embeddings."
+      "status": "active"
     },
     {
       "id": "groq-byok",
-      "name": "Groq (Optional Free-Tier BYOK)",
+      "name": "GroqCloud (No-Card Free BYOK)",
       "adapter": "openai-compatible",
       "baseUrl": "https://api.groq.com/openai/v1",
       "authType": "byok-optional",
@@ -352,49 +542,249 @@
         { "id": "whisper-large-v3-turbo", "name": "Whisper Large v3 Turbo", "modalities": ["stt"] }
       ],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Free tier with email signup; ultra-fast token throughput.",
+      "rateLimitNote": "Generous free tier (e.g. 1,000–14,400 RPD depending on model).",
       "docsUrl": "https://console.groq.com/docs",
       "lastVerified": "2026-12-26",
-      "status": "active",
-      "notes": "Optional BYOK slot for ultra-fast chat and Whisper transcription."
+      "status": "active"
+    },
+    {
+      "id": "sambanova-byok",
+      "name": "SambaNova Cloud (No-Card Free BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "SAMBANOVA_API_KEY",
+      "priority": 6,
+      "modalities": ["text", "vision"],
+      "models": [{ "id": "Meta-Llama-3.3-70B-Instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "No credit card free tier; ultra-fast RDU inference.",
+      "docsUrl": "https://docs.sambanova.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "mistral-byok",
+      "name": "Mistral La Plateforme (No-Card Free BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "MISTRAL_API_KEY",
+      "priority": 7,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [
+        { "id": "mistral-small-latest", "name": "Mistral Small", "modalities": ["text"] },
+        { "id": "codestral-latest", "name": "Codestral", "modalities": ["text"] },
+        { "id": "mistral-embed", "name": "Mistral Embed", "modalities": ["embedding"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Free experiment tier with phone/email verification.",
+      "docsUrl": "https://docs.mistral.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "pollinations-byok",
+      "name": "Pollinations Unified API (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://gen.pollinations.ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "POLLINATIONS_API_KEY",
+      "priority": 8,
+      "modalities": ["text", "vision", "image", "audio", "stt", "video", "embedding"],
+      "models": [
+        { "id": "openai/gpt-5.4-nano", "name": "GPT-5.4 Nano", "modalities": ["text", "vision"] },
+        { "id": "openai/text-embedding-3-small", "name": "Text Embedding 3 Small", "modalities": ["embedding"] },
+        { "id": "flux", "name": "Flux", "modalities": ["image"] },
+        { "id": "nova", "name": "Nova Voice TTS", "modalities": ["audio"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Key from enter.pollinations.ai unlocks all modalities.",
+      "docsUrl": "https://gen.pollinations.ai/docs",
+      "lastVerified": "2026-12-26",
+      "status": "active"
     },
     {
       "id": "openrouter-byok",
-      "name": "OpenRouter (Optional Free-Tier BYOK)",
+      "name": "OpenRouter (Free :free Models BYOK)",
       "adapter": "openai-compatible",
       "baseUrl": "https://openrouter.ai/api/v1",
       "authType": "byok-optional",
       "envKeyName": "OPENROUTER_API_KEY",
       "priority": 9,
       "modalities": ["text", "vision"],
-      "models": [
-        { "id": "openrouter/auto", "name": "OpenRouter Auto", "modalities": ["text", "vision"] }
-      ],
+      "models": [{ "id": "openrouter/auto", "name": "OpenRouter Auto", "modalities": ["text", "vision"] }],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Free tier models available (daily limits apply, e.g., ~50 req/day on free models).",
+      "rateLimitNote": "Rotating :free models available (~50 req/day on free accounts).",
       "docsUrl": "https://openrouter.ai/docs",
       "lastVerified": "2026-12-26",
-      "status": "active",
-      "notes": "Optional BYOK slot aggregating dozens of free and paid models."
+      "status": "active"
     },
     {
       "id": "nvidia-nim-byok",
-      "name": "NVIDIA NIM (Optional Free-Tier BYOK)",
+      "name": "NVIDIA NIM (No-Card Free BYOK)",
       "adapter": "openai-compatible",
       "baseUrl": "https://integrate.api.nvidia.com/v1",
       "authType": "byok-optional",
       "envKeyName": "NVIDIA_API_KEY",
-      "priority": 11,
+      "priority": 10,
       "modalities": ["text", "vision", "embedding"],
-      "models": [
-        { "id": "meta/llama-3.1-70b-instruct", "name": "Llama 3.1 70B Instruct", "modalities": ["text"] }
-      ],
+      "models": [{ "id": "meta/llama-3.1-70b-instruct", "name": "Llama 3.1 70B Instruct", "modalities": ["text"] }],
       "healthCheckPath": "/models",
       "rateLimitNote": "Free developer tier via email signup at build.nvidia.com.",
       "docsUrl": "https://build.nvidia.com/",
       "lastVerified": "2026-12-26",
-      "status": "active",
-      "notes": "Optional BYOK slot with broad open-weight model catalog."
+      "status": "active"
+    },
+    {
+      "id": "cohere-byok",
+      "name": "Cohere (No-Card Trial BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.cohere.ai/compatibility/v1",
+      "authType": "byok-optional",
+      "envKeyName": "COHERE_API_KEY",
+      "priority": 11,
+      "modalities": ["text", "embedding"],
+      "models": [
+        { "id": "command-a-03-2025", "name": "Command A", "modalities": ["text"] },
+        { "id": "embed-multilingual-v3.0", "name": "Embed Multilingual v3", "modalities": ["embedding"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "No-card evaluation trial key (non-commercial).",
+      "docsUrl": "https://docs.cohere.com/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "cloudflare-workers-ai-byok",
+      "name": "Cloudflare Workers AI (10K Neurons/Day Free BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "CLOUDFLARE_API_TOKEN",
+      "priority": 12,
+      "modalities": ["text", "embedding", "image"],
+      "models": [{ "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "name": "Llama 3.3 70B FP8", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "10,000 free Neurons/day (no card). Override baseUrl with your Account ID.",
+      "docsUrl": "https://developers.cloudflare.com/workers-ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "cerebras-byok",
+      "name": "Cerebras Inference (Ultra-Fast BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "CEREBRAS_API_KEY",
+      "priority": 5,
+      "modalities": ["text"],
+      "models": [{ "id": "llama-3.3-70b", "name": "Llama 3.3 70B (Wafer-Scale)", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Trial credits / pay-as-you-go; extreme tokens/sec.",
+      "docsUrl": "https://inference-docs.cerebras.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "huggingface-byok",
+      "name": "Hugging Face Inference Router (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://router.huggingface.co/v1",
+      "authType": "byok-optional",
+      "envKeyName": "HF_TOKEN",
+      "priority": 14,
+      "modalities": ["text", "vision"],
+      "models": [{ "id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B (HF Router)", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Unified router over multiple inference hosts (PRO or credit balance).",
+      "docsUrl": "https://huggingface.co/docs/inference-providers",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "siliconflow-byok",
+      "name": "SiliconFlow (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.siliconflow.com/v1",
+      "authType": "byok-optional",
+      "envKeyName": "SILICONFLOW_API_KEY",
+      "priority": 15,
+      "modalities": ["text", "embedding", "image"],
+      "models": [{ "id": "Qwen/Qwen2.5-7B-Instruct", "name": "Qwen 2.5 7B", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "OpenAI-compatible open-weight inference.",
+      "docsUrl": "https://docs.siliconflow.com/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "fireworks-byok",
+      "name": "Fireworks AI (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.fireworks.ai/inference/v1",
+      "authType": "byok-optional",
+      "envKeyName": "FIREWORKS_API_KEY",
+      "priority": 15,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [{ "id": "accounts/fireworks/models/llama-v3p3-70b-instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Fast serverless open-weight inference.",
+      "docsUrl": "https://docs.fireworks.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "together-byok",
+      "name": "Together AI (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.together.xyz/v1",
+      "authType": "byok-optional",
+      "envKeyName": "TOGETHER_API_KEY",
+      "priority": 16,
+      "modalities": ["text", "image", "embedding"],
+      "models": [
+        { "id": "meta-llama/Llama-3.3-70B-Instruct-Turbo", "name": "Llama 3.3 70B Turbo", "modalities": ["text"] },
+        { "id": "black-forest-labs/FLUX.1-schnell-Free", "name": "FLUX.1 Schnell Free", "modalities": ["image"] }
+      ],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Free FLUX Schnell & starter credits with API key.",
+      "docsUrl": "https://docs.together.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "moonshot-byok",
+      "name": "Moonshot AI / Kimi (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.moonshot.ai/v1",
+      "authType": "byok-optional",
+      "envKeyName": "MOONSHOT_API_KEY",
+      "priority": 16,
+      "modalities": ["text"],
+      "models": [{ "id": "kimi-latest", "name": "Kimi Latest", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Long-context Kimi models via OpenAI-compatible API.",
+      "docsUrl": "https://platform.moonshot.ai/",
+      "lastVerified": "2026-12-26",
+      "status": "active"
+    },
+    {
+      "id": "deepinfra-byok",
+      "name": "DeepInfra (BYOK)",
+      "adapter": "openai-compatible",
+      "baseUrl": "https://api.deepinfra.com/v1/openai",
+      "authType": "byok-optional",
+      "envKeyName": "DEEPINFRA_API_KEY",
+      "priority": 17,
+      "modalities": ["text", "vision", "embedding"],
+      "models": [{ "id": "meta-llama/Llama-3.3-70B-Instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }],
+      "healthCheckPath": "/models",
+      "rateLimitNote": "Serverless open-weight inference.",
+      "docsUrl": "https://deepinfra.com/docs",
+      "lastVerified": "2026-12-26",
+      "status": "active"
     }
   ]
 }

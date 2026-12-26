@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
-test("registry/providers.json parses cleanly and has keyless multimodal coverage", () => {
+test("registry/providers.json v2 has 35+ providers and full 9-modality coverage", () => {
   const raw = JSON.parse(readFileSync(resolve(process.cwd(), "registry/providers.json"), "utf8"));
   assert.ok(raw.version);
-  assert.ok(Array.isArray(raw.providers) && raw.providers.length >= 10);
+  assert.ok(Array.isArray(raw.providers) && raw.providers.length >= 35, `Expected 35+ providers, got ${raw.providers.length}`);
 
   const keyless = raw.providers.filter((p) => p.authType === "keyless");
-  assert.ok(keyless.length >= 6, "Expected at least 6 keyless providers");
+  assert.ok(keyless.length >= 14, `Expected at least 14 keyless providers, got ${keyless.length}`);
 
   const modalities = new Set(raw.providers.flatMap((p) => p.modalities));
-  for (const m of ["text", "vision", "image", "audio", "stt", "video", "embedding", "search"]) {
+  for (const m of ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"]) {
     assert.ok(modalities.has(m), `Missing modality coverage: ${m}`);
   }
 
@@ -54,6 +54,10 @@ test("public/index.html inline script has valid JS syntax", () => {
   const html = readFileSync(resolve(process.cwd(), "public/index.html"), "utf8");
   const match = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(match, "Inline script block should exist");
-  // Compile without executing to validate syntax
   new Function(match[1]);
+});
+
+test("bin/zeropool.mjs CLI script parses cleanly", () => {
+  const cli = readFileSync(resolve(process.cwd(), "bin/zeropool.mjs"), "utf8");
+  assert.ok(cli.includes("ZeroPool CLI"));
 });

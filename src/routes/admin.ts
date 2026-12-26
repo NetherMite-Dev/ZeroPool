@@ -1,12 +1,13 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import type { Modality } from "../types.js";
+import type { Modality, ProviderEntry } from "../types.js";
 import type { KeyRepo } from "../db/keyRepo.js";
 import type { LogRepo } from "../db/logRepo.js";
 import type { ProviderStateRepo } from "../db/providerStateRepo.js";
 import type { RegistryManager } from "../registry/registryManager.js";
 import type { HealthProber } from "../services/healthProber.js";
 import type { GatewayService } from "../services/gateway.js";
+import type { ResponseCache } from "../services/cache.js";
 import { createAdminAuth } from "../middleware/adminAuth.js";
 
 const ALL_MODALITIES = [
@@ -18,6 +19,7 @@ const ALL_MODALITIES = [
   "video",
   "embedding",
   "search",
+  "reader",
 ] as const;
 
 const createKeySchema = z.object({
@@ -35,6 +37,17 @@ const patchProviderSchema = z.object({
   byokKey: z.string().nullable().optional(),
 });
 
+const createCustomProviderSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/).min(2).max(50),
+  name: z.string().min(2).max(80),
+  baseUrl: z.string().url(),
+  authType: z.enum(["keyless", "local-no-key", "byok-optional"]).default("keyless"),
+  modalities: z.array(z.enum(ALL_MODALITIES)).min(1),
+  defaultModel: z.string().min(1).max(120).default("default"),
+  byokKey: z.string().optional(),
+  notes: z.string().max(300).optional(),
+});
+
 export function createAdminRoutes(deps: {
   adminToken: string;
   keyRepo: KeyRepo;
@@ -43,6 +56,7 @@ export function createAdminRoutes(deps: {
   registry: RegistryManager;
   prober: HealthProber;
   gateway: GatewayService;
+  cache: ResponseCache;
 }) {
   const app = new Hono();
   app.use("*", createAdminAuth(deps.adminToken));
@@ -59,6 +73,7 @@ export function createAdminRoutes(deps: {
 
     return c.json({
       stats,
+      cache: deps.cache.stats(),
       registry: deps.registry.getSyncStatus(),
       activeKeys: keys.filter((k) => k.enabled).length,
       totalKeys: keys.length,
@@ -113,6 +128,43 @@ export function createAdminRoutes(deps: {
     return c.json({ providers, sync: deps.registry.getSyncStatus() });
   });
 
+  app.post("/providers", async (c) => {
+    const parsed = createCustomProviderSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return c.json({ error: { message: "Invalid custom provider payload.", details: parsed.error.flatten() } }, 400);
+    }
+    const d = parsed.data;
+    const entry: ProviderEntry = {
+      id: d.id,
+      name: d.name,
+      adapter: "openai-compatible",
+      baseUrl: d.baseUrl.replace(/\/+$/, ""),
+      authType: d.authType,
+      placeholderKey: "unused",
+      priority: 15,
+      modalities: d.modalities,
+      models: [{ id: d.defaultModel, name: d.defaultModel, modalities: d.modalities }],
+      healthCheckPath: "/models",
+      rateLimitNote: "Custom user-added endpoint.",
+      docsUrl: d.baseUrl,
+      lastVerified: new Date().toISOString().slice(0, 10),
+      status: "active",
+      notes: d.notes || "Added via ZeroPool dashboard.",
+      isCustom: true,
+    };
+    const saved = deps.registry.addCustomProvider(entry);
+    if (d.byokKey) deps.stateRepo.setByokKey(saved.id, d.byokKey);
+    return c.json({ provider: saved }, 201);
+  });
+
+  app.delete("/providers/:id", (c) => {
+    const deleted = deps.registry.removeCustomProvider(c.req.param("id"));
+    if (!deleted) {
+      return c.json({ error: { message: "Custom provider not found (built-in providers can be disabled, not deleted)." } }, 404);
+    }
+    return c.json({ deleted: true });
+  });
+
   app.patch("/providers/:id", async (c) => {
     const id = c.req.param("id");
     if (!deps.registry.getProvider(id)) {
@@ -142,6 +194,11 @@ export function createAdminRoutes(deps: {
     return c.json(result);
   });
 
+  app.post("/cache/clear", (c) => {
+    const cleared = deps.cache.clear();
+    return c.json({ cleared });
+  });
+
   app.get("/logs", (c) => {
     const limit = Number.parseInt(c.req.query("limit") || "100", 10) || 100;
     return c.json({ logs: deps.logRepo.recent(limit) });
@@ -152,6 +209,7 @@ export function createAdminRoutes(deps: {
       modality: Modality;
       model?: string;
       payload: unknown;
+      race?: boolean;
     };
     if (!ALL_MODALITIES.includes(body.modality)) {
       return c.json({ error: { message: "Invalid modality." } }, 400);
@@ -161,6 +219,7 @@ export function createAdminRoutes(deps: {
       requestedModel: body.model,
       payload: body.payload,
       apiKey: null,
+      forceRace: Boolean(body.race),
     });
   });
 

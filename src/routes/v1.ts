@@ -5,6 +5,11 @@ import type { RegistryManager } from "../registry/registryManager.js";
 import type { ProviderStateRepo } from "../db/providerStateRepo.js";
 import type { GatewayService } from "../services/gateway.js";
 import { createApiKeyAuth, requireScope } from "../middleware/auth.js";
+import {
+  anthropicToOpenAiRequest,
+  openAiToAnthropicResponse,
+  type AnthropicRequest,
+} from "../adapters/anthropicTranslator.js";
 
 export function createV1Routes(deps: {
   keyRepo: KeyRepo;
@@ -70,7 +75,31 @@ export function createV1Routes(deps: {
       requestedModel: body.model,
       payload: body,
       apiKey: key,
+      forceRace: c.req.header("x-zeropool-race") === "true" || c.req.query("race") === "true",
+      cacheHeader: c.req.header("x-zeropool-cache") ?? null,
     });
+  });
+
+  // Anthropic Messages API compatibility (Claude Code / Anthropic SDKs)
+  app.post("/messages", requireScope("text"), async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as AnthropicRequest;
+    const translated = anthropicToOpenAiRequest(body);
+    const upstreamRes = await deps.gateway.execute({
+      modality: "text",
+      requestedModel: body.model || "auto",
+      payload: translated,
+      apiKey: c.get("apiKey"),
+      forceRace: c.req.header("x-zeropool-race") === "true",
+      cacheHeader: c.req.header("x-zeropool-cache") ?? null,
+    });
+
+    if (!upstreamRes.ok) return upstreamRes;
+
+    const openaiJson = (await upstreamRes.json().catch(() => ({}))) as Record<string, unknown>;
+    const anthropicBody = openAiToAnthropicResponse(openaiJson as any, body.model || "auto");
+    const headers = new Headers(upstreamRes.headers);
+    headers.set("Content-Type", "application/json");
+    return new Response(JSON.stringify(anthropicBody), { status: 200, headers });
   });
 
   app.post("/images/generations", requireScope("image"), async (c) => {
@@ -122,6 +151,7 @@ export function createV1Routes(deps: {
       requestedModel: body.model,
       payload: body,
       apiKey: c.get("apiKey"),
+      cacheHeader: c.req.header("x-zeropool-cache") ?? null,
     });
   });
 
@@ -132,6 +162,18 @@ export function createV1Routes(deps: {
       requestedModel: body.model,
       payload: body,
       apiKey: c.get("apiKey"),
+      cacheHeader: c.req.header("x-zeropool-cache") ?? null,
+    });
+  });
+
+  app.post("/reader", requireScope("reader"), async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { model?: string };
+    return deps.gateway.execute({
+      modality: "reader",
+      requestedModel: body.model,
+      payload: body,
+      apiKey: c.get("apiKey"),
+      cacheHeader: c.req.header("x-zeropool-cache") ?? null,
     });
   });
 

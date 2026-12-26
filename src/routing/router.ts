@@ -4,6 +4,7 @@ import type {
   ProviderRuntimeState,
   RegistryDocument,
   RoutingCandidate,
+  RoutingPlanResult,
   RoutingStrategy,
 } from "../types.js";
 
@@ -17,8 +18,7 @@ function isProviderUsable(
   now: number
 ): boolean {
   if (!state.enabled) return false;
-  if (provider.status === "disabled" && !state.enabled) return false;
-  if (provider.authType === "local-no-key" && !allowLocal) return false;
+  if (provider.authType === "local-no-key" && !allowLocal && !provider.isCustom) return false;
   if (provider.authType === "byok-optional" && !hasKey(provider)) return false;
   if (state.circuitOpenUntil > now) return false;
   return true;
@@ -30,11 +30,12 @@ function scoreCandidate(
   strategy: RoutingStrategy
 ): number {
   const priorityBonus = Math.max(0, 40 - (provider.priority ?? 20));
-  const statusPenalty = provider.status === "experimental" ? -12 : provider.status === "degraded" ? -25 : 0;
+  const statusPenalty =
+    provider.status === "experimental" ? -12 : provider.status === "degraded" ? -25 : 0;
 
-  if (strategy === "latency-first") {
+  if (strategy === "latency-first" || strategy === "race") {
     const latencyPenalty = Math.min(80, state.ewmaLatencyMs / 60);
-    return state.healthScore * 0.6 - latencyPenalty + priorityBonus * 0.4 + statusPenalty;
+    return state.healthScore * 0.65 - latencyPenalty + priorityBonus * 0.4 + statusPenalty;
   }
   if (strategy === "priority-order") {
     return priorityBonus * 2 + state.healthScore * 0.25 + statusPenalty;
@@ -51,7 +52,7 @@ export function resolveRoutingPlan(input: {
   allowLocal: boolean;
   hasKey: (provider: ProviderEntry) => boolean;
   now?: number;
-}): RoutingCandidate[] {
+}): RoutingPlanResult {
   const { registry, states, modality, allowLocal, hasKey } = input;
   const now = input.now ?? Date.now();
   const modelReq = (input.requestedModel || "").trim();
@@ -70,8 +71,16 @@ export function resolveRoutingPlan(input: {
           state,
           score: 999,
         };
-        const fallbacks = resolveFallbackPool(registry, states, modality, pinned.id, allowLocal, hasKey, now);
-        return [primary, ...fallbacks];
+        const fallbacks = resolveFallbackPool(
+          registry,
+          states,
+          modality,
+          pinned.id,
+          allowLocal,
+          hasKey,
+          now
+        );
+        return { candidates: [primary, ...fallbacks], strategy: "priority-order" };
       }
     }
   }
@@ -95,12 +104,15 @@ export function resolveRoutingPlan(input: {
     if (pool.length > 0) {
       if (alias.strategy === "round-robin") {
         const shift = roundRobinCursor++ % pool.length;
-        return [...pool.slice(shift), ...pool.slice(0, shift)];
+        return {
+          candidates: [...pool.slice(shift), ...pool.slice(0, shift)],
+          strategy: alias.strategy,
+        };
       }
       if (alias.strategy === "priority-order") {
-        return pool;
+        return { candidates: pool, strategy: alias.strategy };
       }
-      return pool.sort((a, b) => b.score - a.score);
+      return { candidates: pool.sort((a, b) => b.score - a.score), strategy: alias.strategy };
     }
   }
 
@@ -110,8 +122,7 @@ export function resolveRoutingPlan(input: {
       if (!p.modalities.includes(modality)) continue;
       const state = states.get(p.id);
       if (!state || !isProviderUsable(p, state, allowLocal, hasKey, now)) continue;
-      const hasModel = p.models.some((m) => m.id === modelReq);
-      if (hasModel) {
+      if (p.models.some((m) => m.id === modelReq)) {
         matched.push({
           provider: p,
           model: modelReq,
@@ -130,11 +141,17 @@ export function resolveRoutingPlan(input: {
         hasKey,
         now
       );
-      return [...matched.sort((a, b) => b.score - a.score), ...fallbacks];
+      return {
+        candidates: [...matched.sort((a, b) => b.score - a.score), ...fallbacks],
+        strategy: "health-weighted",
+      };
     }
   }
 
-  return resolveFallbackPool(registry, states, modality, null, allowLocal, hasKey, now);
+  return {
+    candidates: resolveFallbackPool(registry, states, modality, null, allowLocal, hasKey, now),
+    strategy: "health-weighted",
+  };
 }
 
 function resolveFallbackPool(
@@ -182,5 +199,7 @@ export function defaultAliasForModality(modality: Modality): string {
       return "embed-best";
     case "search":
       return "search-best";
+    case "reader":
+      return "reader-best";
   }
 }

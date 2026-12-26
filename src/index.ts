@@ -8,8 +8,10 @@ import { openDatabase } from "./db/database.js";
 import { KeyRepo } from "./db/keyRepo.js";
 import { LogRepo } from "./db/logRepo.js";
 import { ProviderStateRepo } from "./db/providerStateRepo.js";
+import { CustomProviderRepo } from "./db/customProviderRepo.js";
 import { RegistryManager } from "./registry/registryManager.js";
 import { HealthProber } from "./services/healthProber.js";
+import { ResponseCache } from "./services/cache.js";
 import { GatewayService } from "./services/gateway.js";
 import { createHealthRoutes } from "./routes/health.js";
 import { createV1Routes } from "./routes/v1.js";
@@ -21,14 +23,17 @@ const db = openDatabase(config.dbPath);
 const keyRepo = new KeyRepo(db);
 const logRepo = new LogRepo(db);
 const stateRepo = new ProviderStateRepo(db, config.encryptionSecret);
+const customRepo = new CustomProviderRepo(db);
+const cache = new ResponseCache(500);
 const registry = new RegistryManager(
   config.registryPath,
   config.registryRemoteUrl,
   config.allowLocalProviders,
-  stateRepo
+  stateRepo,
+  customRepo
 );
 const prober = new HealthProber(config, registry, stateRepo);
-const gateway = new GatewayService(config, registry, stateRepo, logRepo, keyRepo);
+const gateway = new GatewayService(config, registry, stateRepo, logRepo, keyRepo, cache);
 
 const app = new Hono();
 
@@ -37,7 +42,15 @@ app.use(
   cors({
     origin: config.corsOrigins.includes("*") ? "*" : config.corsOrigins,
     allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "X-API-Key", "X-Admin-Token"],
+    allowHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-API-Key",
+      "X-Admin-Token",
+      "X-ZeroPool-Race",
+      "X-ZeroPool-Cache",
+      "anthropic-version",
+    ],
   })
 );
 
@@ -53,6 +66,7 @@ app.route(
     registry,
     prober,
     gateway,
+    cache,
   })
 );
 
@@ -74,7 +88,7 @@ const server = serve(
   (info) => {
     const sync = registry.getSyncStatus();
     console.log(
-      `[ZeroPool] Listening on http://${info.address}:${info.port} | Registry v${sync.version} (${sync.keylessCount} keyless / ${sync.providerCount} total)`
+      `[ZeroPool] Listening on http://${info.address}:${info.port} | Registry v${sync.version} (${sync.keylessCount} keyless · ${sync.localCount} local · ${sync.byokCount} BYOK · ${sync.customCount} custom)`
     );
   }
 );

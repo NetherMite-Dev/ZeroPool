@@ -6,7 +6,8 @@ export type Modality =
   | "stt"
   | "video"
   | "embedding"
-  | "search";
+  | "search"
+  | "reader";
 
 export type AdapterType =
   | "openai-compatible"
@@ -15,11 +16,22 @@ export type AdapterType =
   | "ai-horde-text"
   | "duckduckgo-search"
   | "searxng-search"
-  | "wikipedia-search";
+  | "wikipedia-search"
+  | "hn-algolia-search"
+  | "arxiv-search"
+  | "openalex-search"
+  | "github-search"
+  | "jina-reader"
+  | "direct-html-reader";
 
 export type AuthType = "keyless" | "local-no-key" | "byok-optional";
 export type ProviderStatus = "active" | "degraded" | "experimental" | "disabled";
-export type RoutingStrategy = "health-weighted" | "latency-first" | "priority-order" | "round-robin";
+export type RoutingStrategy =
+  | "health-weighted"
+  | "latency-first"
+  | "priority-order"
+  | "round-robin"
+  | "race";
 
 export interface ProviderModel {
   id: string;
@@ -45,6 +57,7 @@ export interface ProviderEntry {
   lastVerified: string;
   status: ProviderStatus;
   notes?: string;
+  isCustom?: boolean;
 }
 
 export interface AliasCandidate {
@@ -69,10 +82,10 @@ export interface RegistryDocument {
 export interface ProviderRuntimeState {
   providerId: string;
   enabled: boolean;
-  healthScore: number; // 0..100
+  healthScore: number;
   ewmaLatencyMs: number;
   consecutiveFailures: number;
-  circuitOpenUntil: number; // epoch ms
+  circuitOpenUntil: number;
   lastCheckedAt: number;
   lastHttpStatus: number;
   lastError: string | null;
@@ -121,10 +134,7 @@ export interface RoutingCandidate {
   score: number;
 }
 
-export interface GatewayCallResult {
-  response: Response;
-  providerId: string;
-  resolvedModel: string;
-  attempts: number;
-  latencyMs: number;
+export interface RoutingPlanResult {
+  candidates: RoutingCandidate[];
+  strategy: RoutingStrategy;
 }

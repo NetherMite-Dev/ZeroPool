@@ -39,6 +39,12 @@ export function openDatabase(dbPath: string): Database.Database {
       custom_base_url TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS custom_providers (
+      id TEXT PRIMARY KEY,
+      entry_json TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS request_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       api_key_id TEXT,

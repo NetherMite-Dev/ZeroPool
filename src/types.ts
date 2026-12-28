@@ -7,7 +7,9 @@ export type Modality =
   | "video"
   | "embedding"
   | "search"
-  | "reader";
+  | "reader"
+  | "translate"
+  | "tools";
 
 export type AdapterType =
   | "openai-compatible"
@@ -22,7 +24,18 @@ export type AdapterType =
   | "openalex-search"
   | "github-search"
   | "jina-reader"
-  | "direct-html-reader";
+  | "direct-html-reader"
+  | "mymemory-translate"
+  | "libretranslate"
+  | "crossref-search"
+  | "pubmed-search"
+  | "europepmc-search"
+  | "dblp-search"
+  | "doaj-search"
+  | "openlibrary-search"
+  | "gutendex-search"
+  | "stackexchange-search"
+  | "generic-tool";
 
 export type AuthType = "keyless" | "local-no-key" | "byok-optional";
 export type ProviderStatus = "active" | "degraded" | "experimental" | "disabled";
@@ -137,4 +150,19 @@ export interface RoutingCandidate {
 export interface RoutingPlanResult {
   candidates: RoutingCandidate[];
   strategy: RoutingStrategy;
+}
+
+export interface MetaEndpointRecord {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  url: string;
+  sourceFeed: string;
+  protocol: "rest-json" | "searxng" | "ai-horde" | "gradio-space";
+  healthScore: number;
+  authDrift: boolean;
+  cors: string;
+  lastSyncedAt: string;
+  lastProbedAt: string | null;
 }

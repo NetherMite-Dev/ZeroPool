@@ -201,5 +201,9 @@ export function defaultAliasForModality(modality: Modality): string {
       return "search-best";
     case "reader":
       return "reader-best";
+    case "translate":
+      return "translate-best";
+    case "tools":
+      return "tools-best";
   }
 }

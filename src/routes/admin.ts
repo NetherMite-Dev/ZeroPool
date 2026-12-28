@@ -8,6 +8,7 @@ import type { RegistryManager } from "../registry/registryManager.js";
 import type { HealthProber } from "../services/healthProber.js";
 import type { GatewayService } from "../services/gateway.js";
 import type { ResponseCache } from "../services/cache.js";
+import type { MetaPoolService } from "../services/metaPool.js";
 import { createAdminAuth } from "../middleware/adminAuth.js";
 
 const ALL_MODALITIES = [
@@ -20,6 +21,8 @@ const ALL_MODALITIES = [
   "embedding",
   "search",
   "reader",
+  "translate",
+  "tools",
 ] as const;
 
 const createKeySchema = z.object({
@@ -57,6 +60,7 @@ export function createAdminRoutes(deps: {
   prober: HealthProber;
   gateway: GatewayService;
   cache: ResponseCache;
+  metaPool: MetaPoolService;
 }) {
   const app = new Hono();
   app.use("*", createAdminAuth(deps.adminToken));
@@ -75,12 +79,30 @@ export function createAdminRoutes(deps: {
       stats,
       cache: deps.cache.stats(),
       registry: deps.registry.getSyncStatus(),
+      metaPool: deps.metaPool.stats(),
       activeKeys: keys.filter((k) => k.enabled).length,
       totalKeys: keys.length,
       totalProviders: doc.providers.length,
       healthyProviders: healthyCount,
       aliases: doc.aliases,
     });
+  });
+
+  app.get("/metapool", (c) => {
+    const q = c.req.query("q");
+    const category = c.req.query("category");
+    const source = c.req.query("source");
+    const limit = Number.parseInt(c.req.query("limit") || "60", 10) || 60;
+    const offset = Number.parseInt(c.req.query("offset") || "0", 10) || 0;
+    return c.json({
+      stats: deps.metaPool.stats(),
+      items: deps.metaPool.search({ q, category, source, limit, offset }),
+    });
+  });
+
+  app.post("/metapool/sync", async (c) => {
+    const result = await deps.metaPool.syncAllFeeds();
+    return c.json(result);
   });
 
   app.get("/keys", (c) => c.json({ keys: deps.keyRepo.list() }));

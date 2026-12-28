@@ -13,6 +13,8 @@ const DEFAULT_CACHE_TTL: Partial<Record<Modality, number>> = {
   search: 5 * 60_000,
   reader: 10 * 60_000,
   embedding: 30 * 60_000,
+  translate: 30 * 60_000,
+  tools: 3 * 60_000,
 };
 
 export class GatewayService {

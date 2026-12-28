@@ -13,6 +13,7 @@ import { RegistryManager } from "./registry/registryManager.js";
 import { HealthProber } from "./services/healthProber.js";
 import { ResponseCache } from "./services/cache.js";
 import { GatewayService } from "./services/gateway.js";
+import { MetaPoolService } from "./services/metaPool.js";
 import { createHealthRoutes } from "./routes/health.js";
 import { createV1Routes } from "./routes/v1.js";
 import { createAdminRoutes } from "./routes/admin.js";
@@ -25,6 +26,7 @@ const logRepo = new LogRepo(db);
 const stateRepo = new ProviderStateRepo(db, config.encryptionSecret);
 const customRepo = new CustomProviderRepo(db);
 const cache = new ResponseCache(500);
+const metaPool = new MetaPoolService(db);
 const registry = new RegistryManager(
   config.registryPath,
   config.registryRemoteUrl,
@@ -55,7 +57,7 @@ app.use(
 );
 
 app.route("/", createHealthRoutes({ registry, stateRepo, logRepo }));
-app.route("/v1", createV1Routes({ keyRepo, registry, stateRepo, gateway }));
+app.route("/v1", createV1Routes({ keyRepo, registry, stateRepo, gateway, metaPool }));
 app.route(
   "/api/admin",
   createAdminRoutes({
@@ -67,6 +69,7 @@ app.route(
     prober,
     gateway,
     cache,
+    metaPool,
   })
 );
 
@@ -87,8 +90,9 @@ const server = serve(
   { fetch: app.fetch, port: config.port, hostname: config.host },
   (info) => {
     const sync = registry.getSyncStatus();
+    const meta = metaPool.stats();
     console.log(
-      `[ZeroPool] Listening on http://${info.address}:${info.port} | Registry v${sync.version} (${sync.keylessCount} keyless · ${sync.localCount} local · ${sync.byokCount} BYOK · ${sync.customCount} custom)`
+      `[ZeroPool v3.0] Listening on http://${info.address}:${info.port} | Registry v${sync.version} (${sync.keylessCount} keyless · ${sync.localCount} local · ${sync.byokCount} BYOK · ${sync.customCount} custom) | Meta-Pool: ${meta.total} endpoints`
     );
   }
 );

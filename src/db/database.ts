@@ -45,6 +45,21 @@ export function openDatabase(dbPath: string): Database.Database {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS meta_endpoints (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT 'General',
+      url TEXT NOT NULL UNIQUE,
+      source_feed TEXT NOT NULL,
+      protocol TEXT NOT NULL DEFAULT 'rest-json',
+      health_score REAL NOT NULL DEFAULT 80,
+      auth_drift INTEGER NOT NULL DEFAULT 0,
+      cors TEXT NOT NULL DEFAULT 'unknown',
+      last_synced_at TEXT NOT NULL,
+      last_probed_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS request_logs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       api_key_id TEXT,
@@ -64,6 +79,8 @@ export function openDatabase(dbPath: string): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_logs_created_at ON request_logs (created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_logs_provider_id ON request_logs (provider_id);
     CREATE INDEX IF NOT EXISTS idx_logs_api_key_id ON request_logs (api_key_id);
+    CREATE INDEX IF NOT EXISTS idx_meta_category ON meta_endpoints (category);
+    CREATE INDEX IF NOT EXISTS idx_meta_source ON meta_endpoints (source_feed);
   `);
 
   return db;

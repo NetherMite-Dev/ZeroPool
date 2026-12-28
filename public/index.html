@@ -1,19 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroPool v2 — Self-Hosted Multimodal AI Provider Pool</title>
+  <title>ZeroPool v3.0 — Mission Control &amp; 1,000+ Keyless Meta-Pool</title>
   <style>
     :root {
-      --bg: #0b0e13;
-      --surface: #121720;
-      --elevated: #181f2b;
-      --border: #232c3b;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #34d399;
-      --accent-dim: rgba(52, 211, 153, 0.14);
+      --bg: #070a0f;
+      --bg-mesh: radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
+                 radial-gradient(700px 380px at 90% -15%, rgba(59, 130, 246, 0.14), transparent 60%);
+      --surface: #0d121b;
+      --elevated: #131b29;
+      --hover: #1a2436;
+      --border: #1e293b;
+      --border-strong: #2d3d57;
+      --text: #eef2f8;
+      --muted: #8b9bb4;
+      --subtle: #5c6d87;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-dim: rgba(16, 185, 129, 0.14);
       --blue: #60a5fa;
       --blue-dim: rgba(96, 165, 250, 0.14);
       --amber: #f59e0b;
@@ -22,820 +28,534 @@
       --red-dim: rgba(248, 113, 113, 0.14);
       --purple: #c084fc;
       --purple-dim: rgba(192, 132, 252, 0.14);
-      --radius: 10px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --code-bg: #05080d;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
-
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-mesh: radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.10), transparent 65%),
+                 radial-gradient(700px 380px at 90% -15%, rgba(37, 99, 235, 0.08), transparent 60%);
+      --surface: #ffffff;
+      --elevated: #f8fafc;
+      --hover: #eef2f7;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #059669;
+      --accent-bright: #047857;
+      --accent-dim: rgba(5, 150, 105, 0.12);
+      --blue: #2563eb;
+      --blue-dim: rgba(37, 99, 235, 0.11);
+      --amber: #d97706;
+      --amber-dim: rgba(217, 119, 6, 0.12);
+      --red: #dc2626;
+      --red-dim: rgba(220, 38, 38, 0.11);
+      --purple: #9333ea;
+      --purple-dim: rgba(147, 51, 234, 0.11);
+      --cyan: #0891b2;
+      --cyan-dim: rgba(8, 145, 178, 0.11);
+      --code-bg: #0f172a;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-    }
-
-    .shell {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px 20px 64px;
-    }
-
-    header.topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #10b981, #2563eb);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      letter-spacing: -0.5px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .brand .sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .version-pill {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 7px;
-      font-size: 11px;
-      font-weight: 600;
-      border-radius: 999px;
-      background: var(--accent-dim);
-      color: var(--accent);
-      vertical-align: middle;
-    }
-
-    .top-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    input, select, textarea, button {
-      font-family: inherit;
-      font-size: 13px;
-    }
-
-    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 10px;
-    }
-
-    button {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 12px;
-      background: var(--elevated);
-      color: var(--text);
-      font-weight: 500;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    button:hover {
-      background: #222b3a;
-      border-color: #36445a;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #06281c;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    button.primary:hover {
-      background: #2cc48c;
-    }
-
-    button.danger {
-      background: var(--red-dim);
-      color: var(--red);
-      border-color: rgba(248, 113, 113, 0.35);
-    }
-
-    button.danger:hover {
-      background: rgba(248, 113, 113, 0.24);
-    }
-
-    button.sm {
-      padding: 4px 9px;
-      font-size: 12px;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-    }
-
-    .kpi .label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .kpi .value {
-      font-size: 22px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-
-    .kpi .meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    nav.tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-      padding-bottom: 10px;
-    }
-
-    nav.tabs button {
-      background: transparent;
-      border-color: transparent;
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 7px;
-    }
-
-    nav.tabs button:hover {
-      color: var(--text);
-      background: var(--surface);
-    }
-
-    nav.tabs button.active {
-      background: var(--elevated);
-      color: var(--text);
-      border-color: var(--border);
-      font-weight: 600;
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 15px;
-      font-weight: 600;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .chip {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: var(--elevated);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .chip.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--elevated);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      white-space: nowrap;
-    }
-
+    html, body { height: 100%; }
+    body { margin: 0; background-color: var(--bg); background-image: var(--bg-mesh); background-attachment: fixed; color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+    .app-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+    aside.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; gap: 14px; overflow-y: auto; z-index: 20; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #10b981, #2563eb); display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff; letter-spacing: -0.04em; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+    .version-pill { padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 999px; background: var(--accent-dim); color: var(--accent-bright); letter-spacing: 0.02em; }
+    .brand .sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .cmd-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 10px; background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 12px; cursor: pointer; }
+    .cmd-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+    .kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    nav.tabs { display: flex; flex-direction: column; gap: 3px; }
+    .nav-section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--subtle); padding: 8px 10px 4px; font-weight: 700; }
+    nav.tabs button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; }
+    nav.tabs button:hover { background: var(--elevated); color: var(--text); }
+    nav.tabs button.active { background: var(--accent-dim); color: var(--accent-bright); border-color: rgba(16, 185, 129, 0.28); font-weight: 600; }
+    .nav-left { display: inline-flex; align-items: center; gap: 8px; }
+    .nav-count { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--elevated); color: var(--muted); font-variant-numeric: tabular-nums; }
+    nav.tabs button.active .nav-count { background: rgba(16, 185, 129, 0.22); color: var(--accent-bright); }
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .conn-pill { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); padding: 6px 9px; border-radius: var(--radius-sm); background: var(--elevated); border: 1px solid var(--border); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--subtle); flex-shrink: 0; }
+    .dot.live { background: var(--accent-bright); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22); }
+    .dot.err { background: var(--red); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22); }
+    .main-col { display: flex; flex-direction: column; min-width: 0; }
+    header.topbar { position: sticky; top: 0; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mobile-menu-btn { display: none; }
+    .page-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .page-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    main.content { padding: 20px 24px 64px; max-width: 1420px; width: 100%; }
+    input, select, textarea, button { font-family: inherit; font-size: 13px; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; transition: border-color 0.14s; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+    button { cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; background: var(--elevated); color: var(--text); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.14s, border-color 0.14s, transform 0.08s; }
+    button:hover { background: var(--hover); border-color: var(--border-strong); }
+    button:active { transform: translateY(1px); }
+    button.primary { background: var(--accent); color: #032217; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
+    button.danger { background: var(--red-dim); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+    button.danger:hover { background: rgba(248, 113, 113, 0.24); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    button.ghost:hover { background: var(--elevated); color: var(--text); }
+    button.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card h2 { margin: 0; font-size: 14.5px; font-weight: 650; letter-spacing: -0.01em; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, var(--kpi-color, var(--accent)), transparent); opacity: 0.85; }
+    .kpi .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi .value { font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -0.025em; }
+    .kpi .meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .modality-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+    .mod-tile { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 11px; cursor: pointer; transition: border-color 0.14s, background 0.14s; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+    .mod-tile:hover { border-color: var(--accent); background: var(--hover); }
+    .mod-tile .m-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
+    .mod-tile .m-stat { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .stacked-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--elevated); margin: 10px 0; gap: 2px; }
+    .stacked-bar > span { display: block; height: 100%; }
+    .feed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+    .feed-bar-wrap { flex: 1; height: 7px; border-radius: 999px; background: var(--elevated); overflow: hidden; }
+    .feed-bar-wrap > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--blue)); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .chip { padding: 5px 11px; border-radius: 999px; font-size: 12px; background: var(--elevated); border: 1px solid var(--border); color: var(--muted); }
+    .chip.active { background: var(--accent-dim); color: var(--accent-bright); border-color: rgba(16, 185, 129, 0.45); font-weight: 600; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--elevated); color: var(--muted); font-weight: 650; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+    tbody tr:hover td { background: color-mix(in srgb, var(--hover) 45%, transparent); }
     tr:last-child td { border-bottom: none; }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .b-green { background: var(--accent-dim); color: var(--accent); }
+    .provider-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; transition: border-color 0.14s, transform 0.14s; cursor: pointer; }
+    .p-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .p-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .b-green { background: var(--accent-dim); color: var(--accent-bright); }
     .b-blue { background: var(--blue-dim); color: var(--blue); }
     .b-amber { background: var(--amber-dim); color: var(--amber); }
     .b-red { background: var(--red-dim); color: var(--red); }
     .b-purple { background: var(--purple-dim); color: var(--purple); }
-    .b-gray { background: #1f2735; color: var(--muted); }
-
+    .b-cyan { background: var(--cyan-dim); color: var(--cyan); }
+    .b-gray { background: var(--elevated); color: var(--muted); border: 1px solid var(--border); }
     .mono { font-family: var(--mono); font-size: 12px; }
     .muted { color: var(--muted); }
     .num { font-variant-numeric: tabular-nums; }
-
-    .mod-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .health-bar {
-      width: 72px;
-      height: 6px;
-      background: #1f2735;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-
-    .health-bar > span {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .scope-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 8px 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-    }
-
-    .scope-grid label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      color: var(--text);
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    pre.code {
-      background: #080b0f;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.55;
-      margin: 0;
-      color: #dbeafe;
-    }
-
-    .banner {
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .banner.success {
-      background: var(--accent-dim);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      color: var(--accent);
-    }
-
-    .banner.error {
-      background: var(--red-dim);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      color: var(--red);
-    }
-
-    .alias-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 12px;
-    }
-
-    .alias-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .alias-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .chain-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .chain-step {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-    }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      background: var(--elevated);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 50;
-    }
-
-    .toast.show { opacity: 1; }
-
+    .mod-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .health-bar { width: 78px; height: 6px; background: var(--elevated); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .health-bar > span { display: block; height: 100%; border-radius: 999px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .scope-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 9px 11px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .scope-grid label { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-size: 12px; cursor: pointer; }
+    pre.code { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.55; margin: 0; color: #dbeafe; white-space: pre-wrap; word-break: break-word; }
+    .banner { padding: 12px 15px; border-radius: var(--radius-sm); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .banner.success { background: var(--accent-dim); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--accent-bright); }
+    .banner.error { background: var(--red-dim); border: 1px solid rgba(248, 113, 113, 0.4); color: var(--red); }
+    .alias-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+    .alias-card { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+    .alias-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chain-list { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .chain-step { font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
+    .pg-split { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.25fr); gap: 16px; align-items: start; }
+    .search-result-card { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
+    .search-result-card a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .search-result-card a:hover { text-decoration: underline; }
+    .overlay { position: fixed; inset: 0; background: rgba(3, 6, 12, 0.65); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .overlay.open { display: flex; }
+    .drawer-overlay { justify-content: flex-end; padding: 0; }
+    .drawer { width: min(480px, 100vw); height: 100vh; background: var(--surface); border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+    .cmd-modal { width: min(560px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .cmd-input { width: 100%; padding: 14px 16px; border: none; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font-size: 14px; border-radius: 0; }
+    .cmd-list { max-height: 340px; overflow-y: auto; padding: 6px; }
+    .cmd-item { width: 100%; justify-content: space-between; background: transparent; border-color: transparent; padding: 9px 12px; text-align: left; border-radius: var(--radius-sm); }
+    .cmd-item:hover, .cmd-item.selected { background: var(--accent-dim); color: var(--accent-bright); }
+    .toast { position: fixed; right: 20px; bottom: 20px; background: var(--elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 80; }
+    .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; }
+      aside.sidebar { position: fixed; left: 0; top: 0; width: 260px; transform: translateX(-100%); transition: transform 0.2s; z-index: 70; }
+      aside.sidebar.mobile-open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .pg-split { grid-template-columns: 1fr; }
+      header.topbar { padding: 10px 14px; }
+      main.content { padding: 16px 14px 56px; }
+    }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="logo">ZP</div>
         <div>
-          <h1>ZeroPool <span class="version-pill">v2.0</span></h1>
-          <div class="sub" id="registryMeta">Self-hosted multimodal AI provider pool</div>
+          <h1>ZeroPool <span class="version-pill">v3.0</span></h1>
+          <div class="sub">Plus Ultra AI Gateway</div>
         </div>
       </div>
-      <div class="top-actions">
-        <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token" style="width:170px;" />
-        <button id="btnConnect" class="primary">Connect</button>
-        <button id="btnSync">Sync Registry</button>
-        <button id="btnProbe">Probe Pool</button>
-        <button id="btnClearCache">Clear Cache</button>
-      </div>
-    </header>
-
-    <div id="authNotice" class="banner error hidden">
-      <span id="authNoticeText">Enter your ZEROPOOL_ADMIN_TOKEN to connect to the admin API.</span>
-    </div>
-
-    <section class="kpi-grid" aria-label="Pool metrics">
-      <div class="kpi">
-        <div class="label">Pool Health</div>
-        <div class="value" id="kpiHealth">-</div>
-        <div class="meta" id="kpiHealthMeta">Healthy / Total providers</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Registry Mix</div>
-        <div class="value" id="kpiMix">-</div>
-        <div class="meta" id="kpiMixMeta">Keyless / Local / BYOK</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Total Requests</div>
-        <div class="value" id="kpiReqs">-</div>
-        <div class="meta" id="kpiReqsMeta">24h volume</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Avg Latency</div>
-        <div class="value" id="kpiLatency">-</div>
-        <div class="meta" id="kpiLatencyMeta">Across successful calls</div>
-      </div>
-      <div class="kpi">
-        <div class="label">Response Cache</div>
-        <div class="value" id="kpiCache">-</div>
-        <div class="meta" id="kpiCacheMeta">Hits / Misses / Entries</div>
-      </div>
-      <div class="kpi">
-        <div class="label">API Keys</div>
-        <div class="value" id="kpiKeys">-</div>
-        <div class="meta" id="kpiKeysMeta">Active / Total scoped keys</div>
-      </div>
-    </section>
-
-    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
-      <button class="active" data-tab="providers" role="tab">Providers</button>
-      <button data-tab="aliases" role="tab">Smart Aliases</button>
-      <button data-tab="keys" role="tab">API Keys</button>
-      <button data-tab="playground" role="tab">Playground</button>
-      <button data-tab="quickstart" role="tab">Quickstart</button>
-      <button data-tab="logs" role="tab">Request Logs</button>
-    </nav>
-
-    <!-- PROVIDERS TAB -->
-    <section id="tab-providers" class="panel active">
-      <div class="toolbar">
-        <div class="filter-group">
-          <input id="providerSearch" type="text" placeholder="Search provider, model, adapter..." style="width:240px;" />
-          <select id="modalityFilter" aria-label="Filter by modality">
-            <option value="">All modalities</option>
-            <option value="text">text</option>
-            <option value="vision">vision</option>
-            <option value="image">image</option>
-            <option value="audio">audio</option>
-            <option value="stt">stt</option>
-            <option value="video">video</option>
-            <option value="embedding">embedding</option>
-            <option value="search">search</option>
-            <option value="reader">reader</option>
+      <button class="cmd-trigger" id="btnOpenCmd" aria-label="Open command palette">
+        <span>Quick Actions...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+        <div class="nav-section-label">Control Plane</div>
+        <button class="active" data-tab="overview" role="tab"><span class="nav-left">Overview</span><span class="nav-count" id="navHealthBadge">-</span></button>
+        <button data-tab="providers" role="tab"><span class="nav-left">Curated Providers</span><span class="nav-count" id="navProvCount">55</span></button>
+        <button data-tab="metapool" role="tab"><span class="nav-left">1,000+ Meta-Pool</span><span class="nav-count" id="navMetaCount">0</span></button>
+        <button data-tab="aliases" role="tab"><span class="nav-left">Smart Aliases</span><span class="nav-count" id="navAliasCount">16</span></button>
+        <div class="nav-section-label">Developer Tools</div>
+        <button data-tab="playground" role="tab"><span class="nav-left">Playground Studio</span><span class="nav-count">11 mod</span></button>
+        <button data-tab="keys" role="tab"><span class="nav-left">Scoped API Keys</span><span class="nav-count" id="navKeysCount">0</span></button>
+        <button data-tab="logs" role="tab"><span class="nav-left">Telemetry Logs</span><span class="nav-count" id="navLogsCount">0</span></button>
+        <button data-tab="quickstart" role="tab"><span class="nav-left">SDK &amp; CLI Quickstart</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="conn-pill"><span class="dot" id="connDot"></span><span id="connLabel">Not connected</span></div>
+        <div style="display:flex; gap:6px;">
+          <button id="btnTheme" class="sm" style="flex:1;" title="Toggle Dark/Light theme">Theme</button>
+          <select id="autoRefresh" aria-label="Auto refresh interval" style="flex:1; padding:4px 6px; font-size:12px;">
+            <option value="0">Refresh: Off</option>
+            <option value="10000">Every 10s</option>
+            <option value="30000">Every 30s</option>
           </select>
-          <button class="chip active" data-auth="">All</button>
-          <button class="chip" data-auth="keyless">Keyless</button>
-          <button class="chip" data-auth="local-no-key">Local</button>
-          <button class="chip" data-auth="byok-optional">BYOK</button>
-          <button class="chip" data-auth="custom">Custom</button>
         </div>
-        <button id="btnToggleCustomForm" class="primary">+ Add Custom Provider</button>
       </div>
+    </aside>
 
-      <div id="customProviderCard" class="card hidden">
-        <h2>Add Custom OpenAI-Compatible Provider</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label for="cpId">Provider ID (lowercase slug)</label>
-            <input id="cpId" type="text" placeholder="my-vllm-box" />
-          </div>
-          <div class="field">
-            <label for="cpName">Display Name</label>
-            <input id="cpName" type="text" placeholder="My Home GPU Server" />
-          </div>
-          <div class="field">
-            <label for="cpBaseUrl">OpenAI-Compatible Base URL</label>
-            <input id="cpBaseUrl" type="url" placeholder="https://example.com/v1" />
-          </div>
-          <div class="field">
-            <label for="cpAuthType">Auth Type</label>
-            <select id="cpAuthType">
-              <option value="keyless">keyless</option>
-              <option value="local-no-key">local-no-key</option>
-              <option value="byok-optional">byok-optional</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cpModel">Default Model ID</label>
-            <input id="cpModel" type="text" placeholder="llama-3.3-70b" />
-          </div>
-          <div class="field">
-            <label for="cpByok">Optional API Key (encrypted at rest)</label>
-            <input id="cpByok" type="password" placeholder="Optional" />
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn sm" id="btnMobileMenu" aria-label="Toggle navigation">Menu</button>
+          <div>
+            <div class="page-title" id="activeTabTitle">Mission Control Overview</div>
+            <div class="page-sub" id="registryMeta">Self-hosted multimodal AI &amp; 1,000+ keyless Meta-Pool gateway</div>
           </div>
         </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label>Modalities</label>
-          <div class="scope-grid" id="cpModalities"></div>
+        <div class="top-actions">
+          <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token" style="width:165px;" />
+          <button id="btnConnect" class="primary">Connect</button>
+          <button id="btnSync" title="Sync curated registry from GitHub">Sync Registry</button>
+          <button id="btnProbe" title="Probe healthy endpoints">Probe Pool</button>
+          <button id="btnClearCache" title="Clear LRU response cache">Clear Cache</button>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button id="btnSaveCustomProvider" class="primary">Save Custom Provider</button>
-          <button id="btnCancelCustomProvider">Cancel</button>
-        </div>
-      </div>
+      </header>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Provider</th>
-              <th>Auth / Adapter</th>
-              <th>Modalities</th>
-              <th>Health</th>
-              <th>BYOK / Endpoint</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="providersBody">
-            <tr><td colspan="6" class="muted">Connect with your admin token to load providers.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ALIASES TAB -->
-    <section id="tab-aliases" class="panel">
-      <div class="card">
-        <h2>Smart Routing Aliases</h2>
-        <p class="muted" style="margin:0 0 14px;">
-          Pass any alias as the <span class="mono">model</span> parameter. ZeroPool automatically routes across healthy candidates, triggers circuit breakers on errors, and supports parallel hedged racing on <span class="mono">race</span> aliases or via <span class="mono">X-ZeroPool-Race: true</span>.
-        </p>
-        <div class="alias-grid" id="aliasesGrid"></div>
-      </div>
-    </section>
-
-    <!-- API KEYS TAB -->
-    <section id="tab-keys" class="panel">
-      <div id="newKeyBanner" class="banner success hidden">
-        <div>
-          <strong>New API Key Created (copy now — shown once):</strong>
-          <div class="mono" id="newKeyValue" style="margin-top:4px; font-size:13px;"></div>
+      <main class="content">
+        <div id="authNotice" class="banner error hidden">
+          <span id="authNoticeText">Enter your ZEROPOOL_ADMIN_TOKEN in the top bar and click Connect.</span>
         </div>
-        <button id="btnCopyNewKey" class="sm primary">Copy Key</button>
-      </div>
 
-      <div class="card">
-        <h2>Create Scoped API Key</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label for="keyName">Key Name</label>
-            <input id="keyName" type="text" placeholder="Claude Code / Production App" />
+        <section id="tab-overview" class="panel active">
+          <div class="kpi-grid" aria-label="Pool metrics">
+            <div class="kpi" style="--kpi-color: var(--accent);"><div class="label">Pool Health</div><div class="value" id="kpiHealth">-</div><div class="meta" id="kpiHealthMeta">Healthy / Total curated</div></div>
+            <div class="kpi" style="--kpi-color: var(--cyan);"><div class="label">1,000+ Meta-Pool</div><div class="value" id="kpiMeta">-</div><div class="meta" id="kpiMetaMeta">Live keyless endpoints (4 feeds)</div></div>
+            <div class="kpi" style="--kpi-color: var(--blue);"><div class="label">Registry Mix</div><div class="value" id="kpiMix">-</div><div class="meta" id="kpiMixMeta">Keyless / Local / BYOK</div></div>
+            <div class="kpi" style="--kpi-color: var(--purple);"><div class="label">Total Requests</div><div class="value" id="kpiReqs">-</div><div class="meta" id="kpiReqsMeta">24h volume &amp; error rate</div></div>
+            <div class="kpi" style="--kpi-color: var(--amber);"><div class="label">Avg Latency</div><div class="value" id="kpiLatency">-</div><div class="meta" id="kpiLatencyMeta">p50 / p95 from recent logs</div></div>
+            <div class="kpi" style="--kpi-color: var(--accent-bright);"><div class="label">LRU Cache</div><div class="value" id="kpiCache">-</div><div class="meta" id="kpiCacheMeta">Hits / Misses / Entries</div></div>
+            <div class="kpi" style="--kpi-color: var(--blue);"><div class="label">Scoped API Keys</div><div class="value" id="kpiKeys">-</div><div class="meta" id="kpiKeysMeta">Active / Total keys</div></div>
           </div>
-          <div class="field">
-            <label for="keyRpm">RPM Limit</label>
-            <input id="keyRpm" type="number" value="60" min="1" max="10000" />
-          </div>
-          <div class="field">
-            <label for="keyRpd">RPD Limit</label>
-            <input id="keyRpd" type="number" value="2000" min="1" max="1000000" />
-          </div>
-          <div class="field">
-            <label for="keyQuota">Monthly Quota (0 = unlimited)</label>
-            <input id="keyQuota" type="number" value="0" min="0" max="10000000" />
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label>Allowed Modality Scopes</label>
-          <div class="scope-grid" id="keyScopes"></div>
-        </div>
-        <button id="btnCreateKey" class="primary">Generate API Key</button>
-      </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name / Prefix</th>
-              <th>Scopes</th>
-              <th>Limits (RPM / RPD)</th>
-              <th>Usage</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="keysBody">
-            <tr><td colspan="6" class="muted">No keys loaded.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PLAYGROUND TAB -->
-    <section id="tab-playground" class="panel">
-      <div class="card">
-        <h2>Multimodal Playground</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label for="pgModality">Modality</label>
-            <select id="pgModality">
-              <option value="text">Chat / Text (/v1/chat/completions)</option>
-              <option value="reader">Web Reader (/v1/reader — URL to Markdown)</option>
-              <option value="search">Web & Research Search (/v1/search)</option>
-              <option value="image">Image Generation (/v1/images/generations)</option>
-              <option value="audio">Text-to-Speech (/v1/audio/speech)</option>
-              <option value="embedding">Embeddings (/v1/embeddings)</option>
-            </select>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><h2>11-Modality Live Coverage Matrix</h2><span class="muted" style="font-size:11.5px;">Click any tile to filter Providers</span></div>
+              <div class="modality-grid" id="modalityMatrix"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Recent Request Latency Telemetry</h2><span class="mono muted" id="sparkSummary" style="font-size:11.5px;">No traffic yet</span></div>
+              <div id="latencyChartWrap" style="height:126px; display:flex; align-items:center; justify-content:center; background:var(--elevated); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px;"><span class="muted">Run a Playground request or connect live traffic to render telemetry.</span></div>
+              <div style="margin-top:12px;">
+                <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);"><span>Provider Auth Composition</span><span class="mono" id="mixLegend">Keyless / Local / BYOK</span></div>
+                <div class="stacked-bar" id="mixBar"></div>
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label for="pgModel">Model or Alias</label>
-            <input id="pgModel" type="text" value="auto" placeholder="auto, fast, coding, reader-best, search-papers..." />
+
+          <div class="card">
+            <div class="card-head"><h2>1,000+ Keyless Meta-Pool Feed Health</h2><button id="btnOverviewSyncMeta" class="sm primary">Sync All 4 Live Feeds</button></div>
+            <div id="feedBreakdown"><span class="muted">Click "Sync All 4 Live Feeds" to ingest marcelscruz/public-apis, freepublicapis.com, searx.space, and aihorde.net.</span></div>
           </div>
-          <div class="field" style="justify-content:flex-end;">
-            <label style="display:flex; align-items:center; gap:7px; cursor:pointer; padding:7px 0;">
-              <input id="pgRace" type="checkbox" />
-              <span>Parallel Hedged Race (fastest of top 2)</span>
-            </label>
+        </section>
+
+        <section id="tab-providers" class="panel">
+          <div class="toolbar">
+            <div class="filter-group">
+              <input id="providerSearch" type="text" placeholder="Search 55+ providers, models, adapters..." style="width:260px;" />
+              <select id="modalityFilter" aria-label="Filter by modality">
+                <option value="">All 11 modalities</option><option value="text">text</option><option value="vision">vision</option><option value="image">image</option><option value="audio">audio</option><option value="stt">stt</option><option value="video">video</option><option value="embedding">embedding</option><option value="search">search</option><option value="reader">reader</option><option value="translate">translate</option><option value="tools">tools</option>
+              </select>
+              <button class="chip active" data-auth="">All</button>
+              <button class="chip" data-auth="keyless">Keyless</button>
+              <button class="chip" data-auth="local-no-key">Local</button>
+              <button class="chip" data-auth="byok-optional">BYOK</button>
+              <button class="chip" data-auth="custom">Custom</button>
+            </div>
+            <div class="filter-group">
+              <button class="sm" id="btnViewTable">Table</button>
+              <button class="sm" id="btnViewCards">Cards</button>
+              <button id="btnToggleCustomForm" class="primary">+ Custom Provider</button>
+            </div>
           </div>
-        </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label for="pgInput" id="pgInputLabel">Prompt / Query / URL</label>
-          <textarea id="pgInput" rows="3" placeholder="Ask anything, enter a search query, or paste a URL for reader mode..."></textarea>
-        </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <button id="btnRunPg" class="primary">Run Request</button>
-          <span id="pgMeta" class="mono muted"></span>
-        </div>
-      </div>
 
-      <div class="card">
-        <h2>Response</h2>
-        <div id="pgVisual" style="margin-bottom:12px;"></div>
-        <pre class="code" id="pgOutput">Run a request to inspect the live response and routing headers.</pre>
-      </div>
-    </section>
+          <div id="customProviderCard" class="card hidden">
+            <div class="card-head"><h2>Add Custom OpenAI-Compatible Provider</h2><button id="btnCancelCustomProvider" class="sm ghost">Close</button></div>
+            <div class="form-grid">
+              <div class="field"><label for="cpId">Provider ID (lowercase slug)</label><input id="cpId" type="text" placeholder="my-vllm-box" /></div>
+              <div class="field"><label for="cpName">Display Name</label><input id="cpName" type="text" placeholder="My Home GPU Server" /></div>
+              <div class="field"><label for="cpBaseUrl">OpenAI-Compatible Base URL</label><input id="cpBaseUrl" type="url" placeholder="https://example.com/v1" /></div>
+              <div class="field"><label for="cpAuthType">Auth Type</label><select id="cpAuthType"><option value="keyless">keyless</option><option value="local-no-key">local-no-key</option><option value="byok-optional">byok-optional</option></select></div>
+              <div class="field"><label for="cpModel">Default Model ID</label><input id="cpModel" type="text" placeholder="llama-3.3-70b" /></div>
+              <div class="field"><label for="cpByok">Optional API Key (AES-256-GCM)</label><input id="cpByok" type="password" placeholder="Optional" /></div>
+            </div>
+            <div class="field" style="margin-bottom:12px;"><label>Modalities</label><div class="scope-grid" id="cpModalities"></div></div>
+            <button id="btnSaveCustomProvider" class="primary">Save Custom Provider</button>
+          </div>
 
-    <!-- QUICKSTART TAB -->
-    <section id="tab-quickstart" class="panel">
-      <div class="card">
-        <h2>Drop-in SDK & CLI Quickstart</h2>
-        <div class="filter-group" style="margin-bottom:12px;">
-          <button class="chip active" data-qs="openai-js">OpenAI JS/TS</button>
-          <button class="chip" data-qs="python">Python</button>
-          <button class="chip" data-qs="claude">Claude Code / Anthropic</button>
-          <button class="chip" data-qs="curl">cURL (Chat + Reader + Search)</button>
-          <button class="chip" data-qs="cli">ZeroPool CLI</button>
-        </div>
-        <div style="position:relative;">
-          <button id="btnCopyQs" class="sm" style="position:absolute; top:10px; right:10px;">Copy</button>
-          <pre class="code" id="qsCode"></pre>
-        </div>
-      </div>
-    </section>
+          <div id="providersTableWrap" class="table-wrap">
+            <table>
+              <thead><tr><th>Provider</th><th>Auth / Adapter</th><th>Modalities</th><th>Health</th><th>BYOK Key</th><th>Actions</th></tr></thead>
+              <tbody id="providersBody"><tr><td colspan="6" class="muted">Connect with your admin token to load providers.</td></tr></tbody>
+            </table>
+          </div>
+          <div id="providersCardGrid" class="provider-cards hidden"></div>
+        </section>
 
-    <!-- LOGS TAB -->
-    <section id="tab-logs" class="panel">
-      <div class="toolbar">
-        <h2 style="margin:0; font-size:15px;">Recent Gateway Requests</h2>
-        <button id="btnRefreshLogs">Refresh Logs</button>
+        <section id="tab-metapool" class="panel">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>1,000+ Keyless Meta-Pool Explorer</h2>
+                <div class="muted" style="font-size:12px; margin-top:2px;">Live SQLite aggregator pulling <span class="mono">marcelscruz/public-apis</span>, <span class="mono">freepublicapis.com</span>, <span class="mono">searx.space</span>, and <span class="mono">aihorde.net</span> with SSRF guard &amp; 401/403 auth-drift quarantine.</div>
+              </div>
+              <button id="btnSyncMeta" class="primary">Sync 1,000+ Live Feeds</button>
+            </div>
+            <div class="toolbar" style="margin-bottom:0;">
+              <div class="filter-group">
+                <input id="metaSearch" type="text" placeholder="Search 1,000+ keyless APIs, SearXNG, Horde models..." style="width:290px;" />
+                <select id="metaSourceFilter" aria-label="Filter by source feed">
+                  <option value="">All 4 Feeds</option>
+                  <option value="marcelscruz-public-apis">marcelscruz/public-apis</option>
+                  <option value="freepublicapis">freepublicapis.com</option>
+                  <option value="searx-space">searx.space (SearXNG)</option>
+                  <option value="ai-horde-models">aihorde.net (AI Models)</option>
+                </select>
+                <select id="metaCatFilter" aria-label="Filter by category"><option value="">All Categories</option></select>
+              </div>
+              <div class="filter-group">
+                <span id="metaCountLabel" class="mono muted" style="font-size:12px;"></span>
+                <button id="btnMetaPrev" class="sm">Prev</button>
+                <button id="btnMetaNext" class="sm">Next</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Endpoint / ID</th><th>Category / Feed</th><th>Protocol</th><th>Health</th><th>URL</th><th>Actions</th></tr></thead>
+              <tbody id="metaBody"><tr><td colspan="6" class="muted">Click "Sync 1,000+ Live Feeds" to populate the keyless Meta-Pool.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-aliases" class="panel">
+          <div class="card">
+            <div class="card-head"><h2>16 Smart Routing Aliases</h2><span class="muted" style="font-size:12px;">Pass any alias as <span class="mono">model</span> for automatic failover &amp; hedged racing</span></div>
+            <div class="alias-grid" id="aliasesGrid"></div>
+          </div>
+        </section>
+
+        <section id="tab-playground" class="panel">
+          <div class="pg-split">
+            <div class="card">
+              <div class="card-head"><h2>Request Composer</h2><button id="btnPgSample" class="sm">Load Sample</button></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pgModality">Modality</label>
+                  <select id="pgModality">
+                    <option value="text">Chat / Text (/v1/chat/completions)</option>
+                    <option value="search">Search (/v1/search)</option>
+                    <option value="reader">Web Reader (/v1/reader)</option>
+                    <option value="translate">Translate (/v1/translate)</option>
+                    <option value="tools">Grounding Tools (/v1/tools/call)</option>
+                    <option value="image">Image Generation (/v1/images/generations)</option>
+                    <option value="audio">Text-to-Speech (/v1/audio/speech)</option>
+                    <option value="embedding">Embeddings (/v1/embeddings)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="pgModel">Model or Smart Alias</label><input id="pgModel" type="text" value="auto" placeholder="auto, fast, coding, search-papers..." /></div>
+              </div>
+              <div id="pgTranslateRow" class="form-grid hidden">
+                <div class="field"><label for="pgSourceLang">Source Language</label><input id="pgSourceLang" type="text" value="en" placeholder="en" /></div>
+                <div class="field">
+                  <label for="pgTargetLang">Target Language</label>
+                  <select id="pgTargetLang">
+                    <option value="es">Spanish (es)</option><option value="fr">French (fr)</option><option value="de">German (de)</option><option value="ja">Japanese (ja)</option><option value="hi">Hindi (hi)</option><option value="zh">Chinese (zh)</option><option value="ar">Arabic (ar)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="pgInput" id="pgInputLabel">Prompt / Query / URL / Tool Path</label>
+                <textarea id="pgInput" rows="4" placeholder="Enter your prompt, search query, URL, text to translate, or tool path (e.g. /forecast?latitude=28.61&longitude=77.21&current_weather=true)..."></textarea>
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:12.5px;"><input id="pgRace" type="checkbox" /><span>Parallel Hedged Race (top 2)</span></label>
+                <button id="btnRunPg" class="primary">Run Request</button>
+              </div>
+              <div id="pgHistoryWrap" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);" class="hidden">
+                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; font-weight:600;">Recent Runs</div>
+                <div id="pgHistoryList" class="filter-group"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Live Response Inspector</h2><div class="filter-group"><button id="btnCopyPgOut" class="sm">Copy JSON</button></div></div>
+              <div id="pgMeta" class="filter-group" style="margin-bottom:10px;"><span class="badge b-gray">Ready — send a request to inspect routing headers</span></div>
+              <div id="pgVisual" style="margin-bottom:12px;"></div>
+              <pre class="code" id="pgOutput">Response payload will appear here.</pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-keys" class="panel">
+          <div id="newKeyBanner" class="banner success hidden">
+            <div><strong>New Scoped API Key Created (copy now — shown once):</strong><div class="mono" id="newKeyValue" style="margin-top:4px; font-size:13px;"></div></div>
+            <div class="filter-group"><button id="btnCopyNewKey" class="sm primary">Copy Key</button><button id="btnCopyEnvKey" class="sm">Copy Env Export</button></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Create Scoped API Key</h2>
+              <div class="filter-group">
+                <button class="sm" data-scope-preset="all">All 11</button>
+                <button class="sm" data-scope-preset="coding">Coding</button>
+                <button class="sm" data-scope-preset="research">Research &amp; Tools</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label for="keyName">Key Name</label><input id="keyName" type="text" placeholder="Claude Code / Production Agent" /></div>
+              <div class="field"><label for="keyRpm">RPM Limit</label><input id="keyRpm" type="number" value="60" min="1" max="10000" /></div>
+              <div class="field"><label for="keyRpd">RPD Limit</label><input id="keyRpd" type="number" value="2000" min="1" max="1000000" /></div>
+              <div class="field"><label for="keyQuota">Monthly Quota (0 = unlimited)</label><input id="keyQuota" type="number" value="0" min="0" max="10000000" /></div>
+            </div>
+            <div class="field" style="margin-bottom:12px;"><label>Allowed Modality Scopes (11 total)</label><div class="scope-grid" id="keyScopes"></div></div>
+            <button id="btnCreateKey" class="primary">Generate API Key</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name / Prefix</th><th>Scopes</th><th>Limits (RPM / RPD)</th><th>Usage</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="keysBody"><tr><td colspan="6" class="muted">No keys loaded.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-logs" class="panel">
+          <div class="toolbar">
+            <div class="filter-group">
+              <input id="logSearch" type="text" placeholder="Filter by provider, model, error..." style="width:240px;" />
+              <select id="logStatusFilter" aria-label="Filter logs by status"><option value="">All statuses</option><option value="ok">2xx Success</option><option value="err">Errors (4xx/5xx)</option></select>
+            </div>
+            <div class="filter-group"><button id="btnExportLogs" class="sm">Export JSON</button><button id="btnRefreshLogs" class="sm primary">Refresh</button></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Timestamp</th><th>Modality</th><th>Provider / Model</th><th>Status</th><th>Latency</th><th>Detail</th></tr></thead>
+              <tbody id="logsBody"><tr><td colspan="6" class="muted">No logs loaded.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-quickstart" class="panel">
+          <div class="card">
+            <div class="card-head"><h2>Drop-in SDK, REST &amp; CLI Quickstart</h2><button id="btnCopyQs" class="sm primary">Copy Snippet</button></div>
+            <div class="filter-group" style="margin-bottom:12px;">
+              <button class="chip active" data-qs="openai-js">OpenAI JS/TS</button>
+              <button class="chip" data-qs="python">Python</button>
+              <button class="chip" data-qs="claude">Claude Code / Anthropic</button>
+              <button class="chip" data-qs="curl">cURL (Translate + Search + Reader)</button>
+              <button class="chip" data-qs="tools">1,000+ Meta-Pool Tools</button>
+              <button class="chip" data-qs="cli">ZeroPool CLI</button>
+            </div>
+            <pre class="code" id="qsCode"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="overlay drawer-overlay" id="drawerOverlay">
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="Provider Inspector">
+      <div class="card-head" style="margin-bottom:0;">
+        <div><h2 id="drTitle">Provider</h2><div class="mono muted" id="drId"></div></div>
+        <button id="btnCloseDrawer" class="sm">Close</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Modality</th>
-              <th>Provider / Model</th>
-              <th>Status</th>
-              <th>Latency</th>
-              <th>Note</th>
-            </tr>
-          </thead>
-          <tbody id="logsBody">
-            <tr><td colspan="6" class="muted">No logs loaded.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <div id="drBadges" class="filter-group"></div>
+      <div id="drStats" class="card" style="margin-bottom:0; padding:12px;"></div>
+      <div class="field"><label for="drBaseUrl">Custom Base URL Override (optional)</label><input id="drBaseUrl" type="url" placeholder="Default provider URL" /></div>
+      <div class="field"><label for="drByok">BYOK API Key (encrypted with AES-256-GCM at rest)</label><input id="drByok" type="password" placeholder="Leave blank to keep unchanged" /></div>
+      <div style="display:flex; gap:8px;"><button id="btnDrSave" class="primary" style="flex:1;">Save Settings</button><button id="btnDrTest" style="flex:1;">Test in Playground</button></div>
+      <div><div style="font-size:11.5px; color:var(--muted); font-weight:600; margin-bottom:6px;">Available Models (click to copy)</div><div id="drModels" class="filter-group"></div></div>
+      <div id="drNotes" class="muted" style="font-size:12px;"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="cmdOverlay">
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <input id="cmdInput" class="cmd-input" type="text" placeholder="Type a command, tab, or action..." />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const ALL_MODALITIES = ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"];
+    const ALL_MODALITIES = ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader", "translate", "tools"];
+    const TAB_TITLES = {
+      overview: "Mission Control Overview",
+      providers: "Curated Provider Pool (55+)",
+      metapool: "1,000+ Keyless Meta-Pool Explorer",
+      aliases: "Smart Routing Aliases",
+      playground: "Multimodal Playground Studio",
+      keys: "Scoped API Keys & Quotas",
+      logs: "Gateway Telemetry & Request Logs",
+      quickstart: "Drop-in SDK & CLI Quickstart",
+    };
     const state = {
       token: localStorage.getItem("zeropool_admin_token") || "",
-      providers: [],
-      aliases: {},
-      authFilter: "",
-      qsTab: "openai-js",
+      theme: localStorage.getItem("zeropool_theme") || "dark",
+      providerView: localStorage.getItem("zeropool_prov_view") || "table",
+      providers: [], aliases: {}, logs: [], authFilter: "", qsTab: "openai-js",
+      metaOffset: 0, metaLimit: 60, metaTotal: 0, drawerProviderId: null,
+      lastCreatedKey: "zp_live_your_key_here", pgHistory: [], refreshTimer: null,
     };
-
     const $ = (id) => document.getElementById(id);
-
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600); }
+    function esc(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function applyTheme(t) { state.theme = t; document.documentElement.setAttribute("data-theme", t); localStorage.setItem("zeropool_theme", t); $("btnTheme").textContent = t === "dark" ? "Light Mode" : "Dark Mode"; }
+    function switchTab(tabId) {
+      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabId}`));
+      $("activeTabTitle").textContent = TAB_TITLES[tabId] || "ZeroPool";
+      $("sidebar").classList.remove("mobile-open");
     }
-
-    function esc(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     async function api(path, opts = {}) {
       const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
       if (state.token) headers["X-Admin-Token"] = state.token;
@@ -843,589 +563,382 @@
       const text = await res.text();
       let data = null;
       try { data = JSON.parse(text); } catch { data = text; }
-      if (!res.ok) {
-        const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
-        throw new Error(msg);
-      }
+      if (!res.ok) throw new Error((data && data.error && data.error.message) || `HTTP ${res.status}`);
       return data;
     }
-
     function renderScopeCheckboxes(containerId, defaultChecked) {
-      const box = $(containerId);
-      box.innerHTML = ALL_MODALITIES.map((m) => `
-        <label>
-          <input type="checkbox" value="${m}" ${defaultChecked.includes(m) ? "checked" : ""} />
-          <span>${m}</span>
-        </label>
-      `).join("");
+      $(containerId).innerHTML = ALL_MODALITIES.map((m) => `<label><input type="checkbox" value="${m}" ${defaultChecked.includes(m) ? "checked" : ""} /><span>${m}</span></label>`).join("");
     }
-
-    function getCheckedValues(containerId) {
-      return Array.from($(containerId).querySelectorAll("input[type=checkbox]:checked")).map((i) => i.value);
-    }
-
+    function getCheckedValues(containerId) { return Array.from($(containerId).querySelectorAll("input[type=checkbox]:checked")).map((i) => i.value); }
     async function loadAll() {
-      if (!state.token) {
-        $("authNotice").classList.remove("hidden");
-        return;
-      }
+      if (!state.token) { $("authNotice").classList.remove("hidden"); $("connDot").className = "dot"; $("connLabel").textContent = "Not connected"; return; }
       try {
-        const [ov, prov, keys, logs] = await Promise.all([
-          api("/api/admin/overview"),
-          api("/api/admin/providers"),
-          api("/api/admin/keys"),
-          api("/api/admin/logs?limit=60"),
-        ]);
+        const [ov, prov, keys, logs] = await Promise.all([api("/api/admin/overview"), api("/api/admin/providers"), api("/api/admin/keys"), api("/api/admin/logs?limit=100")]);
         $("authNotice").classList.add("hidden");
-        state.providers = prov.providers || [];
-        state.aliases = ov.aliases || {};
-        renderOverview(ov);
-        renderProviders();
-        renderAliases();
-        renderKeys(keys.keys || []);
-        renderLogs(logs.logs || []);
+        $("connDot").className = "dot live";
+        $("connLabel").textContent = `Connected (${ov.registry?.version || "v3.0"})`;
+        state.providers = prov.providers || []; state.aliases = ov.aliases || {}; state.logs = logs.logs || [];
+        renderOverview(ov); renderModalityMatrix(); renderLatencyChart(); renderProviders(); renderAliases(); renderKeys(keys.keys || []); renderLogs(); await loadMetaPool();
       } catch (err) {
-        $("authNoticeText").textContent = `Admin API error: ${err.message}`;
-        $("authNotice").classList.remove("hidden");
+        $("connDot").className = "dot err"; $("connLabel").textContent = "Auth error";
+        $("authNoticeText").textContent = `Admin API error: ${err.message}`; $("authNotice").classList.remove("hidden");
       }
     }
-
     function renderOverview(ov) {
-      const reg = ov.registry || {};
-      $("registryMeta").textContent = `Registry ${reg.version || "local"} • ${ov.totalProviders || 0} providers • ${Object.keys(ov.aliases || {}).length} smart aliases`;
+      const reg = ov.registry || {}, mp = ov.metaPool || {}, aliasCount = Object.keys(ov.aliases || {}).length;
+      $("registryMeta").textContent = `Registry ${reg.version || "v3.0"} • ${ov.totalProviders || 0} curated + ${mp.total ?? 0} Meta-Pool endpoints • ${aliasCount} aliases`;
       $("kpiHealth").textContent = `${ov.healthyProviders ?? 0} / ${ov.totalProviders ?? 0}`;
       $("kpiHealthMeta").textContent = "Healthy & circuit-closed";
-
-      const kl = reg.keylessCount ?? 0;
-      const lo = reg.localCount ?? 0;
-      const bk = reg.byokCount ?? 0;
+      $("navHealthBadge").textContent = `${ov.healthyProviders ?? 0}/${ov.totalProviders ?? 0}`;
+      $("navProvCount").textContent = String(ov.totalProviders ?? 0);
+      $("navMetaCount").textContent = String(mp.total ?? 0);
+      $("navAliasCount").textContent = String(aliasCount);
+      $("navKeysCount").textContent = String(ov.activeKeys ?? 0);
+      $("navLogsCount").textContent = String(state.logs.length);
+      $("kpiMeta").textContent = String(mp.total ?? 0);
+      $("kpiMetaMeta").textContent = `${mp.healthy ?? 0} healthy • ${mp.authDrifted ?? 0} quarantined`;
+      const kl = reg.keylessCount ?? 0, lo = reg.localCount ?? 0, bk = reg.byokCount ?? 0, cu = reg.customCount ?? 0, tot = Math.max(1, kl + lo + bk + cu);
       $("kpiMix").textContent = `${kl} / ${lo} / ${bk}`;
-      $("kpiMixMeta").textContent = `Keyless / Local / BYOK (+${reg.customCount ?? 0} custom)`;
-
+      $("kpiMixMeta").textContent = `Keyless / Local / BYOK (+${cu} custom)`;
+      $("mixLegend").textContent = `${kl} keyless · ${lo} local · ${bk} BYOK`;
+      $("mixBar").innerHTML = `<span style="width:${(kl / tot) * 100}%; background:var(--accent);" title="Keyless: ${kl}"></span><span style="width:${(lo / tot) * 100}%; background:var(--blue);" title="Local: ${lo}"></span><span style="width:${(bk / tot) * 100}%; background:var(--amber);" title="BYOK: ${bk}"></span>${cu ? `<span style="width:${(cu / tot) * 100}%; background:var(--purple);" title="Custom: ${cu}"></span>` : ""}`;
       const st = ov.stats || {};
       $("kpiReqs").textContent = String(st.totalRequests ?? 0);
-      $("kpiReqsMeta").textContent = `${st.last24hRequests ?? 0} in last 24h • ${st.errorRatePct ?? 0}% err`;
-
+      $("kpiReqsMeta").textContent = `${st.last24hRequests ?? 0} in 24h • ${st.errorRatePct ?? 0}% err`;
+      const lats = state.logs.filter((l) => l.latencyMs > 0).map((l) => l.latencyMs).sort((a, b) => a - b);
+      const p50 = lats.length ? Math.round(lats[Math.floor(lats.length * 0.5)]) : 0;
+      const p95 = lats.length ? Math.round(lats[Math.floor(lats.length * 0.95)]) : 0;
       $("kpiLatency").textContent = `${Math.round(st.avgLatencyMs ?? 0)} ms`;
-      $("kpiLatencyMeta").textContent = "Mean upstream latency";
-
+      $("kpiLatencyMeta").textContent = lats.length ? `p50 ${p50}ms • p95 ${p95}ms` : "Mean upstream latency";
       const ca = ov.cache || {};
       $("kpiCache").textContent = `${ca.hitRate ?? 0}%`;
       $("kpiCacheMeta").textContent = `${ca.hits ?? 0} hits / ${ca.misses ?? 0} misses (${ca.entries ?? 0} cached)`;
-
       $("kpiKeys").textContent = `${ov.activeKeys ?? 0} / ${ov.totalKeys ?? 0}`;
       $("kpiKeysMeta").textContent = "Active / Total scoped keys";
+      const entries = Object.entries(mp.bySource || {}), fb = $("feedBreakdown");
+      if (!entries.length) { fb.innerHTML = `<span class="muted">No Meta-Pool feeds synced yet. Click "Sync All 4 Live Feeds" to ingest 1,000+ keyless endpoints.</span>`; }
+      else {
+        const maxVal = Math.max(1, ...entries.map(([, v]) => v));
+        fb.innerHTML = entries.map(([name, count]) => `<div class="feed-row"><span class="mono" style="width:190px;">${esc(name)}</span><div class="feed-bar-wrap"><span style="width:${Math.max(4, (count / maxVal) * 100)}%;"></span></div><span class="mono num" style="width:55px; text-align:right;">${count}</span></div>`).join("");
+      }
     }
-
+    function renderModalityMatrix() {
+      $("modalityMatrix").innerHTML = ALL_MODALITIES.map((m) => {
+        const matching = state.providers.filter((p) => (p.modalities || []).includes(m));
+        const healthy = matching.filter((p) => p.runtime?.enabled !== false && (p.runtime?.healthScore ?? 80) >= 50).length;
+        const keyless = matching.filter((p) => p.authType === "keyless").length;
+        return `<button class="mod-tile" data-jump-mod="${m}"><span class="m-name">${m}</span><span class="m-stat">${healthy}/${matching.length} healthy</span><span class="badge ${keyless > 0 ? "b-green" : "b-amber"}" style="align-self:flex-start;">${keyless} keyless</span></button>`;
+      }).join("");
+    }
+    function renderLatencyChart() {
+      const wrap = $("latencyChartWrap"), pts = state.logs.slice(0, 36).reverse();
+      if (!pts.length) { $("sparkSummary").textContent = "No traffic yet"; wrap.innerHTML = `<span class="muted">Run a Playground request or send API traffic to render live latency telemetry.</span>`; return; }
+      const maxLat = Math.max(100, ...pts.map((p) => p.latencyMs || 0));
+      const okCount = pts.filter((p) => p.statusCode >= 200 && p.statusCode < 300).length;
+      $("sparkSummary").textContent = `Last ${pts.length} calls • ${Math.round((okCount / pts.length) * 100)}% ok • peak ${Math.round(maxLat)}ms`;
+      const w = 540, h = 104, pad = 6, step = pts.length > 1 ? (w - pad * 2) / (pts.length - 1) : 0;
+      const coords = pts.map((p, i) => ({ x: pad + i * step, y: h - pad - ((p.latencyMs || 0) / maxLat) * (h - pad * 2), ok: p.statusCode >= 200 && p.statusCode < 300, p }));
+      const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const area = `${pad},${h - pad} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${h - pad}`;
+      const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${c.ok ? "#34d399" : "#f87171"}"><title>${esc(c.p.providerId)} (${c.p.statusCode}) - ${Math.round(c.p.latencyMs)}ms</title></circle>`).join("");
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" aria-label="Latency sparkline"><defs><linearGradient id="zpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/></linearGradient></defs><polygon points="${area}" fill="url(#zpGrad)" /><polyline fill="none" stroke="#34d399" stroke-width="2" points="${poly}" />${dots}</svg>`;
+    }
     function renderProviders() {
-      const q = ($("providerSearch").value || "").trim().toLowerCase();
-      const mod = $("modalityFilter").value;
+      const q = ($("providerSearch").value || "").trim().toLowerCase(), mod = $("modalityFilter").value;
       const filtered = state.providers.filter((p) => {
         if (state.authFilter === "custom" && !p.isCustom) return false;
         if (state.authFilter && state.authFilter !== "custom" && p.authType !== state.authFilter) return false;
         if (mod && !(p.modalities || []).includes(mod)) return false;
-        if (q) {
-          const hay = [
-            p.id,
-            p.name,
-            p.adapter,
-            p.baseUrl,
-            ...(p.models || []).map((m) => m.id),
-          ].join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q) { const hay = [p.id, p.name, p.adapter, p.baseUrl, ...(p.models || []).map((m) => m.id)].join(" ").toLowerCase(); if (!hay.includes(q)) return false; }
         return true;
       });
-
-      const tbody = $("providersBody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">No providers match the current filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((p) => {
+      const isCards = state.providerView === "cards";
+      $("providersTableWrap").classList.toggle("hidden", isCards);
+      $("providersCardGrid").classList.toggle("hidden", !isCards);
+      $("btnViewTable").classList.toggle("primary", !isCards);
+      $("btnViewCards").classList.toggle("primary", isCards);
+      if (!filtered.length) { $("providersBody").innerHTML = `<tr><td colspan="6" class="muted">No providers match the current filter.</td></tr>`; $("providersCardGrid").innerHTML = `<div class="muted">No providers match the current filter.</div>`; return; }
+      $("providersBody").innerHTML = filtered.map((p) => {
         const rt = p.runtime || { enabled: true, healthScore: 100, circuitOpenUntil: 0, ewmaLatencyMs: 0, hasByokKey: false };
-        const score = Math.round(rt.healthScore ?? 100);
-        const barColor = score >= 75 ? "var(--accent)" : score >= 45 ? "var(--amber)" : "var(--red)";
+        const score = Math.round(rt.healthScore ?? 100), barColor = score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)";
         const circuitOpen = (rt.circuitOpenUntil || 0) > Date.now();
-        const authBadge = p.authType === "keyless"
-          ? `<span class="badge b-green">keyless</span>`
-          : p.authType === "local-no-key"
-          ? `<span class="badge b-blue">local</span>`
-          : `<span class="badge b-amber">byok-optional</span>`;
-        const customBadge = p.isCustom ? ` <span class="badge b-purple">custom</span>` : "";
-        const keyBadge = rt.hasByokKey || p.envKeyConfigured
-          ? `<span class="badge b-green">key set</span>`
-          : p.authType === "byok-optional"
-          ? `<span class="badge b-gray">no key</span>`
-          : `<span class="badge b-gray">not required</span>`;
-
-        return `
-          <tr>
-            <td>
-              <strong>${esc(p.name)}</strong>${customBadge}
-              <div class="mono muted">${esc(p.id)}</div>
-              <div class="muted" style="font-size:11px; margin-top:2px;">${esc(p.rateLimitNote || "")}</div>
-            </td>
-            <td>
-              ${authBadge}
-              <div class="mono muted" style="margin-top:4px;">${esc(p.adapter)}</div>
-            </td>
-            <td>
-              <div class="mod-list">
-                ${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}
-              </div>
-              <div class="muted" style="font-size:11px; margin-top:4px;">${(p.models || []).length} model(s)</div>
-            </td>
-            <td class="num">
-              <div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit open</span>' : ""}</div>
-              <div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div>
-              <div class="muted" style="font-size:11px; margin-top:3px;">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div>
-            </td>
-            <td>
-              <div style="margin-bottom:5px;">${keyBadge}</div>
-              <div style="display:flex; gap:5px; align-items:center;">
-                <input type="password" data-byok="${esc(p.id)}" placeholder="Set BYOK key" style="width:125px; padding:4px 7px; font-size:12px;" />
-                <button class="sm" data-save-byok="${esc(p.id)}">Save</button>
-              </div>
-            </td>
-            <td>
-              <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                <button class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">
-                  ${rt.enabled ? "Disable" : "Enable"}
-                </button>
-                ${p.isCustom ? `<button class="sm danger" data-del-provider="${esc(p.id)}">Delete</button>` : ""}
-              </div>
-            </td>
-          </tr>
-        `;
+        const authBadge = p.authType === "keyless" ? `<span class="badge b-green">keyless</span>` : p.authType === "local-no-key" ? `<span class="badge b-blue">local</span>` : `<span class="badge b-amber">byok</span>`;
+        const keyBadge = rt.hasByokKey || p.envKeyConfigured ? `<span class="badge b-green">key set</span>` : p.authType === "byok-optional" ? `<span class="badge b-gray">no key</span>` : `<span class="badge b-gray">not needed</span>`;
+        return `<tr><td><strong style="cursor:pointer;" data-inspect="${esc(p.id)}">${esc(p.name)}</strong> ${p.isCustom ? '<span class="badge b-purple">custom</span>' : ""}<div class="mono muted">${esc(p.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((p.rateLimitNote || "").slice(0, 90))}</div></td><td>${authBadge}<div class="mono muted" style="margin-top:4px;">${esc(p.adapter)}</div></td><td><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div class="muted" style="font-size:11px; margin-top:4px;">${(p.models || []).length} model(s)</div></td><td class="num"><div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit</span>' : ""}</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div><div class="muted" style="font-size:11px; margin-top:3px;">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div></td><td>${keyBadge}</td><td><div style="display:flex; gap:5px; flex-wrap:wrap;"><button class="sm" data-inspect="${esc(p.id)}">Inspect</button><button class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">${rt.enabled ? "Disable" : "Enable"}</button>${p.isCustom ? `<button class="sm danger" data-del-provider="${esc(p.id)}">Del</button>` : ""}</div></td></tr>`;
+      }).join("");
+      $("providersCardGrid").innerHTML = filtered.map((p) => {
+        const rt = p.runtime || { enabled: true, healthScore: 100, ewmaLatencyMs: 0 };
+        const score = Math.round(rt.healthScore ?? 100), barColor = score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)";
+        const authBadge = p.authType === "keyless" ? `<span class="badge b-green">keyless</span>` : p.authType === "local-no-key" ? `<span class="badge b-blue">local</span>` : `<span class="badge b-amber">byok</span>`;
+        return `<div class="p-card" data-inspect="${esc(p.id)}"><div class="p-card-head"><div><strong>${esc(p.name)}</strong><div class="mono muted">${esc(p.id)}</div></div>${authBadge}</div><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div style="display:flex; align-items:center; justify-content:space-between; font-size:12px;"><span class="num">${score}% health · ${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</span><span class="badge ${rt.enabled ? "b-green" : "b-red"}">${rt.enabled ? "enabled" : "disabled"}</span></div><div class="health-bar" style="width:100%;"><span style="width:${score}%; background:${barColor};"></span></div></div>`;
       }).join("");
     }
-
+    function openProviderDrawer(id) {
+      const p = state.providers.find((x) => x.id === id); if (!p) return;
+      state.drawerProviderId = id;
+      const rt = p.runtime || { enabled: true, healthScore: 100, ewmaLatencyMs: 0, customBaseUrl: "" };
+      $("drTitle").textContent = p.name; $("drId").textContent = `${p.id} • ${p.adapter}`;
+      $("drBadges").innerHTML = `<span class="badge ${p.authType === "keyless" ? "b-green" : p.authType === "local-no-key" ? "b-blue" : "b-amber"}">${esc(p.authType)}</span>${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}`;
+      $("drStats").innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;"><div><span class="muted">Health Score:</span> <strong class="num">${Math.round(rt.healthScore ?? 100)}%</strong></div><div><span class="muted">EWMA Latency:</span> <strong class="num">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</strong></div><div style="grid-column:span 2;"><span class="muted">Base URL:</span> <span class="mono">${esc(p.baseUrl)}</span></div><div style="grid-column:span 2;"><span class="muted">Rate Limit:</span> ${esc(p.rateLimitNote || "N/A")}</div></div>`;
+      $("drBaseUrl").value = rt.customBaseUrl || ""; $("drByok").value = "";
+      $("drModels").innerHTML = (p.models || []).map((m) => `<button class="sm mono" data-copy-model="${esc(p.id + "/" + m.id)}" title="Click to copy model ID">${esc(m.id)}</button>`).join("");
+      $("drNotes").textContent = p.notes || ""; $("drawerOverlay").classList.add("open");
+    }
+    async function loadMetaPool() {
+      try {
+        const q = ($("metaSearch").value || "").trim(), source = $("metaSourceFilter").value, category = $("metaCatFilter").value;
+        const params = new URLSearchParams({ limit: String(state.metaLimit), offset: String(state.metaOffset) });
+        if (q) params.set("q", q); if (source) params.set("source", source); if (category) params.set("category", category);
+        const data = await api("/api/admin/metapool?" + params.toString()), stats = data.stats || {}, items = data.items || [];
+        state.metaTotal = stats.total ?? 0;
+        $("metaCountLabel").textContent = `${state.metaOffset + 1}-${state.metaOffset + items.length} of ${state.metaTotal} stored`;
+        const catSel = $("metaCatFilter"), prevCat = catSel.value;
+        if (Array.isArray(stats.categories) && stats.categories.length > 0 && catSel.options.length <= 1) {
+          catSel.innerHTML = '<option value="">All Categories</option>' + stats.categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+          catSel.value = prevCat;
+        }
+        const tbody = $("metaBody");
+        if (!items.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No Meta-Pool endpoints found. Click "Sync 1,000+ Live Feeds" to ingest them.</td></tr>`; return; }
+        tbody.innerHTML = items.map((ep) => {
+          const score = Math.round(ep.healthScore ?? 80), barColor = score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)";
+          return `<tr><td><strong>${esc(ep.name)}</strong><div class="mono muted">${esc(ep.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((ep.description || "").slice(0, 120))}</div></td><td><span class="badge b-blue">${esc(ep.category)}</span><div class="mono muted" style="font-size:11px; margin-top:4px;">${esc(ep.sourceFeed)}</div></td><td><span class="badge b-gray">${esc(ep.protocol)}</span></td><td class="num"><div>${score}%</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div></td><td class="mono" style="font-size:11px; max-width:230px; word-break:break-all;">${esc(ep.url)}</td><td><button class="sm" data-copy-meta="${esc(ep.id)}">Copy cURL</button></td></tr>`;
+        }).join("");
+      } catch (e) { $("metaBody").innerHTML = `<tr><td colspan="6" class="muted">Meta-Pool error: ${esc(e.message)}</td></tr>`; }
+    }
     function renderAliases() {
-      const grid = $("aliasesGrid");
-      const entries = Object.entries(state.aliases || {});
-      if (!entries.length) {
-        grid.innerHTML = `<div class="muted">No aliases loaded.</div>`;
-        return;
-      }
+      const grid = $("aliasesGrid"), entries = Object.entries(state.aliases || {});
+      if (!entries.length) { grid.innerHTML = `<div class="muted">No aliases loaded.</div>`; return; }
       grid.innerHTML = entries.map(([name, cfg]) => {
-        const stratBadge = cfg.strategy === "race"
-          ? `<span class="badge b-purple">race (hedged)</span>`
-          : cfg.strategy === "latency-first"
-          ? `<span class="badge b-blue">latency</span>`
-          : `<span class="badge b-green">priority</span>`;
-        return `
-          <div class="alias-card">
-            <div class="alias-head">
-              <div>
-                <span class="mono" style="font-size:14px; font-weight:700;">${esc(name)}</span>
-                <span class="badge b-gray" style="margin-left:6px;">${esc(cfg.modality)}</span>
-              </div>
-              ${stratBadge}
-            </div>
-            <div class="chain-list">
-              ${(cfg.candidates || []).map((step) => `<span class="chain-step">${esc(step.provider + "/" + step.model)}</span>`).join("")}
-            </div>
-            <div>
-              <button class="sm" data-try-alias="${esc(name)}" data-try-mod="${esc(cfg.modality)}">Try in Playground</button>
-            </div>
-          </div>
-        `;
+        const stratBadge = cfg.strategy === "race" ? `<span class="badge b-purple">race (hedged)</span>` : cfg.strategy === "latency-first" ? `<span class="badge b-blue">latency</span>` : `<span class="badge b-green">${esc(cfg.strategy)}</span>`;
+        return `<div class="alias-card"><div class="alias-head"><div><span class="mono" style="font-size:14px; font-weight:700;">${esc(name)}</span><span class="badge b-gray" style="margin-left:6px;">${esc(cfg.modality)}</span></div>${stratBadge}</div><div class="muted" style="font-size:12px;">${esc(cfg.description || "")}</div><div class="chain-list">${(cfg.candidates || []).map((step) => `<span class="chain-step">${esc(step.provider + "/" + step.model)}</span>`).join("")}</div><div><button class="sm primary" data-try-alias="${esc(name)}" data-try-mod="${esc(cfg.modality)}">Try in Playground</button></div></div>`;
       }).join("");
     }
-
     function renderKeys(keys) {
       const tbody = $("keysBody");
-      if (!keys.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">No API keys created yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = keys.map((k) => `
-        <tr>
-          <td>
-            <strong>${esc(k.name)}</strong>
-            <div class="mono muted">${esc(k.prefix)}...</div>
-          </td>
-          <td>
-            <div class="mod-list">
-              ${(k.scopes || []).map((s) => `<span class="badge b-gray">${esc(s)}</span>`).join("")}
-            </div>
-          </td>
-          <td class="num">${k.rpmLimit} / ${k.rpdLimit}</td>
-          <td class="num">${k.usedRequests ?? 0} reqs</td>
-          <td>${k.enabled ? '<span class="badge b-green">active</span>' : '<span class="badge b-red">disabled</span>'}</td>
-          <td>
-            <div style="display:flex; gap:5px;">
-              <button class="sm" data-toggle-key="${esc(k.id)}" data-enabled="${k.enabled ? "1" : "0"}">
-                ${k.enabled ? "Disable" : "Enable"}
-              </button>
-              <button class="sm danger" data-del-key="${esc(k.id)}">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function renderLogs(logs) {
-      const tbody = $("logsBody");
-      if (!logs.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">No requests logged yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = logs.map((l) => {
-        const ok = l.statusCode >= 200 && l.statusCode < 300;
-        return `
-          <tr>
-            <td class="mono muted">${esc((l.createdAt || "").replace("T", " ").slice(0, 19))}</td>
-            <td><span class="badge b-gray">${esc(l.modality)}</span></td>
-            <td>
-              <div class="mono">${esc(l.providerId)}</div>
-              <div class="muted" style="font-size:11px;">${esc(l.resolvedModel || "")}</div>
-            </td>
-            <td><span class="badge ${ok ? "b-green" : "b-red"}">${l.statusCode}</span></td>
-            <td class="num">${Math.round(l.latencyMs || 0)} ms</td>
-            <td class="muted" style="font-size:12px;">${esc(l.errorMessage || "OK")}</td>
-          </tr>
-        `;
+      if (!keys.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No API keys created yet.</td></tr>`; return; }
+      tbody.innerHTML = keys.map((k) => {
+        const quotaPct = k.monthlyQuota ? Math.min(100, Math.round(((k.usedRequests || 0) / k.monthlyQuota) * 100)) : 0;
+        return `<tr><td><strong>${esc(k.name)}</strong><div class="mono muted">${esc(k.prefix)}...</div></td><td><div class="mod-list">${(k.scopes || []).map((s) => `<span class="badge b-gray">${esc(s)}</span>`).join("")}</div></td><td class="num">${k.rpmLimit} / ${k.rpdLimit}</td><td class="num"><div>${k.usedRequests ?? 0}${k.monthlyQuota ? ` / ${k.monthlyQuota}` : " reqs"}</div>${k.monthlyQuota ? `<div class="health-bar"><span style="width:${quotaPct}%; background:var(--blue);"></span></div>` : ""}</td><td>${k.enabled ? '<span class="badge b-green">active</span>' : '<span class="badge b-red">disabled</span>'}</td><td><div style="display:flex; gap:5px;"><button class="sm" data-toggle-key="${esc(k.id)}" data-enabled="${k.enabled ? "1" : "0"}">${k.enabled ? "Disable" : "Enable"}</button><button class="sm danger" data-del-key="${esc(k.id)}">Delete</button></div></td></tr>`;
       }).join("");
     }
-
+    function renderLogs() {
+      const q = ($("logSearch").value || "").trim().toLowerCase(), st = $("logStatusFilter").value;
+      const filtered = state.logs.filter((l) => {
+        const ok = l.statusCode >= 200 && l.statusCode < 300;
+        if (st === "ok" && !ok) return false; if (st === "err" && ok) return false;
+        if (q) { const hay = [l.modality, l.providerId, l.resolvedModel, l.errorMessage].join(" ").toLowerCase(); if (!hay.includes(q)) return false; }
+        return true;
+      });
+      const tbody = $("logsBody");
+      if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No matching requests logged.</td></tr>`; return; }
+      tbody.innerHTML = filtered.map((l) => {
+        const ok = l.statusCode >= 200 && l.statusCode < 300;
+        return `<tr><td class="mono muted">${esc((l.createdAt || "").replace("T", " ").slice(0, 19))}</td><td><span class="badge b-gray">${esc(l.modality)}</span></td><td><div class="mono">${esc(l.providerId)}</div><div class="muted" style="font-size:11px;">${esc(l.resolvedModel || "")}</div></td><td><span class="badge ${ok ? "b-green" : "b-red"}">${l.statusCode}</span></td><td class="num">${Math.round(l.latencyMs || 0)} ms</td><td class="muted" style="font-size:12px;">${esc(l.errorMessage || "OK")}</td></tr>`;
+      }).join("");
+    }
     function renderQuickstart() {
-      const origin = window.location.origin;
+      const origin = window.location.origin, k = state.lastCreatedKey;
       const snippets = {
-        "openai-js": `import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "${origin}/v1",
-  apiKey: "zp_live_your_key_here",
-});
-
-// Auto-routed chat across healthy keyless providers
-const res = await client.chat.completions.create({
-  model: "auto", // or "fast", "coding", "reasoning", "ovhcloud-anon/qwen-3-5-397b"
-  messages: [{ role: "user", content: "Explain circuit breakers in 3 bullets." }],
-});
-console.log(res.choices[0].message.content);`,
-
-        "python": `from openai import OpenAI
-
-client = OpenAI(
-    base_url="${origin}/v1",
-    api_key="zp_live_your_key_here",
-)
-
-resp = client.chat.completions.create(
-    model="coding",
-    messages=[{"role": "user", "content": "Write a fast Python LRU cache."}],
-    extra_headers={"X-ZeroPool-Race": "true"},
-)
-print(resp.choices[0].message.content)`,
-
-        "claude": `# Point Claude Code or any Anthropic SDK directly at ZeroPool!
-export ANTHROPIC_BASE_URL="${origin}"
-export ANTHROPIC_API_KEY="zp_live_your_key_here"
-
-# Or call /v1/messages directly:
-curl ${origin}/v1/messages \\
-  -H "x-api-key: zp_live_your_key_here" \\
-  -H "anthropic-version: 2023-06-01" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "model": "coding",
-    "max_tokens": 512,
-    "messages": [{"role": "user", "content": "Hello from Anthropic Messages API!"}]
-  }'`,
-
-        "curl": `# 1. Keyless URL-to-Markdown Reader (Jina Reader + HTML fallback)
-curl ${origin}/v1/reader \\
-  -H "Authorization: Bearer zp_live_your_key_here" \\
-  -H "Content-Type: application/json" \\
-  -d '{"url": "https://example.com"}'
-
-# 2. Keyless Academic & Web Search (arXiv / OpenAlex / HN / SearXNG)
-curl ${origin}/v1/search \\
-  -H "Authorization: Bearer zp_live_your_key_here" \\
-  -H "Content-Type: application/json" \\
-  -d '{"query": "speculative decoding", "model": "search-papers", "limit": 5}'`,
-
-        "cli": `# Use the built-in zero-dependency ZeroPool CLI
-export ZEROPOOL_URL="${origin}"
-export ZEROPOOL_ADMIN_TOKEN="your_admin_token"
-
-npx zeropool status
-npx zeropool providers
-npx zeropool probe
-npx zeropool sync
-npx zeropool keys create "my-agent"
-npx zeropool cache clear`
+        "openai-js": `import OpenAI from "openai";\n\nconst client = new OpenAI({ baseURL: "${origin}/v1", apiKey: "${k}" });\nconst res = await client.chat.completions.create({\n  model: "fast",\n  messages: [{ role: "user", content: "Explain circuit breakers in 3 bullets." }],\n});\nconsole.log(res.choices[0].message.content);`,
+        "python": `from openai import OpenAI\n\nclient = OpenAI(base_url="${origin}/v1", api_key="${k}")\nresp = client.chat.completions.create(\n    model="coding",\n    messages=[{"role": "user", "content": "Write a fast Python LRU cache."}],\n    extra_headers={"X-ZeroPool-Race": "true"},\n)\nprint(resp.choices[0].message.content)`,
+        "claude": `export ANTHROPIC_BASE_URL="${origin}"\nexport ANTHROPIC_API_KEY="${k}"\n\ncurl ${origin}/v1/messages \\\n  -H "x-api-key: ${k}" \\\n  -H "anthropic-version: 2023-06-01" \\\n  -H "Content-Type: application/json" \\\n  -d '{"model":"coding","max_tokens":512,"messages":[{"role":"user","content":"Hello from Claude Code!"}]}'`,
+        "curl": `curl ${origin}/v1/translate -H "Authorization: Bearer ${k}" -H "Content-Type: application/json" -d '{"text":"ZeroPool routes across 1,000+ keyless APIs.","source":"en","target":"ja"}'\n\ncurl ${origin}/v1/search -H "Authorization: Bearer ${k}" -H "Content-Type: application/json" -d '{"query":"speculative decoding","model":"search-papers","limit":5}'\n\ncurl ${origin}/v1/reader -H "Authorization: Bearer ${k}" -H "Content-Type: application/json" -d '{"url":"https://example.com"}'`,
+        "tools": `curl "${origin}/v1/tools?q=weather&limit=10" -H "Authorization: Bearer ${k}"\n\ncurl ${origin}/v1/tools/call -H "Authorization: Bearer ${k}" -H "Content-Type: application/json" -d '{"provider":"open-meteo","path":"/forecast","query":{"latitude":28.61,"longitude":77.21,"current_weather":true}}'`,
+        "cli": `export ZEROPOOL_URL="${origin}"\nexport ZEROPOOL_ADMIN_TOKEN="your_admin_token"\nnpx zeropool status\nnpx zeropool providers\nnpx zeropool metapool sync\nnpx zeropool metapool stats\nnpx zeropool metapool search weather\nnpx zeropool keys create "my-agent"`
       };
       $("qsCode").textContent = snippets[state.qsTab] || snippets["openai-js"];
     }
-
-    // Event bindings
-    $("btnConnect").addEventListener("click", () => {
-      state.token = $("adminToken").value.trim();
-      localStorage.setItem("zeropool_admin_token", state.token);
-      loadAll();
+    const COMMANDS = [
+      { label: "Go to Mission Control Overview", hint: "Tab", run: () => switchTab("overview") },
+      { label: "Go to Curated Providers (55+)", hint: "Tab", run: () => switchTab("providers") },
+      { label: "Go to 1,000+ Meta-Pool Explorer", hint: "Tab", run: () => switchTab("metapool") },
+      { label: "Go to Smart Routing Aliases", hint: "Tab", run: () => switchTab("aliases") },
+      { label: "Go to Playground Studio", hint: "Tab", run: () => switchTab("playground") },
+      { label: "Go to Scoped API Keys", hint: "Tab", run: () => switchTab("keys") },
+      { label: "Go to Telemetry Logs", hint: "Tab", run: () => switchTab("logs") },
+      { label: "Sync 1,000+ Meta-Pool Live Feeds", hint: "Action", run: () => $("btnSyncMeta").click() },
+      { label: "Sync Curated Registry from GitHub", hint: "Action", run: () => $("btnSync").click() },
+      { label: "Probe All Providers Now", hint: "Action", run: () => $("btnProbe").click() },
+      { label: "Clear LRU Response Cache", hint: "Action", run: () => $("btnClearCache").click() },
+      { label: "Toggle Dark / Light Theme", hint: "UI", run: () => applyTheme(state.theme === "dark" ? "light" : "dark") },
+    ];
+    function openCmdPalette() { $("cmdOverlay").classList.add("open"); $("cmdInput").value = ""; renderCmdList(""); setTimeout(() => $("cmdInput").focus(), 20); }
+    function renderCmdList(filter) {
+      const q = filter.trim().toLowerCase();
+      const matched = COMMANDS.filter((c) => !q || c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+      $("cmdList").innerHTML = matched.map((c, idx) => `<button class="cmd-item ${idx === 0 ? "selected" : ""}" data-cmd-idx="${COMMANDS.indexOf(c)}"><span>${esc(c.label)}</span><span class="kbd">${esc(c.hint)}</span></button>`).join("") || `<div class="muted" style="padding:12px;">No matching commands.</div>`;
+    }
+    $("btnConnect").addEventListener("click", () => { state.token = $("adminToken").value.trim(); localStorage.setItem("zeropool_admin_token", state.token); loadAll(); });
+    $("btnTheme").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+    $("btnMobileMenu").addEventListener("click", () => $("sidebar").classList.toggle("mobile-open"));
+    $("autoRefresh").addEventListener("change", () => {
+      if (state.refreshTimer) clearInterval(state.refreshTimer);
+      const ms = Number($("autoRefresh").value);
+      if (ms > 0) { state.refreshTimer = setInterval(() => void loadAll(), ms); toast(`Auto-refresh set to ${ms / 1000}s`); } else { toast("Auto-refresh disabled"); }
     });
-
-    $("btnSync").addEventListener("click", async () => {
-      try {
-        const res = await api("/api/admin/registry/sync", { method: "POST" });
-        toast(res.updated ? `Registry updated to ${res.version}` : "Registry already up to date");
-        loadAll();
-      } catch (e) { toast(`Sync failed: ${e.message}`); }
+    $("btnOpenCmd").addEventListener("click", openCmdPalette);
+    $("cmdOverlay").addEventListener("click", (e) => { if (e.target === $("cmdOverlay")) $("cmdOverlay").classList.remove("open"); });
+    $("cmdInput").addEventListener("input", (e) => renderCmdList(e.target.value));
+    $("cmdList").addEventListener("click", (e) => { const btn = e.target.closest("button[data-cmd-idx]"); if (!btn) return; $("cmdOverlay").classList.remove("open"); COMMANDS[Number(btn.dataset.cmdIdx)].run(); });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
+      else if (e.key === "Escape") { $("cmdOverlay").classList.remove("open"); $("drawerOverlay").classList.remove("open"); }
     });
-
-    $("btnProbe").addEventListener("click", async () => {
-      try {
-        await api("/api/admin/providers/probe", { method: "POST" });
-        toast("Health probe completed");
-        loadAll();
-      } catch (e) { toast(`Probe failed: ${e.message}`); }
-    });
-
-    $("btnClearCache").addEventListener("click", async () => {
-      try {
-        const res = await api("/api/admin/cache/clear", { method: "POST" });
-        toast(`Cleared ${res.cleared ?? 0} cached entries`);
-        loadAll();
-      } catch (e) { toast(`Cache clear failed: ${e.message}`); }
-    });
-
-    document.querySelectorAll("nav.tabs button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        $(`tab-${btn.dataset.tab}`).classList.add("active");
-      });
-    });
-
+    $("btnSync").addEventListener("click", async () => { try { const res = await api("/api/admin/registry/sync", { method: "POST" }); toast(res.updated ? `Registry updated to ${res.version}` : "Registry already up to date"); loadAll(); } catch (e) { toast(`Sync failed: ${e.message}`); } });
+    $("btnProbe").addEventListener("click", async () => { try { toast("Probing providers..."); await api("/api/admin/providers/probe", { method: "POST" }); toast("Health probe completed"); loadAll(); } catch (e) { toast(`Probe failed: ${e.message}`); } });
+    $("btnClearCache").addEventListener("click", async () => { try { const res = await api("/api/admin/cache/clear", { method: "POST" }); toast(`Cleared ${res.cleared ?? 0} cached entries`); loadAll(); } catch (e) { toast(`Cache clear failed: ${e.message}`); } });
+    async function triggerMetaSync() { try { toast("Syncing 1,000+ keyless endpoints from 4 live feeds..."); const res = await api("/api/admin/metapool/sync", { method: "POST" }); toast(`Meta-Pool synced: ${res.totalStored ?? 0} live endpoints`); loadAll(); } catch (e) { toast(`Meta-Pool sync failed: ${e.message}`); } }
+    $("btnSyncMeta").addEventListener("click", triggerMetaSync);
+    $("btnOverviewSyncMeta").addEventListener("click", triggerMetaSync);
+    document.querySelectorAll("nav.tabs button").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    $("modalityMatrix").addEventListener("click", (e) => { const tile = e.target.closest("button[data-jump-mod]"); if (!tile) return; $("modalityFilter").value = tile.dataset.jumpMod; renderProviders(); switchTab("providers"); });
     $("providerSearch").addEventListener("input", renderProviders);
     $("modalityFilter").addEventListener("change", renderProviders);
-    document.querySelectorAll("[data-auth]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-auth]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.authFilter = btn.dataset.auth;
-        renderProviders();
-      });
-    });
-
-    $("btnToggleCustomForm").addEventListener("click", () => {
-      $("customProviderCard").classList.toggle("hidden");
-    });
-    $("btnCancelCustomProvider").addEventListener("click", () => {
-      $("customProviderCard").classList.add("hidden");
-    });
+    document.querySelectorAll("[data-auth]").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll("[data-auth]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); state.authFilter = btn.dataset.auth; renderProviders(); }));
+    $("btnViewTable").addEventListener("click", () => { state.providerView = "table"; localStorage.setItem("zeropool_prov_view", "table"); renderProviders(); });
+    $("btnViewCards").addEventListener("click", () => { state.providerView = "cards"; localStorage.setItem("zeropool_prov_view", "cards"); renderProviders(); });
+    $("btnToggleCustomForm").addEventListener("click", () => $("customProviderCard").classList.toggle("hidden"));
+    $("btnCancelCustomProvider").addEventListener("click", () => $("customProviderCard").classList.add("hidden"));
     $("btnSaveCustomProvider").addEventListener("click", async () => {
       try {
-        const payload = {
-          id: $("cpId").value.trim(),
-          name: $("cpName").value.trim(),
-          baseUrl: $("cpBaseUrl").value.trim(),
-          authType: $("cpAuthType").value,
-          defaultModel: $("cpModel").value.trim() || "default",
-          modalities: getCheckedValues("cpModalities"),
-          byokKey: $("cpByok").value.trim() || undefined,
-        };
+        const payload = { id: $("cpId").value.trim(), name: $("cpName").value.trim(), baseUrl: $("cpBaseUrl").value.trim(), authType: $("cpAuthType").value, defaultModel: $("cpModel").value.trim() || "default", modalities: getCheckedValues("cpModalities"), byokKey: $("cpByok").value.trim() || undefined };
         await api("/api/admin/providers", { method: "POST", body: JSON.stringify(payload) });
-        toast(`Added custom provider ${payload.id}`);
-        $("customProviderCard").classList.add("hidden");
-        loadAll();
+        toast(`Added custom provider ${payload.id}`); $("customProviderCard").classList.add("hidden"); loadAll();
       } catch (e) { toast(`Error: ${e.message}`); }
     });
-
-    $("providersBody").addEventListener("click", async (ev) => {
-      const btn = ev.target.closest("button");
-      if (!btn) return;
-      try {
-        if (btn.dataset.toggleProvider) {
-          const id = btn.dataset.toggleProvider;
-          const next = btn.dataset.enabled !== "1";
-          await api(`/api/admin/providers/${encodeURIComponent(id)}`, {
-            method: "PATCH",
-            body: JSON.stringify({ enabled: next }),
-          });
-          toast(`${id} ${next ? "enabled" : "disabled"}`);
-          loadAll();
-        } else if (btn.dataset.saveByok) {
-          const id = btn.dataset.saveByok;
-          const input = document.querySelector(`input[data-byok="${CSS.escape(id)}"]`);
-          const val = input ? input.value.trim() : "";
-          await api(`/api/admin/providers/${encodeURIComponent(id)}`, {
-            method: "PATCH",
-            body: JSON.stringify({ byokKey: val || null }),
-          });
-          if (input) input.value = "";
-          toast(val ? `Saved BYOK key for ${id}` : `Cleared BYOK key for ${id}`);
-          loadAll();
-        } else if (btn.dataset.delProvider) {
-          const id = btn.dataset.delProvider;
-          await api(`/api/admin/providers/${encodeURIComponent(id)}`, { method: "DELETE" });
-          toast(`Deleted custom provider ${id}`);
-          loadAll();
-        }
-      } catch (e) { toast(`Error: ${e.message}`); }
-    });
-
-    $("aliasesGrid").addEventListener("click", (ev) => {
-      const btn = ev.target.closest("button[data-try-alias]");
-      if (!btn) return;
-      const mod = btn.dataset.tryMod;
-      const alias = btn.dataset.tryAlias;
-      if (["text", "reader", "search", "image", "audio", "embedding"].includes(mod)) {
-        $("pgModality").value = mod;
+    function handleProviderClick(ev) {
+      const inspectEl = ev.target.closest("[data-inspect]"), btn = ev.target.closest("button");
+      if (btn && btn.dataset.toggleProvider) {
+        const id = btn.dataset.toggleProvider, next = btn.dataset.enabled !== "1";
+        api(`/api/admin/providers/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ enabled: next }) }).then(() => { toast(`${id} ${next ? "enabled" : "disabled"}`); loadAll(); }).catch((e) => toast(`Error: ${e.message}`));
+        return;
       }
-      $("pgModel").value = alias;
-      document.querySelector('nav.tabs button[data-tab="playground"]').click();
-      toast(`Loaded ${alias} in Playground`);
+      if (btn && btn.dataset.delProvider) {
+        const id = btn.dataset.delProvider;
+        api(`/api/admin/providers/${encodeURIComponent(id)}`, { method: "DELETE" }).then(() => { toast(`Deleted ${id}`); loadAll(); }).catch((e) => toast(`Error: ${e.message}`));
+        return;
+      }
+      if (inspectEl) openProviderDrawer(inspectEl.dataset.inspect);
+    }
+    $("providersBody").addEventListener("click", handleProviderClick);
+    $("providersCardGrid").addEventListener("click", handleProviderClick);
+    $("btnCloseDrawer").addEventListener("click", () => $("drawerOverlay").classList.remove("open"));
+    $("drawerOverlay").addEventListener("click", (e) => { if (e.target === $("drawerOverlay")) $("drawerOverlay").classList.remove("open"); });
+    $("drModels").addEventListener("click", async (e) => { const b = e.target.closest("button[data-copy-model]"); if (!b) return; await navigator.clipboard.writeText(b.dataset.copyModel); toast(`Copied ${b.dataset.copyModel}`); });
+    $("btnDrSave").addEventListener("click", async () => {
+      const id = state.drawerProviderId; if (!id) return;
+      const body = { customBaseUrl: $("drBaseUrl").value.trim() || null };
+      if ($("drByok").value.trim()) body.byokKey = $("drByok").value.trim();
+      try { await api(`/api/admin/providers/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(body) }); toast(`Saved settings for ${id}`); $("drawerOverlay").classList.remove("open"); loadAll(); } catch (e) { toast(`Error: ${e.message}`); }
     });
-
+    $("btnDrTest").addEventListener("click", () => {
+      const p = state.providers.find((x) => x.id === state.drawerProviderId); if (!p) return;
+      const mod = (p.modalities || [])[0] || "text";
+      if (["text", "search", "reader", "translate", "tools", "image", "audio", "embedding"].includes(mod)) { $("pgModality").value = mod; syncPgModalityUI(); }
+      $("pgModel").value = `${p.id}/${p.models?.[0]?.id || "default"}`; $("drawerOverlay").classList.remove("open"); switchTab("playground"); toast(`Loaded ${p.id} in Playground`);
+    });
+    $("metaSearch").addEventListener("input", () => { state.metaOffset = 0; void loadMetaPool(); });
+    $("metaSourceFilter").addEventListener("change", () => { state.metaOffset = 0; void loadMetaPool(); });
+    $("metaCatFilter").addEventListener("change", () => { state.metaOffset = 0; void loadMetaPool(); });
+    $("btnMetaPrev").addEventListener("click", () => { state.metaOffset = Math.max(0, state.metaOffset - state.metaLimit); void loadMetaPool(); });
+    $("btnMetaNext").addEventListener("click", () => { if (state.metaOffset + state.metaLimit < state.metaTotal) { state.metaOffset += state.metaLimit; void loadMetaPool(); } });
+    $("metaBody").addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("button[data-copy-meta]"); if (!btn) return;
+      const id = btn.dataset.copyMeta;
+      await navigator.clipboard.writeText(`curl ${window.location.origin}/v1/tools/call -H "Authorization: Bearer ${state.lastCreatedKey}" -H "Content-Type: application/json" -d '{"endpointId":"${id}"}'`);
+      toast(`Copied /v1/tools/call cURL for ${id}`);
+    });
+    $("aliasesGrid").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-try-alias]"); if (!btn) return;
+      const mod = btn.dataset.tryMod;
+      if (["text", "search", "reader", "translate", "tools", "image", "audio", "embedding"].includes(mod)) { $("pgModality").value = mod; syncPgModalityUI(); }
+      $("pgModel").value = btn.dataset.tryAlias; switchTab("playground"); toast(`Loaded alias "${btn.dataset.tryAlias}"`);
+    });
+    document.querySelectorAll("[data-scope-preset]").forEach((btn) => btn.addEventListener("click", () => {
+      const p = btn.dataset.scopePreset;
+      renderScopeCheckboxes("keyScopes", p === "all" ? ALL_MODALITIES : p === "coding" ? ["text", "vision", "search", "reader"] : ["search", "reader", "translate", "tools"]);
+    }));
     $("btnCreateKey").addEventListener("click", async () => {
       try {
-        const payload = {
-          name: $("keyName").value.trim() || "Untitled Key",
-          scopes: getCheckedValues("keyScopes"),
-          rpmLimit: Number($("keyRpm").value) || 60,
-          rpdLimit: Number($("keyRpd").value) || 2000,
-          monthlyQuota: Number($("keyQuota").value) || 0,
-        };
+        const payload = { name: $("keyName").value.trim() || "Untitled Key", scopes: getCheckedValues("keyScopes"), rpmLimit: Number($("keyRpm").value) || 60, rpdLimit: Number($("keyRpd").value) || 2000, monthlyQuota: Number($("keyQuota").value) || 0 };
         const res = await api("/api/admin/keys", { method: "POST", body: JSON.stringify(payload) });
-        $("newKeyValue").textContent = res.rawKey;
-        $("newKeyBanner").classList.remove("hidden");
-        $("keyName").value = "";
-        toast("API key generated");
-        loadAll();
+        state.lastCreatedKey = res.rawKey; $("newKeyValue").textContent = res.rawKey; $("newKeyBanner").classList.remove("hidden"); $("keyName").value = ""; renderQuickstart(); toast("API key generated"); loadAll();
       } catch (e) { toast(`Error: ${e.message}`); }
     });
-
-    $("btnCopyNewKey").addEventListener("click", async () => {
-      await navigator.clipboard.writeText($("newKeyValue").textContent);
-      toast("API key copied");
-    });
-
+    $("btnCopyNewKey").addEventListener("click", async () => { await navigator.clipboard.writeText($("newKeyValue").textContent); toast("API key copied"); });
+    $("btnCopyEnvKey").addEventListener("click", async () => { await navigator.clipboard.writeText(`export OPENAI_BASE_URL="${window.location.origin}/v1"\nexport OPENAI_API_KEY="${$("newKeyValue").textContent}"`); toast("Env exports copied"); });
     $("keysBody").addEventListener("click", async (ev) => {
-      const btn = ev.target.closest("button");
-      if (!btn) return;
+      const btn = ev.target.closest("button"); if (!btn) return;
       try {
-        if (btn.dataset.toggleKey) {
-          const id = btn.dataset.toggleKey;
-          const next = btn.dataset.enabled !== "1";
-          await api(`/api/admin/keys/${encodeURIComponent(id)}`, {
-            method: "PATCH",
-            body: JSON.stringify({ enabled: next }),
-          });
-          toast(`Key ${next ? "enabled" : "disabled"}`);
-          loadAll();
-        } else if (btn.dataset.delKey) {
-          await api(`/api/admin/keys/${encodeURIComponent(btn.dataset.delKey)}`, { method: "DELETE" });
-          toast("Key deleted");
-          loadAll();
-        }
+        if (btn.dataset.toggleKey) { const next = btn.dataset.enabled !== "1"; await api(`/api/admin/keys/${encodeURIComponent(btn.dataset.toggleKey)}`, { method: "PATCH", body: JSON.stringify({ enabled: next }) }); toast(`Key ${next ? "enabled" : "disabled"}`); loadAll(); }
+        else if (btn.dataset.delKey) { await api(`/api/admin/keys/${encodeURIComponent(btn.dataset.delKey)}`, { method: "DELETE" }); toast("Key deleted"); loadAll(); }
       } catch (e) { toast(`Error: ${e.message}`); }
     });
-
-    $("pgModality").addEventListener("change", () => {
-      const m = $("pgModality").value;
-      const defaults = {
-        text: "auto",
-        reader: "reader-best",
-        search: "search-best",
-        image: "image-best",
-        audio: "audio-best",
-        embedding: "embed-best",
-      };
-      $("pgModel").value = defaults[m] || "auto";
-    });
-
+    const PG_SAMPLES = {
+      text: { model: "auto", input: "Explain why circuit breakers prevent cascading failures in 3 concise bullets." },
+      search: { model: "search-papers", input: "speculative decoding transformers" },
+      reader: { model: "reader-best", input: "https://example.com" },
+      translate: { model: "translate-best", input: "ZeroPool routes across 1,000+ keyless APIs with automatic failover." },
+      tools: { model: "open-meteo", input: "/forecast?latitude=28.61&longitude=77.21&current_weather=true" },
+      image: { model: "image-best", input: "Minimalist cyberpunk server room with emerald neon light, isometric vector art" },
+      audio: { model: "audio-best", input: "Welcome to ZeroPool version three." },
+      embedding: { model: "embed-best", input: "Self-hosted multimodal AI gateway" },
+    };
+    function syncPgModalityUI() { const m = $("pgModality").value; $("pgTranslateRow").classList.toggle("hidden", m !== "translate"); $("pgModel").value = PG_SAMPLES[m]?.model || "auto"; }
+    $("pgModality").addEventListener("change", syncPgModalityUI);
+    $("btnPgSample").addEventListener("click", () => { const m = $("pgModality").value, s = PG_SAMPLES[m]; if (s) { $("pgModel").value = s.model; $("pgInput").value = s.input; toast(`Loaded ${m} sample`); } });
+    $("btnCopyPgOut").addEventListener("click", async () => { await navigator.clipboard.writeText($("pgOutput").textContent); toast("Response copied"); });
     $("btnRunPg").addEventListener("click", async () => {
-      const modality = $("pgModality").value;
-      const model = $("pgModel").value.trim() || "auto";
-      const input = $("pgInput").value.trim();
-      const race = $("pgRace").checked;
-      if (!input) { toast("Enter a prompt, query, or URL first"); return; }
-
+      const modality = $("pgModality").value, model = $("pgModel").value.trim() || "auto", input = $("pgInput").value.trim(), race = $("pgRace").checked;
+      if (!input) { toast("Enter a prompt, query, URL, or path first"); return; }
       let payload;
       if (modality === "text") payload = { model, messages: [{ role: "user", content: input }] };
       else if (modality === "reader") payload = { url: input, model };
       else if (modality === "search") payload = { query: input, model, limit: 5 };
       else if (modality === "image") payload = { prompt: input, model, size: "768x768" };
       else if (modality === "audio") payload = { input, model, voice: "alloy" };
+      else if (modality === "translate") payload = { text: input, source: $("pgSourceLang").value.trim() || "en", target: $("pgTargetLang").value, model };
+      else if (modality === "tools") payload = { path: input, model };
       else payload = { input, model };
-
-      $("pgOutput").textContent = "Running request...";
-      $("pgVisual").innerHTML = "";
-      $("pgMeta").textContent = "";
-
+      $("pgOutput").textContent = "Executing request..."; $("pgVisual").innerHTML = ""; $("pgMeta").innerHTML = `<span class="badge b-blue">Running...</span>`;
       try {
-        const res = await fetch("/api/admin/playground", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Admin-Token": state.token,
-          },
-          body: JSON.stringify({ modality, model, payload, race }),
-        });
-        const prov = res.headers.get("X-ZeroPool-Provider") || "-";
-        const modUsed = res.headers.get("X-ZeroPool-Model") || "-";
-        const lat = res.headers.get("X-ZeroPool-Latency-Ms") || "-";
-        const cache = res.headers.get("X-ZeroPool-Cache") || "-";
-        const raced = res.headers.get("X-ZeroPool-Raced") === "true" ? " • RACED" : "";
-        $("pgMeta").textContent = `Provider: ${prov} • Model: ${modUsed} • ${lat}ms • Cache: ${cache}${raced}`;
-
+        const res = await fetch("/api/admin/playground", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Token": state.token }, body: JSON.stringify({ modality, model, payload, race }) });
+        const prov = res.headers.get("X-ZeroPool-Provider") || "-", modUsed = res.headers.get("X-ZeroPool-Model") || "-", lat = res.headers.get("X-ZeroPool-Latency-Ms") || "-", cache = res.headers.get("X-ZeroPool-Cache") || "-", raced = res.headers.get("X-ZeroPool-Raced") === "true";
+        $("pgMeta").innerHTML = `<span class="badge ${res.ok ? "b-green" : "b-red"}">HTTP ${res.status}</span><span class="badge b-blue">${esc(prov)}</span><span class="badge b-gray mono">${esc(modUsed)}</span><span class="badge b-gray num">${esc(lat)} ms</span><span class="badge ${cache === "HIT" ? "b-cyan" : "b-gray"}">Cache: ${esc(cache)}</span>${raced ? '<span class="badge b-purple">RACED</span>' : ""}`;
         const ct = res.headers.get("content-type") || "";
-        if (ct.startsWith("audio/")) {
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          $("pgVisual").innerHTML = `<audio controls src="${url}"></audio>`;
-          $("pgOutput").textContent = `Received audio stream (${blob.size} bytes, ${ct})`;
-        } else {
+        if (ct.startsWith("audio/")) { const blob = await res.blob(); $("pgVisual").innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%;"></audio>`; $("pgOutput").textContent = `Audio stream received (${blob.size} bytes, ${ct})`; }
+        else {
           const text = await res.text();
           try {
             const json = JSON.parse(text);
-            if (modality === "image" && json.data && json.data[0] && json.data[0].url) {
-              $("pgVisual").innerHTML = `<img src="${esc(json.data[0].url)}" alt="Generated" style="max-width:380px; border-radius:8px; border:1px solid var(--border);" />`;
-            }
+            if (modality === "image" && json.data?.[0]?.url) $("pgVisual").innerHTML = `<img src="${esc(json.data[0].url)}" alt="Generated" style="max-width:100%; max-height:360px; border-radius:8px; border:1px solid var(--border);" />`;
+            else if (modality === "search" && Array.isArray(json.results)) $("pgVisual").innerHTML = json.results.slice(0, 5).map((r) => `<div class="search-result-card"><a href="${esc(r.url || "#")}" target="_blank" rel="noopener">${esc(r.title || "Result")}</a><div class="muted" style="font-size:12px; margin-top:3px;">${esc((r.snippet || "").slice(0, 200))}</div></div>`).join("");
+            else if (modality === "translate" && json.translatedText) $("pgVisual").innerHTML = `<div class="banner success" style="margin-bottom:0;"><strong>Translation (${esc(json.source)} -> ${esc(json.target)}):</strong> <span>${esc(json.translatedText)}</span></div>`;
             $("pgOutput").textContent = JSON.stringify(json, null, 2);
-          } catch {
-            $("pgOutput").textContent = text;
-          }
+          } catch { $("pgOutput").textContent = text; }
         }
+        state.pgHistory.unshift({ modality, model, input }); state.pgHistory = state.pgHistory.slice(0, 6);
+        $("pgHistoryWrap").classList.remove("hidden");
+        $("pgHistoryList").innerHTML = state.pgHistory.map((h, i) => `<button class="sm" data-pg-hist="${i}">${esc(h.modality)}:${esc(h.model)}</button>`).join("");
         loadAll();
-      } catch (e) {
-        $("pgOutput").textContent = `Request failed: ${e.message}`;
-      }
+      } catch (e) { $("pgOutput").textContent = `Request failed: ${e.message}`; }
     });
-
-    document.querySelectorAll("[data-qs]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-qs]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.qsTab = btn.dataset.qs;
-        renderQuickstart();
-      });
+    $("pgHistoryList").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-pg-hist]"); if (!b) return;
+      const item = state.pgHistory[Number(b.dataset.pgHist)]; if (!item) return;
+      $("pgModality").value = item.modality; syncPgModalityUI(); $("pgModel").value = item.model; $("pgInput").value = item.input;
     });
-
-    $("btnCopyQs").addEventListener("click", async () => {
-      await navigator.clipboard.writeText($("qsCode").textContent);
-      toast("Snippet copied");
-    });
-
+    $("logSearch").addEventListener("input", renderLogs);
+    $("logStatusFilter").addEventListener("change", renderLogs);
     $("btnRefreshLogs").addEventListener("click", loadAll);
-
-    // Init
-    renderScopeCheckboxes("keyScopes", ALL_MODALITIES);
-    renderScopeCheckboxes("cpModalities", ["text"]);
-    renderQuickstart();
-    if (state.token) {
-      $("adminToken").value = state.token;
-      loadAll();
-    } else {
-      $("authNotice").classList.remove("hidden");
-    }
+    $("btnExportLogs").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `zeropool-logs-${new Date().toISOString().slice(0, 10)}.json`; a.click(); toast("Exported logs JSON");
+    });
+    document.querySelectorAll("[data-qs]").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll("[data-qs]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); state.qsTab = btn.dataset.qs; renderQuickstart(); }));
+    $("btnCopyQs").addEventListener("click", async () => { await navigator.clipboard.writeText($("qsCode").textContent); toast("Snippet copied"); });
+    applyTheme(state.theme); renderScopeCheckboxes("keyScopes", ALL_MODALITIES); renderScopeCheckboxes("cpModalities", ["text"]); renderQuickstart();
+    if (state.token) { $("adminToken").value = state.token; loadAll(); } else { $("authNotice").classList.remove("hidden"); }
   </script>
 </body>
 </html>

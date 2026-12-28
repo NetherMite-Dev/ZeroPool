@@ -1,147 +1,137 @@
-# ZeroPool v2.0
+# ZeroPool v3.0 — Plus Ultra Multimodal AI & 1,000+ Keyless Meta-Pool Gateway
 
-**One self-hosted API key and unified endpoint for 37 multimodal AI providers — keyless-first, nightly-updated, OpenAI + Anthropic compatible.**
+**Self-hosted, OpenAI & Anthropic-compatible multimodal AI & tool gateway** pooling **55 curated providers** (33 keyless, 6 local zero-key, 16 optional BYOK) plus a **live 1,000+ Keyless Meta-Pool Ingestor** across **11 modalities** — all behind one scoped API key, smart routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
 
-ZeroPool pools **37 curated providers** (15 truly keyless, 6 local zero-key runtimes, and 16 optional free-tier BYOK slots) behind a single self-hosted TypeScript/Hono gateway with SQLite-backed scoped API keys, smart aliases, parallel hedged request racing, LRU response caching, circuit breakers, a zero-CDN admin dashboard, and a built-in CLI.
+---
 
-## What's New in v2.0
+## What's New in v3.0 ("Plus Ultra")
 
-- **37 Providers across 9 Modalities**: Expanded from 20 to 37 providers covering `text`, `vision`, `image`, `audio`, `stt`, `video`, `embedding`, `search`, and the new `reader` modality.
-- **Anthropic Messages API Compatibility (`POST /v1/messages`)**: Point Claude Code, Anthropic SDKs, or any Claude-compatible client straight at ZeroPool (`ANTHROPIC_BASE_URL=http://localhost:8787`) with automatic translation of `system`, `messages`, `tool_use`, `tool_result`, and `usage`.
-- **Keyless Web-to-Markdown Reader (`POST /v1/reader`)**: Extract clean LLM-ready Markdown from any URL via **Jina Reader** (20 RPM keyless) with automatic fallback to ZeroPool's built-in HTML-to-Markdown reader.
-- **4 New Keyless Research & Tech Search Engines**: Native adapters for **Hacker News Algolia**, **arXiv**, **OpenAlex**, and **GitHub Public Search** alongside SearXNG, DuckDuckGo Instant, and Wikipedia.
-- **Parallel Hedged Racing (`race` strategy & `X-ZeroPool-Race: true`)**: Fire the top two healthy providers simultaneously and return whichever responds first (`X-ZeroPool-Raced: true`).
-- **In-Memory LRU TTL Response Cache**: 500-entry cache for deterministic `search`, `reader`, `embedding`, and low-temperature chat calls (`X-ZeroPool-Cache: HIT|MISS`) with dashboard stats and one-click clear.
-- **Runtime Custom Providers**: Add or delete your own OpenAI-compatible endpoints live from the dashboard (`POST /api/admin/providers`) without editing JSON files.
-- **Zero-Dependency CLI (`zeropool`)**: Check pool health, filter providers, trigger probes/syncs, mint API keys, and clear cache from your terminal.
+- **55 Curated Core Providers (33 Keyless · 6 Local · 16 BYOK)** across **11 Modalities**:
+  - `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, **`translate`**, and **`tools`**.
+- **1,000+ Live Keyless Meta-Pool Ingestor (`MetaPoolService` + SQLite `meta_endpoints`)**:
+  - Automatically ingests, normalizes, and deduplicates **4 live machine-readable feeds**:
+    1. `marcelscruz/public-apis` (~977 `Auth: ""` keyless APIs)
+    2. `freepublicapis.com` (~1,000 live-tested public APIs with health scores)
+    3. `searx.space` (~79 clearnet HTTP-200 SearXNG search instances)
+    4. `aihorde.net` (~175 live volunteer image & text AI models)
+  - Built-in **SSRF guard** (blocks localhost, RFC1918, link-local, `.internal`/`.local`) and **`auth_drift` auto-quarantine** (automatically quarantines any meta-pool endpoint that starts returning `401` or `403`).
+- **3 New Endpoints**:
+  - `POST /v1/translate` — Keyless machine translation via **MyMemory** (with HTTP 200 `quotaFinished: true` trap detection) and **LibreTranslate** mirrors.
+  - `GET /v1/tools` — Search and filter both curated grounding tools and 1,000+ discovered Meta-Pool endpoints.
+  - `POST /v1/tools/call` — SSRF-guarded proxy to curated tools (Open-Meteo, Frankfurter FX v2, Binance Market, OSV.dev, npm, PyPI, Free Dictionary) or any discovered `endpointId` from the Meta-Pool.
+- **18 Newly Verified Keyless Core Providers**:
+  - **Translation:** `mymemory-translate`, `libretranslate-cutie`, `libretranslate-fedilab`
+  - **Academic & Books:** `crossref-search`, `pubmed-search`, `europepmc-search`, `dblp-search` (`api.dblp.org/v1`), `doaj-search`, `openlibrary-search`, `gutendex-search`
+  - **Dev & Grounding Tools:** `stackexchange-search`, `osv-vulns`, `npm-registry`, `pypi-registry`, `open-meteo`, `frankfurter-fx`, `binance-market`, `dictionary-dev`
+- **16 Smart Routing Aliases** including `translate-best`, `search-books`, `tools-best`, and a 7-engine `search-papers` academic pool.
+- **Zero-CDN v3.0 Dashboard & CLI**: New **1,000+ Meta-Pool** explorer tab + `zeropool metapool sync|stats|search`.
+
+---
 
 ## Quick Start
 
-### 1. Run with Docker Compose (Recommended)
-
+### 1. Docker (Recommended)
 ```bash
 git clone https://github.com/NetherMite-Dev/ZeroPool.git
 cd ZeroPool
 cp .env.example .env
-# Edit .env and set ZEROPOOL_ADMIN_TOKEN + ZEROPOOL_MASTER_SECRET
-docker compose up -d
+# Edit ADMIN_TOKEN and ENCRYPTION_SECRET in .env
+docker compose up -d --build
 ```
 
-Open the dashboard at `http://localhost:8787`, enter your `ZEROPOOL_ADMIN_TOKEN`, and mint a scoped API key (`zp_live_...`).
-
-### 2. Run Locally with Node.js 18+
-
+### 2. Local Node.js (Node >= 18.18)
 ```bash
 npm install
-cp .env.example .env
 npm run dev
+# Dashboard -> http://127.0.0.1:8787
 ```
+
+---
 
 ## Unified API Endpoints
 
-All `/v1/*` routes accept either `Authorization: Bearer zp_live_...` or `x-api-key: zp_live_...`.
-
-| Endpoint | Modality | Description |
+| Endpoint | Modality | Compatible With |
 | :--- | :--- | :--- |
-| `POST /v1/chat/completions` | `text` / `vision` | OpenAI-compatible chat completions (streaming & non-streaming) |
-| `POST /v1/messages` | `text` / `vision` | Anthropic Messages API compatibility (works with Claude Code) |
-| `POST /v1/images/generations` | `image` | Image generation (Pollinations, AI Horde, LLM7, BYOK) |
-| `POST /v1/audio/speech` | `audio` | Text-to-Speech synthesis |
-| `POST /v1/audio/transcriptions` | `stt` | Speech-to-Text transcription |
-| `POST /v1/videos/generations` | `video` | Video generation |
-| `POST /v1/embeddings` | `embedding` | Vector embeddings |
-| `POST /v1/search` | `search` | Keyless web, tech, and academic paper search |
-| `POST /v1/reader` | `reader` | Keyless URL-to-Markdown extraction |
-| `GET /v1/models` | — | Lists all active aliases and `provider/model` IDs |
+| `POST /v1/chat/completions` | `text`, `vision` | OpenAI JS/Python SDKs, Cursor, Cline, LiteLLM |
+| `POST /v1/messages` | `text` | Claude Code & Anthropic SDKs (`ANTHROPIC_BASE_URL`) |
+| `POST /v1/images/generations` | `image` | OpenAI Images API (Pollinations Classic + AI Horde) |
+| `POST /v1/audio/speech` | `audio` | OpenAI TTS API (OVHcloud Riva TTS + BYOK) |
+| `POST /v1/audio/transcriptions` | `stt` | OpenAI Whisper API (OVHcloud Whisper + Groq BYOK) |
+| `POST /v1/videos/generations` | `video` | Video generation routing |
+| `POST /v1/embeddings` | `embedding` | OpenAI Embeddings (BGE-M3 & Qwen3 keyless) |
+| `POST /v1/search` | `search` | 15 keyless web, academic, dev & book search engines |
+| `POST /v1/reader` | `reader` | Keyless URL-to-Markdown (Jina Reader + HTML fallback) |
+| `POST /v1/translate` | `translate` | MyMemory + LibreTranslate keyless translation |
+| `GET /v1/tools` | `tools` | Search curated tools + 1,000+ Meta-Pool endpoints |
+| `POST /v1/tools/call` | `tools` | SSRF-guarded execution for curated & Meta-Pool tools |
+| `GET /v1/models` | all | Lists all 16 aliases + 55 curated providers/models |
 
-### Power Headers
+---
 
-- `X-ZeroPool-Race: true` — Force parallel hedged racing across the top 2 healthy candidates.
-- `X-ZeroPool-Cache: bypass` — Skip cache lookup for a fresh upstream call.
-- Response metadata headers: `X-ZeroPool-Provider`, `X-ZeroPool-Model`, `X-ZeroPool-Latency-Ms`, `X-ZeroPool-Cache`, `X-ZeroPool-Raced`.
+## Examples
 
-## Smart Routing Aliases (13)
-
-| Alias | Modality | Strategy | Purpose |
-| :--- | :--- | :--- | :--- |
-| `auto` | `text` | `health-weighted` | Best available general-purpose keyless/local/BYOK LLM |
-| `fast` | `text` | `race` | Hedged parallel race for lowest time-to-response |
-| `coding` | `text` | `health-weighted` | Code-specialized models (Kilo Gateway, OVHcloud, Gemini, Groq, etc.) |
-| `reasoning` | `text` | `priority-order` | High-reasoning models (DeepSeek, Qwen, GPT-OSS) |
-| `vision` | `vision` | `health-weighted` | Multimodal image-understanding models |
-| `image-best` | `image` | `health-weighted` | Pollinations Classic → AI Horde → LLM7 → BYOK |
-| `audio-best` | `audio` | `health-weighted` | Keyless & local TTS |
-| `stt-best` | `stt` | `health-weighted` | Whisper transcription |
-| `video-best` | `video` | `priority-order` | Keyless/free video generation |
-| `embed-best` | `embedding` | `health-weighted` | Multilingual & code embeddings |
-| `search-best` | `search` | `priority-order` | General web & tech search (SearXNG, DDG, HN, Wikipedia) |
-| `search-papers` | `search` | `race` | Academic research search (arXiv → OpenAlex → Wikipedia) |
-| `reader-best` | `reader` | `priority-order` | URL-to-Markdown (Jina Reader 20 RPM keyless → built-in HTML reader) |
-
-You can also pin any exact upstream directly using `provider/model` (for example `ovhcloud-anon/qwen-3-5-397b` or `arxiv-search/arxiv-query`).
-
-## Provider Pool Breakdown (37 Providers)
-
-- **15 Truly Keyless Providers** (zero signup, zero API key required):
-  OVHcloud AI Endpoints (Anonymous), Kilo Gateway, LLM7.io, Pollinations Image Classic, AI Horde (Text & Image), Jina Reader, Built-in HTML Reader, SearXNG Public JSON, DuckDuckGo Instant, Wikipedia Search, Hacker News Algolia, arXiv Academic Search, OpenAlex Scholarly Search, GitHub Public Search.
-- **6 Local Zero-Key Runtimes** (auto-connects if running locally):
-  Ollama, LM Studio, llama.cpp Server, vLLM, LocalAI, Jan Local Server.
-- **16 Optional Free-Tier / BYOK Providers** (encrypted with AES-256-GCM when you add a free key):
-  Google Gemini, Groq, SambaNova, Mistral, Pollinations Unified, OpenRouter, NVIDIA NIM, Cohere Trial, Cloudflare Workers AI, Cerebras, Hugging Face Router, SiliconFlow, Fireworks, Together, Moonshot/Kimi, DeepInfra.
-
-## Drop-in Client Examples
-
-### Claude Code / Anthropic SDK
-
-```bash
-export ANTHROPIC_BASE_URL="http://localhost:8787"
-export ANTHROPIC_API_KEY="zp_live_your_key_here"
-```
-
-### OpenAI JavaScript / TypeScript SDK
-
+### OpenAI SDK (JS/TS)
 ```ts
 import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "http://localhost:8787/v1",
-  apiKey: "zp_live_your_key_here",
+  baseURL: "http://127.0.0.1:8787/v1",
+  apiKey: "zp_live_your_key",
 });
 
 const res = await client.chat.completions.create({
-  model: "fast",
-  messages: [{ role: "user", content: "Summarize ZeroPool in one sentence." }],
+  model: "fast", // parallel hedged race across fastest healthy providers
+  messages: [{ role: "user", content: "Explain circuit breakers in 3 bullets." }],
 });
-console.log(res.choices[0].message.content);
 ```
 
-### Built-in CLI
-
+### Claude Code / Anthropic SDK
 ```bash
-export ZEROPOOL_URL="http://localhost:8787"
+export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
+export ANTHROPIC_API_KEY="zp_live_your_key"
+```
+
+### Keyless Translate, Academic Search & 1,000+ Meta-Pool Tools
+```bash
+# Translate text without an API key
+curl http://127.0.0.1:8787/v1/translate \
+  -H "Authorization: Bearer zp_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"text": "ZeroPool routes across 1,000+ keyless APIs.", "source": "en", "target": "ja"}'
+
+# Search 1,000+ synced keyless Meta-Pool endpoints
+curl "http://127.0.0.1:8787/v1/tools?q=weather&limit=10" \
+  -H "Authorization: Bearer zp_live_your_key"
+
+# Call a curated keyless grounding tool (Open-Meteo)
+curl http://127.0.0.1:8787/v1/tools/call \
+  -H "Authorization: Bearer zp_live_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"provider": "open-meteo", "path": "/forecast", "query": {"latitude": 28.61, "longitude": 77.21, "current_weather": true}}'
+```
+
+### ZeroPool CLI
+```bash
+export ZEROPOOL_URL="http://127.0.0.1:8787"
 export ZEROPOOL_ADMIN_TOKEN="your_admin_token"
 
 npx zeropool status
 npx zeropool providers
-npx zeropool probe
-npx zeropool sync
-npx zeropool keys create "dev-laptop"
-npx zeropool cache clear
+npx zeropool metapool sync      # Ingest 1,000+ live keyless endpoints
+npx zeropool metapool stats     # Show feed counts & categories
+npx zeropool metapool search weather
+npx zeropool keys create "my-agent"
 ```
 
-## Nightly Registry Maintenance
+---
 
-ZeroPool keeps its provider pool fresh through two complementary layers:
-1. **Remote Registry Auto-Sync**: The server periodically pulls `registry/providers.json` from GitHub, validates it, and hot-reloads new keyless providers without restarting.
-2. **Background Health Prober & Circuit Breakers**: Continuously scores every provider's latency and error rate, automatically opening circuit breakers on flaky upstreams and routing traffic around outages.
+## Security & Reliability
 
-## Validation & Tests
-
-```bash
-node scripts/validate-registry.mjs
-node --test tests/core.test.mjs
-```
+- **Encrypted BYOK Storage:** Optional provider keys are encrypted at rest with AES-256-GCM.
+- **Scoped API Keys:** Per-key modality scopes across all 11 modalities, plus RPM, RPD, and monthly quota enforcement.
+- **SSRF Guard & Auth-Drift Quarantine:** Meta-Pool tool calls block private/loopback/internal hosts and automatically quarantine endpoints returning `401`/`403`.
+- **Zero-CDN Admin Dashboard:** `public/index.html` ships 100% self-contained with zero external scripts or stylesheets.
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+MIT — see [LICENSE](./LICENSE).

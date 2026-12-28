@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.26-v2",
-  "updatedAt": "2026-12-26T22:10:00+05:30",
+  "version": "2026.12.28",
+  "updatedAt": "2026-12-28T02:54:40+05:30",
   "aliases": {
     "auto": {
       "modality": "text",
@@ -131,10 +131,15 @@
     "search-papers": {
       "modality": "search",
       "strategy": "race",
-      "description": "Keyless academic literature search racing arXiv and OpenAlex.",
+      "description": "Keyless academic literature search across arXiv, OpenAlex, Crossref, PubMed, Europe PMC, DBLP, and DOAJ.",
       "candidates": [
         { "provider": "arxiv-search", "model": "papers" },
-        { "provider": "openalex-search", "model": "works" }
+        { "provider": "openalex-search", "model": "works" },
+        { "provider": "crossref-search", "model": "works" },
+        { "provider": "europepmc-search", "model": "articles" },
+        { "provider": "pubmed-search", "model": "esearch" },
+        { "provider": "dblp-search", "model": "publications" },
+        { "provider": "doaj-search", "model": "articles" }
       ]
     },
     "reader-best": {
@@ -144,6 +149,39 @@
       "candidates": [
         { "provider": "jina-reader", "model": "markdown" },
         { "provider": "direct-html-reader", "model": "markdown" }
+      ]
+    },
+    "translate-best": {
+      "modality": "translate",
+      "strategy": "priority-order",
+      "description": "Keyless machine translation via MyMemory (with quota-trap guard) and public LibreTranslate mirrors.",
+      "candidates": [
+        { "provider": "mymemory-translate", "model": "default" },
+        { "provider": "libretranslate-cutie", "model": "default" },
+        { "provider": "libretranslate-fedilab", "model": "default" }
+      ]
+    },
+    "search-books": {
+      "modality": "search",
+      "strategy": "race",
+      "description": "Keyless books and public-domain literature search racing Open Library and Gutendex.",
+      "candidates": [
+        { "provider": "openlibrary-search", "model": "books" },
+        { "provider": "gutendex-search", "model": "ebooks" }
+      ]
+    },
+    "tools-best": {
+      "modality": "tools",
+      "strategy": "health-weighted",
+      "description": "Keyless real-time grounding tools (weather, FX, crypto market data, packages, CVEs, dictionary).",
+      "candidates": [
+        { "provider": "open-meteo", "model": "forecast" },
+        { "provider": "frankfurter-fx", "model": "rates" },
+        { "provider": "binance-market", "model": "ticker" },
+        { "provider": "dictionary-dev", "model": "define" },
+        { "provider": "osv-vulns", "model": "query" },
+        { "provider": "npm-registry", "model": "package" },
+        { "provider": "pypi-registry", "model": "package" }
       ]
     }
   },
@@ -178,11 +216,11 @@
         { "id": "qwen3-embedding-8b", "name": "Qwen3 Embedding 8B", "modalities": ["embedding"] }
       ],
       "healthCheckPath": "/models",
-      "rateLimitNote": "2 RPM per IP without a key (400 RPM with optional free account key).",
+      "rateLimitNote": "2 RPM per IP per model without a key (400 RPM with optional free account key). Official docs verified Nov 2026.",
       "docsUrl": "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active",
-      "notes": "EU-hosted OpenAI-compatible inference across text, vision, TTS, Whisper STT, and embeddings."
+      "notes": "EU-hosted OpenAI-compatible inference across text, vision, TTS, Whisper STT, and embeddings. Note: returned HTTP 403 to automated probe UA/datacenter IP on 2026-12-27."
     },
     {
       "id": "pollinations-image-classic",
@@ -192,11 +230,13 @@
       "authType": "keyless",
       "priority": 12,
       "modalities": ["image"],
-      "models": [{ "id": "flux", "name": "Flux (Classic Keyless)", "modalities": ["image"] }],
+      "models": [
+        { "id": "flux", "name": "Flux (Classic Keyless)", "modalities": ["image"] }
+      ],
       "healthCheckPath": "/",
       "rateLimitNote": "No key, no sign-in. 1 image per 45s per IP, scaled within 768x768.",
       "docsUrl": "https://gen.pollinations.ai/docs",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active",
       "notes": "Zero-login classic image endpoint."
     },
@@ -217,7 +257,7 @@
       "healthCheckPath": "/status/heartbeat",
       "rateLimitNote": "Anonymous key 0000000000 supported with volunteer GPU queue.",
       "docsUrl": "https://aihorde.net/docs/image/",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active",
       "notes": "Community volunteer GPU network with automatic async submit + poll."
     },
@@ -230,11 +270,13 @@
       "placeholderKey": "0000000000",
       "priority": 35,
       "modalities": ["text"],
-      "models": [{ "id": "default", "name": "Any Available Horde Worker", "modalities": ["text"] }],
+      "models": [
+        { "id": "default", "name": "Any Available Horde Worker", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/status/heartbeat",
       "rateLimitNote": "Anonymous key 0000000000 supported with volunteer queue.",
       "docsUrl": "https://aihorde.net/",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active",
       "notes": "Decentralized fallback for text generation."
     },
@@ -247,13 +289,15 @@
       "placeholderKey": "unused",
       "priority": 16,
       "modalities": ["text"],
-      "models": [{ "id": "auto", "name": "Kilo Free Auto", "modalities": ["text"], "contextWindow": 1000000 }],
+      "models": [
+        { "id": "auto", "name": "Kilo Free Auto", "modalities": ["text"], "contextWindow": 1000000 }
+      ],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Up to ~200 req/hr keyless on active free coding models.",
+      "rateLimitNote": "200 requests/hour per IP anonymous for :free models (no API key or credit card required).",
       "docsUrl": "https://kilo.ai/gateway",
-      "lastVerified": "2026-12-26",
-      "status": "experimental",
-      "notes": "OpenAI-compatible coding model gateway."
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Verified HTTP 200 on 2026-12-27 (650ms). Keyless auto-router for free coding/chat models."
     },
     {
       "id": "llm7-io",
@@ -264,13 +308,15 @@
       "placeholderKey": "unused",
       "priority": 19,
       "modalities": ["text", "image", "video"],
-      "models": [{ "id": "default", "name": "LLM7 Default", "modalities": ["text"] }],
+      "models": [
+        { "id": "default", "name": "LLM7 Default", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
-      "rateLimitNote": "Small anonymous allowance (~10 RPM reported); free token raises ceiling.",
+      "rateLimitNote": "Keyless placeholder key 'unused' verified on small daily token allowance for gpt-oss:20b and gemma4:31b; official docs encourage API keys for higher/paid models.",
       "docsUrl": "https://github.com/chigwell/llm7.io",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "experimental",
-      "notes": "OpenAI-compatible gateway covering text, image, and video."
+      "notes": "Verified HTTP 200 on 2026-12-27 (818ms). Monitor for potential future key enforcement."
     },
     {
       "id": "jina-reader",
@@ -281,11 +327,13 @@
       "envKeyName": "JINA_API_KEY",
       "priority": 8,
       "modalities": ["reader"],
-      "models": [{ "id": "markdown", "name": "ReaderLM Markdown Extractor", "modalities": ["reader"] }],
+      "models": [
+        { "id": "markdown", "name": "ReaderLM Markdown Extractor", "modalities": ["reader"] }
+      ],
       "healthCheckPath": "/https://example.com",
       "rateLimitNote": "20 RPM completely keyless (500 RPM with optional free key + 10M tokens).",
       "docsUrl": "https://jina.ai/reader/",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active",
       "notes": "Converts any webpage or PDF into clean LLM-ready Markdown."
     },
@@ -297,11 +345,13 @@
       "authType": "keyless",
       "priority": 25,
       "modalities": ["reader"],
-      "models": [{ "id": "markdown", "name": "Zero-Dependency HTML-to-Markdown", "modalities": ["reader"] }],
+      "models": [
+        { "id": "markdown", "name": "Zero-Dependency HTML-to-Markdown", "modalities": ["reader"] }
+      ],
       "healthCheckPath": "/",
       "rateLimitNote": "Unlimited local extraction (respects target website rate limits).",
       "docsUrl": "https://github.com/NetherMite-Dev/ZeroPool",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active",
       "notes": "Built-in zero-dependency fallback when Jina Reader is rate-limited."
     },
@@ -313,11 +363,13 @@
       "authType": "keyless",
       "priority": 14,
       "modalities": ["search"],
-      "models": [{ "id": "instant", "name": "Instant Answers & Topics", "modalities": ["search"] }],
+      "models": [
+        { "id": "instant", "name": "Instant Answers & Topics", "modalities": ["search"] }
+      ],
       "healthCheckPath": "/?q=test&format=json&no_html=1",
       "rateLimitNote": "No key required. Instant answers/abstracts.",
       "docsUrl": "https://duckduckgo.com/api",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active"
     },
     {
@@ -328,11 +380,13 @@
       "authType": "keyless",
       "priority": 18,
       "modalities": ["search"],
-      "models": [{ "id": "search", "name": "Wikipedia Full-Text Search", "modalities": ["search"] }],
+      "models": [
+        { "id": "search", "name": "Wikipedia Full-Text Search", "modalities": ["search"] }
+      ],
       "healthCheckPath": "?action=query&list=search&srsearch=test&srlimit=1&format=json",
       "rateLimitNote": "No key required; moderate rates.",
       "docsUrl": "https://www.mediawiki.org/wiki/API:Search",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active"
     },
     {
@@ -343,11 +397,13 @@
       "authType": "keyless",
       "priority": 15,
       "modalities": ["search"],
-      "models": [{ "id": "stories", "name": "HN Stories & Discussions", "modalities": ["search"] }],
+      "models": [
+        { "id": "stories", "name": "HN Stories & Discussions", "modalities": ["search"] }
+      ],
       "healthCheckPath": "/search?query=ai&hitsPerPage=1",
       "rateLimitNote": "No key required. High-speed public tech/startup news search.",
       "docsUrl": "https://hn.algolia.com/api",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active"
     },
     {
@@ -358,11 +414,13 @@
       "authType": "keyless",
       "priority": 12,
       "modalities": ["search"],
-      "models": [{ "id": "papers", "name": "arXiv Preprints", "modalities": ["search"] }],
+      "models": [
+        { "id": "papers", "name": "arXiv Preprints", "modalities": ["search"] }
+      ],
       "healthCheckPath": "?search_query=all:llm&max_results=1",
       "rateLimitNote": "No key required. Please keep under 1 req / 3s.",
       "docsUrl": "https://info.arxiv.org/help/api/index.html",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active"
     },
     {
@@ -373,11 +431,13 @@
       "authType": "keyless",
       "priority": 13,
       "modalities": ["search"],
-      "models": [{ "id": "works", "name": "OpenAlex Scientific Works", "modalities": ["search"] }],
+      "models": [
+        { "id": "works", "name": "OpenAlex Scientific Works", "modalities": ["search"] }
+      ],
       "healthCheckPath": "/works?search=transformer&per-page=1",
       "rateLimitNote": "No key required. 100,000 req/day polite pool.",
       "docsUrl": "https://docs.openalex.org/",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active"
     },
     {
@@ -389,11 +449,13 @@
       "envKeyName": "GITHUB_TOKEN",
       "priority": 20,
       "modalities": ["search"],
-      "models": [{ "id": "repositories", "name": "GitHub Repo Search", "modalities": ["search"] }],
+      "models": [
+        { "id": "repositories", "name": "GitHub Repo Search", "modalities": ["search"] }
+      ],
       "healthCheckPath": "/rate_limit",
       "rateLimitNote": "10 search req/min unauthenticated (30 req/min with optional GITHUB_TOKEN).",
       "docsUrl": "https://docs.github.com/en/rest/search",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "active"
     },
     {
@@ -404,11 +466,13 @@
       "authType": "keyless",
       "priority": 10,
       "modalities": ["search"],
-      "models": [{ "id": "general", "name": "Web Metasearch", "modalities": ["search"] }],
+      "models": [
+        { "id": "general", "name": "Web Metasearch", "modalities": ["search"] }
+      ],
       "healthCheckPath": "/search?q=test&format=json",
       "rateLimitNote": "Public instances may disable JSON; override baseUrl with your own SearXNG.",
       "docsUrl": "https://docs.searxng.org/dev/search_api.html",
-      "lastVerified": "2026-12-26",
+      "lastVerified": "2026-12-28",
       "status": "experimental"
     },
     {
@@ -420,7 +484,9 @@
       "placeholderKey": "ollama",
       "priority": 4,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "llama3.2", "name": "Llama 3.2 (Local)", "modalities": ["text"] }],
+      "models": [
+        { "id": "llama3.2", "name": "Llama 3.2 (Local)", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unlimited private local inference (set ALLOW_LOCAL_PROVIDERS=true).",
       "docsUrl": "https://ollama.com/",
@@ -436,7 +502,9 @@
       "placeholderKey": "lm-studio",
       "priority": 5,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "local-model", "name": "Active LM Studio Model", "modalities": ["text"] }],
+      "models": [
+        { "id": "local-model", "name": "Active LM Studio Model", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unlimited private local inference (set ALLOW_LOCAL_PROVIDERS=true).",
       "docsUrl": "https://lmstudio.ai/",
@@ -452,7 +520,9 @@
       "placeholderKey": "llamacpp",
       "priority": 5,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "default", "name": "Active GGUF Model", "modalities": ["text"] }],
+      "models": [
+        { "id": "default", "name": "Active GGUF Model", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unlimited private local C++ inference.",
       "docsUrl": "https://github.com/ggml-org/llama.cpp",
@@ -468,7 +538,9 @@
       "placeholderKey": "vllm",
       "priority": 5,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "default", "name": "Active vLLM Model", "modalities": ["text"] }],
+      "models": [
+        { "id": "default", "name": "Active vLLM Model", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unlimited high-throughput local GPU inference.",
       "docsUrl": "https://docs.vllm.ai/",
@@ -484,7 +556,9 @@
       "placeholderKey": "jan",
       "priority": 6,
       "modalities": ["text"],
-      "models": [{ "id": "default", "name": "Active Jan Model", "modalities": ["text"] }],
+      "models": [
+        { "id": "default", "name": "Active Jan Model", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unlimited local inference via Jan Local API Server.",
       "docsUrl": "https://jan.ai/",
@@ -500,7 +574,9 @@
       "placeholderKey": "localai",
       "priority": 6,
       "modalities": ["text", "image", "audio", "stt", "embedding"],
-      "models": [{ "id": "default", "name": "LocalAI Default", "modalities": ["text"] }],
+      "models": [
+        { "id": "default", "name": "LocalAI Default", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unlimited self-hosted multimodal inference.",
       "docsUrl": "https://localai.io/",
@@ -556,7 +632,9 @@
       "envKeyName": "SAMBANOVA_API_KEY",
       "priority": 6,
       "modalities": ["text", "vision"],
-      "models": [{ "id": "Meta-Llama-3.3-70B-Instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }],
+      "models": [
+        { "id": "Meta-Llama-3.3-70B-Instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "No credit card free tier; ultra-fast RDU inference.",
       "docsUrl": "https://docs.sambanova.ai/",
@@ -613,7 +691,9 @@
       "envKeyName": "OPENROUTER_API_KEY",
       "priority": 9,
       "modalities": ["text", "vision"],
-      "models": [{ "id": "openrouter/auto", "name": "OpenRouter Auto", "modalities": ["text", "vision"] }],
+      "models": [
+        { "id": "openrouter/auto", "name": "OpenRouter Auto", "modalities": ["text", "vision"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Rotating :free models available (~50 req/day on free accounts).",
       "docsUrl": "https://openrouter.ai/docs",
@@ -629,7 +709,9 @@
       "envKeyName": "NVIDIA_API_KEY",
       "priority": 10,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "meta/llama-3.1-70b-instruct", "name": "Llama 3.1 70B Instruct", "modalities": ["text"] }],
+      "models": [
+        { "id": "meta/llama-3.1-70b-instruct", "name": "Llama 3.1 70B Instruct", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Free developer tier via email signup at build.nvidia.com.",
       "docsUrl": "https://build.nvidia.com/",
@@ -664,7 +746,9 @@
       "envKeyName": "CLOUDFLARE_API_TOKEN",
       "priority": 12,
       "modalities": ["text", "embedding", "image"],
-      "models": [{ "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "name": "Llama 3.3 70B FP8", "modalities": ["text"] }],
+      "models": [
+        { "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast", "name": "Llama 3.3 70B FP8", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "10,000 free Neurons/day (no card). Override baseUrl with your Account ID.",
       "docsUrl": "https://developers.cloudflare.com/workers-ai/",
@@ -680,7 +764,9 @@
       "envKeyName": "CEREBRAS_API_KEY",
       "priority": 5,
       "modalities": ["text"],
-      "models": [{ "id": "llama-3.3-70b", "name": "Llama 3.3 70B (Wafer-Scale)", "modalities": ["text"] }],
+      "models": [
+        { "id": "llama-3.3-70b", "name": "Llama 3.3 70B (Wafer-Scale)", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Trial credits / pay-as-you-go; extreme tokens/sec.",
       "docsUrl": "https://inference-docs.cerebras.ai/",
@@ -696,7 +782,9 @@
       "envKeyName": "HF_TOKEN",
       "priority": 14,
       "modalities": ["text", "vision"],
-      "models": [{ "id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B (HF Router)", "modalities": ["text"] }],
+      "models": [
+        { "id": "openai/gpt-oss-120b", "name": "GPT-OSS 120B (HF Router)", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Unified router over multiple inference hosts (PRO or credit balance).",
       "docsUrl": "https://huggingface.co/docs/inference-providers",
@@ -712,7 +800,9 @@
       "envKeyName": "SILICONFLOW_API_KEY",
       "priority": 15,
       "modalities": ["text", "embedding", "image"],
-      "models": [{ "id": "Qwen/Qwen2.5-7B-Instruct", "name": "Qwen 2.5 7B", "modalities": ["text"] }],
+      "models": [
+        { "id": "Qwen/Qwen2.5-7B-Instruct", "name": "Qwen 2.5 7B", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "OpenAI-compatible open-weight inference.",
       "docsUrl": "https://docs.siliconflow.com/",
@@ -728,7 +818,9 @@
       "envKeyName": "FIREWORKS_API_KEY",
       "priority": 15,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "accounts/fireworks/models/llama-v3p3-70b-instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }],
+      "models": [
+        { "id": "accounts/fireworks/models/llama-v3p3-70b-instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Fast serverless open-weight inference.",
       "docsUrl": "https://docs.fireworks.ai/",
@@ -763,7 +855,9 @@
       "envKeyName": "MOONSHOT_API_KEY",
       "priority": 16,
       "modalities": ["text"],
-      "models": [{ "id": "kimi-latest", "name": "Kimi Latest", "modalities": ["text"] }],
+      "models": [
+        { "id": "kimi-latest", "name": "Kimi Latest", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Long-context Kimi models via OpenAI-compatible API.",
       "docsUrl": "https://platform.moonshot.ai/",
@@ -779,12 +873,338 @@
       "envKeyName": "DEEPINFRA_API_KEY",
       "priority": 17,
       "modalities": ["text", "vision", "embedding"],
-      "models": [{ "id": "meta-llama/Llama-3.3-70B-Instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }],
+      "models": [
+        { "id": "meta-llama/Llama-3.3-70B-Instruct", "name": "Llama 3.3 70B", "modalities": ["text"] }
+      ],
       "healthCheckPath": "/models",
       "rateLimitNote": "Serverless open-weight inference.",
       "docsUrl": "https://deepinfra.com/docs",
       "lastVerified": "2026-12-26",
       "status": "active"
+    },
+    {
+      "id": "mymemory-translate",
+      "name": "MyMemory Translation API",
+      "adapter": "mymemory-translate",
+      "baseUrl": "https://api.mymemory.translated.net",
+      "authType": "keyless",
+      "priority": 12,
+      "modalities": ["translate"],
+      "models": [
+        { "id": "default", "name": "MyMemory TM + MT", "modalities": ["translate"] }
+      ],
+      "healthCheckPath": "/get?q=hello&langpair=en|es",
+      "rateLimitNote": "5,000 chars/day anonymous per IP (50,000 chars/day with optional email param); HTTP 200 quotaFinished trap guarded.",
+      "docsUrl": "https://mymemory.translated.net/doc/spec.php",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Keyless translation memory & machine translation with automatic quotaFinished detection."
+    },
+    {
+      "id": "libretranslate-cutie",
+      "name": "LibreTranslate (cutie.dating mirror)",
+      "adapter": "libretranslate",
+      "baseUrl": "https://translate.cutie.dating",
+      "authType": "keyless",
+      "priority": 18,
+      "modalities": ["translate"],
+      "models": [
+        { "id": "default", "name": "Argos Neural MT", "modalities": ["translate"] }
+      ],
+      "healthCheckPath": "/languages",
+      "rateLimitNote": "Public community LibreTranslate mirror; polite rate limits.",
+      "docsUrl": "https://libretranslate.com/docs/",
+      "lastVerified": "2026-12-28",
+      "status": "degraded",
+      "notes": "2nd consecutive nightly failure (HTTP 503 after 31s on 2026-12-27 & 2026-12-28); candidate for pruning in favor of MyMemory/Lingva."
+    },
+    {
+      "id": "libretranslate-fedilab",
+      "name": "LibreTranslate (Fedilab mirror)",
+      "adapter": "libretranslate",
+      "baseUrl": "https://translate.fedilab.app",
+      "authType": "keyless",
+      "priority": 22,
+      "modalities": ["translate"],
+      "models": [
+        { "id": "default", "name": "Argos Neural MT", "modalities": ["translate"] }
+      ],
+      "healthCheckPath": "/languages",
+      "rateLimitNote": "Public community LibreTranslate mirror; polite rate limits.",
+      "docsUrl": "https://libretranslate.com/docs/",
+      "lastVerified": "2026-12-28",
+      "status": "degraded",
+      "notes": "2nd consecutive nightly failure (HTTP 403 on 2026-12-27 & 2026-12-28); candidate for pruning or BYOK move."
+    },
+    {
+      "id": "crossref-search",
+      "name": "Crossref REST API",
+      "adapter": "crossref-search",
+      "baseUrl": "https://api.crossref.org/v1",
+      "authType": "keyless",
+      "priority": 14,
+      "modalities": ["search"],
+      "models": [
+        { "id": "works", "name": "Crossref Scholarly Works", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/works?rows=1",
+      "rateLimitNote": "Keyless public pool (polite pool with User-Agent).",
+      "docsUrl": "https://api.crossref.org/swagger-ui/index.html",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "150M+ DOI metadata records across journals, books, and conference proceedings."
+    },
+    {
+      "id": "pubmed-search",
+      "name": "NCBI PubMed E-utilities",
+      "adapter": "pubmed-search",
+      "baseUrl": "https://www.ncbi.nlm.nih.gov/entrez/eutils",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["search"],
+      "models": [
+        { "id": "esearch", "name": "PubMed Biomedical Search", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/esearch.fcgi?db=pubmed&term=aspirin&retmax=1&retmode=json",
+      "rateLimitNote": "3 requests/second keyless without NCBI API key.",
+      "docsUrl": "https://www.ncbi.nlm.nih.gov/books/NBK25497/",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Official NIH/NCBI biomedical literature search."
+    },
+    {
+      "id": "europepmc-search",
+      "name": "Europe PMC REST API",
+      "adapter": "europepmc-search",
+      "baseUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest",
+      "authType": "keyless",
+      "priority": 14,
+      "modalities": ["search"],
+      "models": [
+        { "id": "articles", "name": "Europe PMC Life Sciences", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/search?query=cancer&pageSize=1&format=json",
+      "rateLimitNote": "Keyless open REST API hosted by EMBL-EBI.",
+      "docsUrl": "https://europepmc.org/RestfulWebService",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Open full-text & abstract search for 43M+ life-science articles and preprints."
+    },
+    {
+      "id": "dblp-search",
+      "name": "DBLP Computer Science Bibliography (v1)",
+      "adapter": "dblp-search",
+      "baseUrl": "https://api.dblp.org/v1/search/publ/api",
+      "authType": "keyless",
+      "priority": 16,
+      "modalities": ["search"],
+      "models": [
+        { "id": "publications", "name": "DBLP CS Publications", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "?q=transformer&h=1&format=json&app=ZeroPool_3.0",
+      "rateLimitNote": "Keyless public API (migrated to api.dblp.org/v1 on Dec 17, 2026).",
+      "docsUrl": "https://dblp.org/faq/How+to+use+the+dblp+search+API.html",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Authoritative computer science conference and journal bibliography."
+    },
+    {
+      "id": "doaj-search",
+      "name": "DOAJ Open Access Journals API v4",
+      "adapter": "doaj-search",
+      "baseUrl": "https://doaj.org/api/v4/search/articles",
+      "authType": "keyless",
+      "priority": 18,
+      "modalities": ["search"],
+      "models": [
+        { "id": "articles", "name": "DOAJ Open Access Articles", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/machine%20learning?pageSize=1",
+      "rateLimitNote": "Keyless public read API; 2 req/s polite rate.",
+      "docsUrl": "https://doaj.org/api/v4/docs",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Peer-reviewed open-access journal articles worldwide."
+    },
+    {
+      "id": "openlibrary-search",
+      "name": "Open Library Search API",
+      "adapter": "openlibrary-search",
+      "baseUrl": "https://openlibrary.org",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["search"],
+      "models": [
+        { "id": "books", "name": "Open Library Catalog", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/search.json?q=dune&limit=1",
+      "rateLimitNote": "Keyless Internet Archive API; include descriptive User-Agent.",
+      "docsUrl": "https://openlibrary.org/dev/docs/api/search",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "20M+ book editions, authors, and ISBN metadata."
+    },
+    {
+      "id": "gutendex-search",
+      "name": "Gutendex (Project Gutenberg API)",
+      "adapter": "gutendex-search",
+      "baseUrl": "https://gutendex.com",
+      "authType": "keyless",
+      "priority": 18,
+      "modalities": ["search"],
+      "models": [
+        { "id": "ebooks", "name": "Project Gutenberg Ebooks", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/books/?search=frankenstein",
+      "rateLimitNote": "Keyless public JSON API for Project Gutenberg.",
+      "docsUrl": "https://gutendex.com/",
+      "lastVerified": "2026-12-28",
+      "status": "degraded",
+      "notes": "Improved from ~170s (2026-12-27) to 20.9s HTTP 200 (2026-12-28), still slow; Open Library remains primary in search-books."
+    },
+    {
+      "id": "stackexchange-search",
+      "name": "Stack Exchange / Stack Overflow API v2.3",
+      "adapter": "stackexchange-search",
+      "baseUrl": "https://api.stackexchange.com/2.3",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["search"],
+      "models": [
+        { "id": "stackoverflow", "name": "Stack Overflow Q&A", "modalities": ["search"] }
+      ],
+      "healthCheckPath": "/info?site=stackoverflow",
+      "rateLimitNote": "300 requests/day per IP without key.",
+      "docsUrl": "https://api.stackexchange.com/docs",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Keyless developer Q&A search across Stack Overflow."
+    },
+    {
+      "id": "osv-vulns",
+      "name": "OSV.dev Open Source Vulnerabilities",
+      "adapter": "generic-tool",
+      "baseUrl": "https://api.osv.dev",
+      "authType": "keyless",
+      "priority": 14,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "query", "name": "OSV Vulnerability Query", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/v1/vulns/GHSA-jfh8-c2jp-5v3q",
+      "rateLimitNote": "Keyless Google-hosted vulnerability database API.",
+      "docsUrl": "https://google.github.io/osv.dev/api/",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "POST /v1/query or GET /v1/vulns/:id for CVE/GHSA lookup."
+    },
+    {
+      "id": "npm-registry",
+      "name": "npm Public Registry",
+      "adapter": "generic-tool",
+      "baseUrl": "https://registry.npmjs.org",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "package", "name": "npm Package Metadata", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/hono/latest",
+      "rateLimitNote": "Keyless public package registry.",
+      "docsUrl": "https://github.com/npm/registry/blob/main/docs/REGISTRY-API.md",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "GET /<package>/latest for live JS/TS package versions and deps."
+    },
+    {
+      "id": "pypi-registry",
+      "name": "PyPI JSON API",
+      "adapter": "generic-tool",
+      "baseUrl": "https://pypi.org",
+      "authType": "keyless",
+      "priority": 15,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "package", "name": "PyPI Package Metadata", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/pypi/fastapi/json",
+      "rateLimitNote": "Keyless public Python Package Index JSON API.",
+      "docsUrl": "https://warehouse.pypa.io/api-reference/json.html",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "GET /pypi/<package>/json for live Python package versions."
+    },
+    {
+      "id": "open-meteo",
+      "name": "Open-Meteo Weather API",
+      "adapter": "generic-tool",
+      "baseUrl": "https://api.open-meteo.com/v1",
+      "authType": "keyless",
+      "priority": 10,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "forecast", "name": "Global Weather Forecast", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/forecast?latitude=28.61&longitude=77.21&current_weather=true",
+      "rateLimitNote": "10,000 calls/day keyless for non-commercial use.",
+      "docsUrl": "https://open-meteo.com/en/docs",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Zero-key global weather, hourly/daily forecasts, and historical climate data."
+    },
+    {
+      "id": "frankfurter-fx",
+      "name": "Frankfurter FX (ECB Rates v2)",
+      "adapter": "generic-tool",
+      "baseUrl": "https://api.frankfurter.dev/v2",
+      "authType": "keyless",
+      "priority": 12,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "rates", "name": "ECB Exchange Rates", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/currencies",
+      "rateLimitNote": "Keyless open-source currency API backed by European Central Bank data.",
+      "docsUrl": "https://frankfurter.dev/",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "GET /rates or /currencies for live and historical fiat FX rates."
+    },
+    {
+      "id": "binance-market",
+      "name": "Binance Public Market Data",
+      "adapter": "generic-tool",
+      "baseUrl": "https://api.binance.com/api/v3",
+      "authType": "keyless",
+      "priority": 14,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "ticker", "name": "Spot Price & Ticker", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/ping",
+      "rateLimitNote": "Keyless public market endpoints (weight-based IP limit).",
+      "docsUrl": "https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "Keyless global spot price & ticker API. Note: returns HTTP 451 in geo-restricted (US/datacenter) regions."
+    },
+    {
+      "id": "dictionary-dev",
+      "name": "Free Dictionary API",
+      "adapter": "generic-tool",
+      "baseUrl": "https://api.dictionaryapi.dev/api/v2",
+      "authType": "keyless",
+      "priority": 16,
+      "modalities": ["tools"],
+      "models": [
+        { "id": "define", "name": "English Definitions & Phonetics", "modalities": ["tools"] }
+      ],
+      "healthCheckPath": "/entries/en/hello",
+      "rateLimitNote": "Keyless open community dictionary API.",
+      "docsUrl": "https://dictionaryapi.dev/",
+      "lastVerified": "2026-12-28",
+      "status": "active",
+      "notes": "GET /entries/en/<word> for definitions, phonetics, and examples."
     }
   ]
 }

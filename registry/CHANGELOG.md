@@ -2,14 +2,41 @@
 
 All automated nightly syncs and manual registry updates are recorded here.
 
+## 2026.12.28 — Nightly Keyless Provider Sync
+- **Re-probed all 33 keyless providers** (`lastVerified` -> `2026-12-28`):
+  - **2nd consecutive night failure (flagged for pruning/Lingva replacement):**
+    - `libretranslate-cutie` (HTTP 503 after 31s)
+    - `libretranslate-fedilab` (HTTP 403)
+  - **Latency improved:** `gutendex-search` dropped from ~170s (Dec 27) to **20.9s** HTTP 200 (kept `degraded`).
+  - **All other 28 `active` + 2 `experimental` endpoints stable** (notably `kilo-gateway` 761ms, `llm7-io` 665ms, `ai-horde-image` 607ms, `ai-horde-text` 621ms, `jina-reader` 715ms, `pollinations-image-classic` 1173ms).
+- **New keyless MCP search candidates noted (for future MCP adapter):** You.com MCP (100 req/day keyless), Parallel MCP (variable keyless Launch tier), and Keenable keyless quickstart.
+
+## 2026.12.27 — Nightly Keyless Provider Sync
+- **Verified all 33 keyless providers** (`lastVerified` updated to `2026-12-27`) via live HTTP probes and official documentation checks:
+  - **Promoted:** `kilo-gateway` (`experimental` -> `active`, HTTP 200 in 650ms; confirmed 200 req/hr per IP anonymous for `:free` models).
+  - **Demoted to `degraded`:**
+    - `libretranslate-cutie` (HTTP 503 after 31s timeout on nightly probe)
+    - `libretranslate-fedilab` (HTTP 403 on nightly probe)
+    - `gutendex-search` (HTTP 200 but ~170s latency from probe; `openlibrary-search` remains primary)
+  - **Monitoring / Geo Notes:**
+    - `ovhcloud-anon`: Official docs (Nov 2026) confirm 2 RPM per IP anonymous; returned HTTP 403 to automated probe UA/datacenter IP.
+    - `llm7-io`: HTTP 200 (818ms) with placeholder key `"unused"` for `gpt-oss:20b` & `gemma4:31b`; kept `experimental` as docs encourage keys for paid/higher limits.
+    - `binance-market`: Marked active globally; returns HTTP 451 in geo-restricted US/datacenter regions.
+  - **Excluded / Keyed (no changes):** Pollinations `gen.pollinations.ai` remains keyed (classic `image.pollinations.ai` remains active keyless at 1 img/45s); GitHub Models remains retired (Jul 30, 2026); Puter.js requires per-user browser sign-in.
+- **Active keyless providers:** 28 `active`, 3 `degraded`, 2 `experimental` (33 total keyless; 55 curated total across 11 modalities).
+
+## 2026.12.26-v3 — Plus Ultra 1,000+ Keyless Meta-Pool & 55 Curated Providers (11 Modalities, 16 Aliases)
+- **Added 18 newly verified keyless providers (33 keyless, 6 local, 16 BYOK = 55 curated total):**
+  - **Translation (`translate`, 3):** `mymemory-translate` (with HTTP 200 `quotaFinished` trap guard), `libretranslate-cutie`, `libretranslate-fedilab`
+  - **Academic & Books (`search`, 7):** `crossref-search`, `pubmed-search`, `europepmc-search`, `dblp-search` (`api.dblp.org/v1` post-Dec-17-2026 migration), `doaj-search`, `openlibrary-search`, `gutendex-search`
+  - **Dev & Q&A (`search`/`tools`, 4):** `stackexchange-search`, `osv-vulns`, `npm-registry`, `pypi-registry`
+  - **Real-Time Grounding (`tools`, 4):** `open-meteo`, `frankfurter-fx` (`v2`), `binance-market`, `dictionary-dev`
+- **Added 3 new smart aliases (16 total):** `translate-best`, `search-books`, `tools-best`, and expanded `search-papers` across 7 keyless academic engines.
+- **Introduced 1,000+ Keyless Meta-Pool Ingestor (`MetaPoolService`):** Live SQLite-backed aggregator pulling `marcelscruz/public-apis` (~977 no-auth), `freepublicapis.com` (~1,000 health-scored), `searx.space` (~79 clearnet instances), and `aihorde.net` (~175 live image/text models) with SSRF protection and `auth_drift` auto-quarantine on `401/403`.
+- **Verified deprecated/keyed exclusions:** Excluded REST Countries (v5 keyed), CoinCap v3 (key/x402), and `s.jina.ai` (keyed).
+
 ## 2026.12.26-v2 — Major Multimodal & Provider Expansion (37 Providers, 13 Aliases)
-- **Added 6 new keyless providers (15 keyless total):**
-  - `jina-reader` (`reader` — 20 RPM completely keyless URL-to-Markdown via `r.jina.ai`)
-  - `direct-html-reader` (`reader` — built-in zero-dependency HTML-to-Markdown fallback)
-  - `hn-algolia` (`search` — keyless Hacker News Algolia JSON search)
-  - `arxiv-search` (`search` — keyless arXiv preprint search)
-  - `openalex-search` (`search` — keyless OpenAlex scientific graph search)
-  - `github-public-search` (`search` — keyless GitHub repository search)
+- **Added 6 new keyless providers (15 keyless total):** `jina-reader`, `direct-html-reader`, `hn-algolia`, `arxiv-search`, `openalex-search`, `github-public-search`
 - **Added 4 new local zero-key runtimes (6 local total):** `llamacpp-local`, `vllm-local`, `jan-local`, `localai-local`
 - **Added 12 new optional free-tier/OpenAI-compatible BYOK slots (16 BYOK total):** `gemini-byok`, `sambanova-byok`, `mistral-byok`, `cohere-byok`, `cloudflare-workers-ai-byok`, `cerebras-byok`, `huggingface-byok`, `siliconflow-byok`, `fireworks-byok`, `together-byok`, `moonshot-byok`, `deepinfra-byok`
 - **Added 4 new smart aliases (13 total):** `coding`, `reasoning`, `search-papers` (parallel race), `reader-best`, and upgraded `fast` to parallel hedged `race` strategy.

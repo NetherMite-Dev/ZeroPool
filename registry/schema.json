@@ -14,7 +14,7 @@
         "properties": {
           "modality": {
             "type": "string",
-            "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"]
+            "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader", "translate", "tools"]
           },
           "strategy": {
             "type": "string",
@@ -70,7 +70,18 @@
               "openalex-search",
               "github-search",
               "jina-reader",
-              "direct-html-reader"
+              "direct-html-reader",
+              "mymemory-translate",
+              "libretranslate",
+              "crossref-search",
+              "pubmed-search",
+              "europepmc-search",
+              "dblp-search",
+              "doaj-search",
+              "openlibrary-search",
+              "gutendex-search",
+              "stackexchange-search",
+              "generic-tool"
             ]
           },
           "baseUrl": { "type": "string" },
@@ -84,7 +95,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"]
+              "enum": ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader", "translate", "tools"]
             }
           },
           "models": {

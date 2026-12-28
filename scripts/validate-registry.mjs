@@ -16,6 +16,17 @@ const VALID_ADAPTERS = new Set([
   "github-search",
   "jina-reader",
   "direct-html-reader",
+  "mymemory-translate",
+  "libretranslate",
+  "crossref-search",
+  "pubmed-search",
+  "europepmc-search",
+  "dblp-search",
+  "doaj-search",
+  "openlibrary-search",
+  "gutendex-search",
+  "stackexchange-search",
+  "generic-tool",
 ]);
 const VALID_MODALITIES = new Set([
   "text",
@@ -27,6 +38,8 @@ const VALID_MODALITIES = new Set([
   "embedding",
   "search",
   "reader",
+  "translate",
+  "tools",
 ]);
 const VALID_AUTH = new Set(["keyless", "local-no-key", "byok-optional"]);
 const VALID_STATUS = new Set(["active", "degraded", "experimental", "disabled"]);
@@ -97,7 +110,7 @@ async function probeProviders(data) {
       const res = await fetch(url, {
         method: "GET",
         headers: {
-          "User-Agent": "ZeroPool-Registry-Validator/1.0",
+          "User-Agent": "ZeroPool-Registry-Validator/3.0",
           ...(p.placeholderKey ? { Authorization: `Bearer ${p.placeholderKey}` } : {}),
         },
         signal: ctrl.signal,

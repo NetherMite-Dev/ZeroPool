@@ -19,17 +19,21 @@ async function call(path, method = "GET", body) {
   return data;
 }
 
-const [cmd, sub, arg] = process.argv.slice(2);
+const [cmd, sub, ...rest] = process.argv.slice(2);
+const arg = rest.join(" ");
 
 if (!cmd || cmd === "--help" || cmd === "-h") {
-  console.log(`ZeroPool CLI
+  console.log(`ZeroPool CLI v3.0
 Usage:
   zeropool status                 Show gateway health & registry counts
-  zeropool providers              List providers with health & auth type
+  zeropool providers              List curated providers with health & auth type
   zeropool probe                  Trigger immediate health probe
   zeropool sync                   Pull latest registry/providers.json from GitHub
+  zeropool metapool sync          Ingest 1,000+ live keyless endpoints from 4 feeds
+  zeropool metapool stats         Show 1,000+ Meta-Pool counts & feed breakdown
+  zeropool metapool search <q>    Search discovered keyless Meta-Pool endpoints
   zeropool keys list              List API keys
-  zeropool keys create <name>     Create a full-access API key
+  zeropool keys create <name>     Create a full-access API key (all 11 modalities)
   zeropool cache clear            Clear response cache
 
 Env: ZEROPOOL_URL (default http://127.0.0.1:8787), ZEROPOOL_ADMIN_TOKEN`);
@@ -49,6 +53,17 @@ if (cmd === "status") {
   console.log(JSON.stringify(await call("/api/admin/providers/probe", "POST"), null, 2));
 } else if (cmd === "sync") {
   console.log(JSON.stringify(await call("/api/admin/registry/sync", "POST"), null, 2));
+} else if (cmd === "metapool" && sub === "sync") {
+  console.log(JSON.stringify(await call("/api/admin/metapool/sync", "POST"), null, 2));
+} else if (cmd === "metapool" && sub === "stats") {
+  const { stats } = await call("/api/admin/metapool?limit=1");
+  console.log(JSON.stringify(stats, null, 2));
+} else if (cmd === "metapool" && sub === "search") {
+  const qs = arg ? `?q=${encodeURIComponent(arg)}&limit=25` : "?limit=25";
+  const { items } = await call(`/api/admin/metapool${qs}`);
+  for (const ep of items) {
+    console.log(`${String(ep.healthScore).padStart(3)}%  ${ep.id.padEnd(24)} [${ep.category}] ${ep.name} -> ${ep.url}`);
+  }
 } else if (cmd === "cache" && sub === "clear") {
   console.log(JSON.stringify(await call("/api/admin/cache/clear", "POST"), null, 2));
 } else if (cmd === "keys" && sub === "list") {
@@ -60,7 +75,7 @@ if (cmd === "status") {
   const name = arg || "CLI Key";
   const res = await call("/api/admin/keys", "POST", {
     name,
-    scopes: ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader"],
+    scopes: ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader", "translate", "tools"],
   });
   console.log(`Created key "${res.key.name}":\n${res.rawKey}`);
 } else {

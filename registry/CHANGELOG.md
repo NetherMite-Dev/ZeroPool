@@ -2,6 +2,22 @@
 
 All automated nightly syncs and manual registry updates are recorded here.
 
+## 2026.12.29 — Nightly Keyless Provider Sync
+- **Pruned 2 dead keyless providers (3rd consecutive night failure):**
+  - `libretranslate-cutie` (timed out >10.7s on Dec 29 after HTTP 503 on Dec 27 & Dec 28)
+  - `libretranslate-fedilab` (HTTP 403 Forbidden for 3 consecutive nights)
+  - Updated `translate-best` alias (`candidates`: 3 -> 1, `mymemory-translate` remains primary). Candidate replacements `lingva.ml` (HTTP 403 Cloudflare) and `lingva.thedaviddelta.com` (HTTP 503 `DEPLOYMENT_PAUSED`) were probed and rejected.
+- **Added 3 newly verified keyless search & reader providers (via `generic-tool` adapter):**
+  - `firecrawl-keyless` (`active`, `https://api.firecrawl.dev/v2`) — HTTP 200 (1,462ms) on `POST /v2/search` with zero auth header; daily per-IP keyless allowance + keyless MCP (`https://mcp.firecrawl.dev/v2/mcp`).
+  - `tavily-keyless` (`experimental`, `https://api.tavily.com`) — official header-gated keyless access (`X-Tavily-Access-Mode: keyless`) for `/search` and `/extract`; HTTP 429 per-IP rate-limit confirmed on shared cloud IP.
+  - `context-dev-keyless` (`experimental`, `https://api.context.dev/v1`) — official zero-key `/v1/search`, `/v1/web/scrape`, and `r.context.dev/<url>`; HTTP 429 per-IP rate-limit confirmed on shared cloud IP.
+- **Re-probed all remaining keyless providers (`lastVerified` -> `2026-12-29`):**
+  - `ovhcloud-anon` recovered to **HTTP 200 (950ms)** on `/v1/models` (EU OpenAI-compatible text/vision/TTS/STT/embedding).
+  - `kilo-gateway` steady **HTTP 200 (528ms)**; `llm7-io` **HTTP 200 (486ms)** (`experimental`).
+  - `frankfurter-fx` verified **HTTP 200** on `/v2/currencies` & `/v2/rates` (note: `/v2/latest` is 404; `/v1/latest` is 200).
+  - `gutendex-search` timed out (>10.3s, kept `degraded`); `searxng-public` returned HTML challenge instead of JSON (kept `experimental`); `binance-market` HTTP 451 geo-restricted from US cloud IP (kept `active`).
+- **Totals (`v2026.12.29`):** 56 curated providers (34 `keyless` [29 `active`, 4 `experimental`, 1 `degraded`], 6 `local-no-key`, 16 `byok-optional`), 16 aliases.
+
 ## 2026.12.28 — Nightly Keyless Provider Sync
 - **Re-probed all 33 keyless providers** (`lastVerified` -> `2026-12-28`):
   - **2nd consecutive night failure (flagged for pruning/Lingva replacement):**

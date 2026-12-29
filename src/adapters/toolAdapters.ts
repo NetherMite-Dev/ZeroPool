@@ -1,6 +1,7 @@
 import type { AdapterCallContext } from "./openaiCompatible.js";
 import type { NormalizedSearchResult } from "./searchAdapters.js";
 import { buildBaseUrl, fetchWithTimeout, jsonError } from "./multimodalHelpers.js";
+import { isSafePublicUrl, resolveSameOriginUrl } from "../utils/urlGuard.js";
 
 const UA = "ZeroPool-Gateway/3.0 (+https://github.com/NetherMite-Dev/ZeroPool)";
 
@@ -222,14 +223,19 @@ export async function callGenericTool(ctx: AdapterCallContext): Promise<Response
     body?: unknown;
   };
   const base = buildBaseUrl(ctx.provider.baseUrl, ctx.customBaseUrl);
-  const rel = (input.path || "").trim();
-  const qs = input.query
-    ? "?" +
-      Object.entries(input.query)
-        .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
-        .join("&")
-    : "";
-  const url = `${base}${rel.startsWith("/") || !rel ? rel : `/${rel}`}${qs}`;
+  const targetUrl = resolveSameOriginUrl(base, input.path, input.query);
+  if (!targetUrl) {
+    const res = jsonError("Invalid tool path or cross-origin override blocked (SSRF guard).", 403, "ssrf_blocked");
+    res.headers.set("X-ZeroPool-Guard", "ssrf");
+    return res;
+  }
+  const allowPrivate = ctx.provider.authType === "local-no-key" || Boolean(ctx.provider.isCustom);
+  if (!allowPrivate && !isSafePublicUrl(targetUrl.toString())) {
+    const res = jsonError("Blocked unsafe private/internal target URL (SSRF guard).", 403, "ssrf_blocked");
+    res.headers.set("X-ZeroPool-Guard", "ssrf");
+    return res;
+  }
+  const url = targetUrl.toString();
   const method = input.method === "POST" ? "POST" : "GET";
 
   const res = await fetchWithTimeout(

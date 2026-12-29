@@ -4,7 +4,8 @@ import type { KeyRepo } from "../db/keyRepo.js";
 import type { RegistryManager } from "../registry/registryManager.js";
 import type { ProviderStateRepo } from "../db/providerStateRepo.js";
 import type { GatewayService } from "../services/gateway.js";
-import { isSafePublicUrl, type MetaPoolService } from "../services/metaPool.js";
+import type { MetaPoolService } from "../services/metaPool.js";
+import { isSafePublicUrl, resolveSameOriginUrl } from "../utils/urlGuard.js";
 import { fetchWithTimeout } from "../adapters/multimodalHelpers.js";
 import { createApiKeyAuth, requireScope } from "../middleware/auth.js";
 import {
@@ -238,17 +239,9 @@ export function createV1Routes(deps: {
         return c.json({ error: { message: `Endpoint quarantined due to auth drift (401/403).`, code: "auth_drift" } }, 403);
       }
 
-      let targetUrl: URL;
-      try {
-        const base = ep.url.split("#")[0]!;
-        targetUrl = body.path ? new URL(body.path.replace(/^\/+/, ""), `${base.replace(/\/+$/, "")}/`) : new URL(base);
-        if (body.query && typeof body.query === "object") {
-          for (const [k, v] of Object.entries(body.query)) {
-            targetUrl.searchParams.set(k, String(v));
-          }
-        }
-      } catch {
-        return c.json({ error: { message: "Invalid endpoint URL or path.", code: "invalid_url" } }, 400);
+      const targetUrl = resolveSameOriginUrl(ep.url, body.path, body.query);
+      if (!targetUrl) {
+        return c.json({ error: { message: "Invalid endpoint path or cross-origin override blocked (SSRF guard).", code: "ssrf_blocked" } }, 403);
       }
 
       if (!isSafePublicUrl(targetUrl.toString())) {

@@ -197,6 +197,23 @@ export class GatewayService {
         });
 
         const latencyMs = Date.now() - attemptStart;
+        if (res.headers.get("x-zeropool-guard") === "ssrf") {
+          this.logRepo.insert({
+            apiKeyId: input.apiKey?.id ?? null,
+            apiKeyName: input.apiKey?.name ?? null,
+            modality: input.modality,
+            requestedModel: input.requestedModel || "default",
+            providerId: candidate.provider.id,
+            resolvedModel: candidate.model,
+            statusCode: res.status,
+            latencyMs,
+            attempts: i + 1,
+            ok: false,
+            errorMessage: "Blocked by SSRF guard",
+          });
+          return res;
+        }
+
         const ok = res.ok;
 
         this.stateRepo.recordOutcome(candidate.provider.id, {

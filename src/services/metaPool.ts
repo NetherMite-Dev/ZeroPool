@@ -2,6 +2,9 @@ import type Database from "better-sqlite3";
 import { createHash } from "node:crypto";
 import type { MetaEndpointRecord } from "../types.js";
 import { fetchWithTimeout } from "../adapters/multimodalHelpers.js";
+import { isSafePublicUrl } from "../utils/urlGuard.js";
+
+export { isSafePublicUrl };
 
 const USER_AGENT = "ZeroPool-MetaPool/3.0 (+https://github.com/NetherMite-Dev/ZeroPool)";
 
@@ -25,31 +28,6 @@ function normalizeUrl(raw: string): string | null {
     return u.toString().replace(/\/+$/, "");
   } catch {
     return null;
-  }
-}
-
-export function isSafePublicUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
-    const host = u.hostname.toLowerCase();
-    if (
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      host === "::1" ||
-      host === "0.0.0.0" ||
-      host.endsWith(".local") ||
-      host.endsWith(".internal") ||
-      /^10\./.test(host) ||
-      /^192\.168\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
-      /^169\.254\./.test(host)
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
   }
 }
 

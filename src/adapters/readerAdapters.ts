@@ -1,5 +1,12 @@
 import type { AdapterCallContext } from "./openaiCompatible.js";
 import { buildBaseUrl, fetchWithTimeout, jsonError } from "./multimodalHelpers.js";
+import { isSafePublicUrl } from "../utils/urlGuard.js";
+
+function ssrfBlockedResponse(): Response {
+  const res = jsonError("Blocked unsafe private/internal target URL (SSRF guard).", 403, "ssrf_blocked");
+  res.headers.set("X-ZeroPool-Guard", "ssrf");
+  return res;
+}
 
 function htmlToCleanMarkdown(html: string): string {
   const withoutScripts = html
@@ -35,6 +42,9 @@ export async function callJinaReader(ctx: AdapterCallContext): Promise<Response>
   const targetUrl = (input.url || "").trim();
   if (!/^https?:\/\//i.test(targetUrl)) {
     return jsonError("Missing or invalid http(s) url for reader.", 400, "invalid_request");
+  }
+  if (!isSafePublicUrl(targetUrl)) {
+    return ssrfBlockedResponse();
   }
 
   const base = buildBaseUrl(ctx.provider.baseUrl, ctx.customBaseUrl);
@@ -76,6 +86,9 @@ export async function callDirectHtmlReader(ctx: AdapterCallContext): Promise<Res
   const targetUrl = (input.url || "").trim();
   if (!/^https?:\/\//i.test(targetUrl)) {
     return jsonError("Missing or invalid http(s) url for reader.", 400, "invalid_request");
+  }
+  if (!isSafePublicUrl(targetUrl)) {
+    return ssrfBlockedResponse();
   }
 
   const res = await fetchWithTimeout(

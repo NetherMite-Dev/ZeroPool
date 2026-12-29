@@ -1,7 +1,7 @@
 {
   "name": "zeropool",
   "version": "3.0.0",
-  "description": "Self-hosted OpenAI & Anthropic-compatible multimodal AI & tool gateway pooling 55 curated providers (33 keyless, 6 local, 16 BYOK) plus a 1,000+ live keyless Meta-Pool across 11 modalities with scoped API keys, hedged racing, LRU caching, CLI, and a zero-CDN admin dashboard.",
+  "description": "Self-hosted OpenAI & Anthropic-compatible multimodal AI & tool gateway pooling 56 curated providers (34 keyless, 6 local, 16 BYOK) plus a 1,000+ live keyless Meta-Pool across 11 modalities with scoped API keys, hedged racing, LRU caching, CLI, and a zero-CDN admin dashboard.",
   "type": "module",
   "license": "MIT",
   "bin": {

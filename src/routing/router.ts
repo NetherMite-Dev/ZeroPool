@@ -71,15 +71,50 @@ export function resolveRoutingPlan(input: {
           state,
           score: 999,
         };
-        const fallbacks = resolveFallbackPool(
-          registry,
-          states,
-          modality,
-          pinned.id,
-          allowLocal,
-          hasKey,
-          now
-        );
+        const fallbacks =
+          modality === "tools"
+            ? []
+            : resolveFallbackPool(
+                registry,
+                states,
+                modality,
+                new Set([pinned.id]),
+                allowLocal,
+                hasKey,
+                now
+              );
+        return { candidates: [primary, ...fallbacks], strategy: "priority-order" };
+      }
+    }
+  }
+
+  if (modelReq && !modelReq.includes("/")) {
+    const pinnedById = registry.providers.find((p) => p.id === modelReq);
+    if (pinnedById && pinnedById.modalities.includes(modality)) {
+      const state = states.get(pinnedById.id);
+      if (state && isProviderUsable(pinnedById, state, allowLocal, hasKey, now)) {
+        const defaultModel =
+          pinnedById.models.find((m) => m.modalities.includes(modality))?.id ??
+          pinnedById.models[0]?.id ??
+          "default";
+        const primary: RoutingCandidate = {
+          provider: pinnedById,
+          model: defaultModel,
+          state,
+          score: 999,
+        };
+        const fallbacks =
+          modality === "tools"
+            ? []
+            : resolveFallbackPool(
+                registry,
+                states,
+                modality,
+                new Set([pinnedById.id]),
+                allowLocal,
+                hasKey,
+                now
+              );
         return { candidates: [primary, ...fallbacks], strategy: "priority-order" };
       }
     }
@@ -132,24 +167,26 @@ export function resolveRoutingPlan(input: {
       }
     }
     if (matched.length > 0) {
+      const sortedMatched = matched.sort((a, b) => b.score - a.score);
+      const excludeIds = new Set(sortedMatched.map((c) => c.provider.id));
       const fallbacks = resolveFallbackPool(
         registry,
         states,
         modality,
-        matched[0]!.provider.id,
+        excludeIds,
         allowLocal,
         hasKey,
         now
       );
       return {
-        candidates: [...matched.sort((a, b) => b.score - a.score), ...fallbacks],
+        candidates: [...sortedMatched, ...fallbacks],
         strategy: "health-weighted",
       };
     }
   }
 
   return {
-    candidates: resolveFallbackPool(registry, states, modality, null, allowLocal, hasKey, now),
+    candidates: resolveFallbackPool(registry, states, modality, new Set(), allowLocal, hasKey, now),
     strategy: "health-weighted",
   };
 }
@@ -158,14 +195,14 @@ function resolveFallbackPool(
   registry: RegistryDocument,
   states: Map<string, ProviderRuntimeState>,
   modality: Modality,
-  excludeProviderId: string | null,
+  excludeProviderIds: ReadonlySet<string>,
   allowLocal: boolean,
   hasKey: (provider: ProviderEntry) => boolean,
   now: number
 ): RoutingCandidate[] {
   const candidates: RoutingCandidate[] = [];
   for (const p of registry.providers) {
-    if (excludeProviderId && p.id === excludeProviderId) continue;
+    if (excludeProviderIds.has(p.id)) continue;
     if (!p.modalities.includes(modality)) continue;
     const state = states.get(p.id);
     if (!state || !isProviderUsable(p, state, allowLocal, hasKey, now)) continue;

@@ -1,10 +1,10 @@
 # ZeroPool v3.0
 
-Self-hosted, OpenAI- and Anthropic-compatible multimodal AI and tool gateway. It pools 55 curated providers (33 keyless, 6 local zero-key, 16 optional BYOK) alongside a live 1,000+ keyless Meta-Pool ingestor across 11 modalities, behind scoped API keys, routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
+Self-hosted, OpenAI- and Anthropic-compatible multimodal AI and tool gateway. It pools 56 curated providers (34 keyless, 6 local zero-key, 16 optional BYOK) alongside a live 1,000+ keyless Meta-Pool ingestor across 11 modalities, behind scoped API keys, routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
 
 ## What's New in v3.0
 
-- **55 curated providers (33 keyless, 6 local, 16 BYOK)** across **11 modalities**: `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, `translate`, and `tools`.
+- **56 curated providers (34 keyless, 6 local, 16 BYOK)** across **11 modalities**: `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, `translate`, and `tools`.
 - **1,000+ keyless Meta-Pool ingestor (`MetaPoolService` + SQLite `meta_endpoints`)**:
   - Ingests, normalizes, and deduplicates 4 machine-readable feeds:
     1. `marcelscruz/public-apis` (~977 `Auth: ""` keyless APIs)
@@ -57,7 +57,7 @@ npm run dev
 | `POST /v1/translate` | `translate` | MyMemory + LibreTranslate keyless translation |
 | `GET /v1/tools` | `tools` | Search curated tools + 1,000+ Meta-Pool endpoints |
 | `POST /v1/tools/call` | `tools` | SSRF-guarded execution for curated & Meta-Pool tools |
-| `GET /v1/models` | all | Lists all 16 aliases + 55 curated providers/models |
+| `GET /v1/models` | all | Lists all 16 aliases + 56 curated providers/models |
 
 ## Examples
 

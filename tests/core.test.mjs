@@ -4,13 +4,36 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
-test("registry/providers.json v3 has 55+ curated providers, 33+ keyless, 11 modalities, and 16 aliases", () => {
+function loadUrlGuardForTest() {
+  const src = readFileSync(resolve(process.cwd(), "src/utils/urlGuard.ts"), "utf8");
+  const js = src
+    .replace(/^export function /gm, "function ")
+    .replace(/\?:/g, ":")
+    .replace(/:\s*(?:string|number|boolean|URL \| null|URL|Record<string,\s*string \| number \| boolean>)/g, "");
+  return new Function(`${js}\nreturn { isSafePublicUrl, resolveSameOriginUrl };`)();
+}
+
+function loadRouterForTest() {
+  const src = readFileSync(resolve(process.cwd(), "src/routing/router.ts"), "utf8");
+  const js = src
+    .replace(/import type \{[\s\S]*?\} from "\.\.\/types\.js";\s*/m, "")
+    .replace(/^export function /gm, "function ")
+    .replace(/input:\s*\{[\s\S]*?\}\): RoutingPlanResult/m, "input)")
+    .replace(/:\s*ReadonlySet<string>/g, "")
+    .replace(/:\s*Map<string,\s*ProviderRuntimeState>/g, "")
+    .replace(/:\s*\(provider:\s*ProviderEntry\)\s*=>\s*boolean/g, "")
+    .replace(/:\s*(?:ProviderEntry|ProviderRuntimeState|RegistryDocument|RoutingCandidate\[\]|RoutingCandidate|RoutingStrategy|Modality|boolean|number|string)/g, "")
+    .replace(/\b(\w+)!\./g, "$1.");
+  return new Function(`${js}\nreturn { resolveRoutingPlan, defaultAliasForModality };`)();
+}
+
+test("registry/providers.json v3 has 56+ curated providers, 34+ keyless, 11 modalities, and 16 aliases", () => {
   const raw = JSON.parse(readFileSync(resolve(process.cwd(), "registry/providers.json"), "utf8"));
   assert.ok(raw.version);
-  assert.ok(Array.isArray(raw.providers) && raw.providers.length >= 55, `Expected 55+ providers, got ${raw.providers.length}`);
+  assert.ok(Array.isArray(raw.providers) && raw.providers.length >= 56, `Expected 56+ providers, got ${raw.providers.length}`);
 
   const keyless = raw.providers.filter((p) => p.authType === "keyless");
-  assert.ok(keyless.length >= 33, `Expected at least 33 keyless providers, got ${keyless.length}`);
+  assert.ok(keyless.length >= 34, `Expected at least 34 keyless providers, got ${keyless.length}`);
 
   const modalities = new Set(raw.providers.flatMap((p) => p.modalities));
   for (const m of ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader", "translate", "tools"]) {
@@ -43,6 +66,166 @@ test("AES-256-GCM BYOK encryption round-trips deterministically", () => {
   decipher.setAuthTag(tag);
   const dec = Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
   assert.equal(dec, sample);
+});
+
+test("isSafePublicUrl blocks IPv6 loopback, IPv4-mapped IPv6, private ranges, and credentialed URLs", () => {
+  const { isSafePublicUrl } = loadUrlGuardForTest();
+
+  const blocked = [
+    "http://127.0.0.1:8787/admin/overview",
+    "http://127.0.0.2/internal",
+    "http://0.0.0.0/",
+    "http://[::1]:8787/admin/overview",
+    "http://[::]/",
+    "http://[fe80::1]/",
+    "http://[fc00::1]/",
+    "http://[fd12:3456:789a::1]/",
+    "http://[::ffff:127.0.0.1]/",
+    "http://[::ffff:169.254.169.254]/latest/meta-data/",
+    "http://10.0.0.1/",
+    "http://100.64.0.1/",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://172.16.0.1/",
+    "http://192.168.1.1/",
+    "http://224.0.0.1/",
+    "http://localhost/",
+    "http://localhost./",
+    "http://sub.localhost/",
+    "http://metadata.google.internal/",
+    "http://printer.local/",
+    "https://user:pass@api.example.com/v1",
+    "file:///etc/passwd",
+    "ftp://example.com/file",
+  ];
+  for (const url of blocked) {
+    assert.equal(isSafePublicUrl(url), false, `Expected SSRF guard to block: ${url}`);
+  }
+
+  const allowed = [
+    "https://api.open-meteo.com/v1/forecast",
+    "https://en.wikipedia.org/wiki/Model_Context_Protocol",
+    "https://1.1.1.1/",
+    "https://[2606:4700:4700::1111]/",
+  ];
+  for (const url of allowed) {
+    assert.equal(isSafePublicUrl(url), true, `Expected SSRF guard to allow: ${url}`);
+  }
+});
+
+test("resolveSameOriginUrl resolves relative paths and rejects cross-origin overrides", () => {
+  const { resolveSameOriginUrl } = loadUrlGuardForTest();
+
+  const ok = resolveSameOriginUrl("https://api.open-meteo.com/v1", "/forecast", {
+    latitude: 28.61,
+    longitude: 77.21,
+  });
+  assert.ok(ok, "Expected valid same-origin URL");
+  assert.equal(ok.toString(), "https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.21");
+
+  const overrides = [
+    "https://169.254.169.254/latest/meta-data",
+    "http://evil.example/steal",
+    "//evil.example/steal",
+    "javascript:alert(1)",
+  ];
+  for (const badPath of overrides) {
+    assert.equal(
+      resolveSameOriginUrl("https://api.open-meteo.com/v1", badPath),
+      null,
+      `Expected origin-override path to be blocked: ${badPath}`
+    );
+  }
+});
+
+test("resolveRoutingPlan pins curated provider IDs directly and deduplicates multi-provider fallbacks", () => {
+  const { resolveRoutingPlan } = loadRouterForTest();
+  const registry = JSON.parse(readFileSync(resolve(process.cwd(), "registry/providers.json"), "utf8"));
+  const states = new Map(
+    registry.providers.map((p) => [
+      p.id,
+      {
+        providerId: p.id,
+        enabled: true,
+        healthScore: 90,
+        ewmaLatencyMs: 250,
+        circuitOpenUntil: 0,
+        customBaseUrl: null,
+      },
+    ])
+  );
+
+  // Curated tool provider pinned by bare ID (README example)
+  const toolPlan = resolveRoutingPlan({
+    registry,
+    states,
+    modality: "tools",
+    requestedModel: "open-meteo",
+    allowLocal: false,
+    hasKey: () => false,
+    now: Date.now(),
+  });
+  assert.equal(toolPlan.candidates.length, 1, "Pinned tool provider should not fall back to unrelated tools");
+  assert.equal(toolPlan.candidates[0].provider.id, "open-meteo");
+  assert.equal(toolPlan.candidates[0].model, "forecast");
+
+  // Multi-provider exact model match must never duplicate provider IDs in candidates
+  const syntheticRegistry = {
+    version: "test",
+    aliases: {},
+    providers: [
+      {
+        id: "prov-a",
+        authType: "keyless",
+        priority: 10,
+        status: "active",
+        modalities: ["text"],
+        models: [{ id: "shared-model", modalities: ["text"] }],
+      },
+      {
+        id: "prov-b",
+        authType: "keyless",
+        priority: 20,
+        status: "active",
+        modalities: ["text"],
+        models: [{ id: "shared-model", modalities: ["text"] }],
+      },
+      {
+        id: "prov-c",
+        authType: "keyless",
+        priority: 30,
+        status: "active",
+        modalities: ["text"],
+        models: [{ id: "other-model", modalities: ["text"] }],
+      },
+    ],
+  };
+  const syntheticStates = new Map(
+    syntheticRegistry.providers.map((p) => [
+      p.id,
+      { providerId: p.id, enabled: true, healthScore: 90, ewmaLatencyMs: 200, circuitOpenUntil: 0 },
+    ])
+  );
+  const multiPlan = resolveRoutingPlan({
+    registry: syntheticRegistry,
+    states: syntheticStates,
+    modality: "text",
+    requestedModel: "shared-model",
+    allowLocal: false,
+    hasKey: () => false,
+    now: Date.now(),
+  });
+  const ids = multiPlan.candidates.map((c) => c.provider.id);
+  assert.deepEqual(ids, ["prov-a", "prov-b", "prov-c"]);
+  assert.equal(new Set(ids).size, ids.length, "Candidates must not contain duplicate provider IDs");
+});
+
+test("reader and generic tool adapters enforce SSRF guard and gateway short-circuits guard blocks", () => {
+  const readerSrc = readFileSync(resolve(process.cwd(), "src/adapters/readerAdapters.ts"), "utf8");
+  const toolSrc = readFileSync(resolve(process.cwd(), "src/adapters/toolAdapters.ts"), "utf8");
+  const gatewaySrc = readFileSync(resolve(process.cwd(), "src/services/gateway.ts"), "utf8");
+  assert.ok(readerSrc.includes("isSafePublicUrl"), "readerAdapters.ts must enforce isSafePublicUrl");
+  assert.ok(toolSrc.includes("resolveSameOriginUrl"), "toolAdapters.ts must enforce resolveSameOriginUrl");
+  assert.ok(gatewaySrc.includes("x-zeropool-guard"), "gateway.ts must short-circuit SSRF guard responses");
 });
 
 test("dashboard HTML has zero external CDN script or stylesheet tags and includes Meta-Pool tab", () => {

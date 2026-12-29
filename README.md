@@ -1,36 +1,31 @@
-# ZeroPool v3.0 — Plus Ultra Multimodal AI & 1,000+ Keyless Meta-Pool Gateway
+# ZeroPool v3.0
 
-**Self-hosted, OpenAI & Anthropic-compatible multimodal AI & tool gateway** pooling **55 curated providers** (33 keyless, 6 local zero-key, 16 optional BYOK) plus a **live 1,000+ Keyless Meta-Pool Ingestor** across **11 modalities** — all behind one scoped API key, smart routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
+Self-hosted, OpenAI- and Anthropic-compatible multimodal AI and tool gateway. It pools 55 curated providers (33 keyless, 6 local zero-key, 16 optional BYOK) alongside a live 1,000+ keyless Meta-Pool ingestor across 11 modalities, behind scoped API keys, routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
 
----
+## What's New in v3.0
 
-## What's New in v3.0 ("Plus Ultra")
-
-- **55 Curated Core Providers (33 Keyless · 6 Local · 16 BYOK)** across **11 Modalities**:
-  - `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, **`translate`**, and **`tools`**.
-- **1,000+ Live Keyless Meta-Pool Ingestor (`MetaPoolService` + SQLite `meta_endpoints`)**:
-  - Automatically ingests, normalizes, and deduplicates **4 live machine-readable feeds**:
+- **55 curated providers (33 keyless, 6 local, 16 BYOK)** across **11 modalities**: `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, `translate`, and `tools`.
+- **1,000+ keyless Meta-Pool ingestor (`MetaPoolService` + SQLite `meta_endpoints`)**:
+  - Ingests, normalizes, and deduplicates 4 machine-readable feeds:
     1. `marcelscruz/public-apis` (~977 `Auth: ""` keyless APIs)
     2. `freepublicapis.com` (~1,000 live-tested public APIs with health scores)
     3. `searx.space` (~79 clearnet HTTP-200 SearXNG search instances)
-    4. `aihorde.net` (~175 live volunteer image & text AI models)
-  - Built-in **SSRF guard** (blocks localhost, RFC1918, link-local, `.internal`/`.local`) and **`auth_drift` auto-quarantine** (automatically quarantines any meta-pool endpoint that starts returning `401` or `403`).
-- **3 New Endpoints**:
-  - `POST /v1/translate` — Keyless machine translation via **MyMemory** (with HTTP 200 `quotaFinished: true` trap detection) and **LibreTranslate** mirrors.
-  - `GET /v1/tools` — Search and filter both curated grounding tools and 1,000+ discovered Meta-Pool endpoints.
-  - `POST /v1/tools/call` — SSRF-guarded proxy to curated tools (Open-Meteo, Frankfurter FX v2, Binance Market, OSV.dev, npm, PyPI, Free Dictionary) or any discovered `endpointId` from the Meta-Pool.
-- **18 Newly Verified Keyless Core Providers**:
-  - **Translation:** `mymemory-translate`, `libretranslate-cutie`, `libretranslate-fedilab`
-  - **Academic & Books:** `crossref-search`, `pubmed-search`, `europepmc-search`, `dblp-search` (`api.dblp.org/v1`), `doaj-search`, `openlibrary-search`, `gutendex-search`
-  - **Dev & Grounding Tools:** `stackexchange-search`, `osv-vulns`, `npm-registry`, `pypi-registry`, `open-meteo`, `frankfurter-fx`, `binance-market`, `dictionary-dev`
-- **16 Smart Routing Aliases** including `translate-best`, `search-books`, `tools-best`, and a 7-engine `search-papers` academic pool.
-- **Zero-CDN v3.0 Dashboard & CLI**: New **1,000+ Meta-Pool** explorer tab + `zeropool metapool sync|stats|search`.
-
----
+    4. `aihorde.net` (~175 live volunteer image and text AI models)
+  - Built-in **SSRF guard** (blocks localhost, RFC1918, link-local, `.internal`/`.local`) and **`auth_drift` auto-quarantine** (quarantines endpoints that begin returning `401` or `403`).
+- **3 new endpoints**:
+  - `POST /v1/translate`: Keyless translation via MyMemory (with HTTP 200 `quotaFinished: true` detection) and LibreTranslate mirrors.
+  - `GET /v1/tools`: Search and filter curated grounding tools and discovered Meta-Pool endpoints.
+  - `POST /v1/tools/call`: SSRF-guarded proxy to curated tools (Open-Meteo, Frankfurter FX v2, Binance Market, OSV.dev, npm, PyPI, Free Dictionary) or any discovered `endpointId`.
+- **18 added keyless core providers**:
+  - Translation: `mymemory-translate`, `libretranslate-cutie`, `libretranslate-fedilab`
+  - Academic & books: `crossref-search`, `pubmed-search`, `europepmc-search`, `dblp-search` (`api.dblp.org/v1`), `doaj-search`, `openlibrary-search`, `gutendex-search`
+  - Dev & grounding tools: `stackexchange-search`, `osv-vulns`, `npm-registry`, `pypi-registry`, `open-meteo`, `frankfurter-fx`, `binance-market`, `dictionary-dev`
+- **16 routing aliases** including `translate-best`, `search-books`, `tools-best`, and a 7-engine `search-papers` academic pool.
+- **Zero-CDN v3.0 dashboard & CLI**: Meta-Pool explorer tab plus `zeropool metapool sync|stats|search`.
 
 ## Quick Start
 
-### 1. Docker (Recommended)
+### Docker
 ```bash
 git clone https://github.com/NetherMite-Dev/ZeroPool.git
 cd ZeroPool
@@ -39,14 +34,12 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-### 2. Local Node.js (Node >= 18.18)
+### Local Node.js (Node >= 18.18)
 ```bash
 npm install
 npm run dev
 # Dashboard -> http://127.0.0.1:8787
 ```
-
----
 
 ## Unified API Endpoints
 
@@ -65,8 +58,6 @@ npm run dev
 | `GET /v1/tools` | `tools` | Search curated tools + 1,000+ Meta-Pool endpoints |
 | `POST /v1/tools/call` | `tools` | SSRF-guarded execution for curated & Meta-Pool tools |
 | `GET /v1/models` | all | Lists all 16 aliases + 55 curated providers/models |
-
----
 
 ## Examples
 
@@ -91,7 +82,7 @@ export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
 export ANTHROPIC_API_KEY="zp_live_your_key"
 ```
 
-### Keyless Translate, Academic Search & 1,000+ Meta-Pool Tools
+### Keyless Translate, Academic Search & Meta-Pool Tools
 ```bash
 # Translate text without an API key
 curl http://127.0.0.1:8787/v1/translate \
@@ -99,7 +90,7 @@ curl http://127.0.0.1:8787/v1/translate \
   -H "Content-Type: application/json" \
   -d '{"text": "ZeroPool routes across 1,000+ keyless APIs.", "source": "en", "target": "ja"}'
 
-# Search 1,000+ synced keyless Meta-Pool endpoints
+# Search synced keyless Meta-Pool endpoints
 curl "http://127.0.0.1:8787/v1/tools?q=weather&limit=10" \
   -H "Authorization: Bearer zp_live_your_key"
 
@@ -123,14 +114,12 @@ npx zeropool metapool search weather
 npx zeropool keys create "my-agent"
 ```
 
----
-
 ## Security & Reliability
 
-- **Encrypted BYOK Storage:** Optional provider keys are encrypted at rest with AES-256-GCM.
-- **Scoped API Keys:** Per-key modality scopes across all 11 modalities, plus RPM, RPD, and monthly quota enforcement.
-- **SSRF Guard & Auth-Drift Quarantine:** Meta-Pool tool calls block private/loopback/internal hosts and automatically quarantine endpoints returning `401`/`403`.
-- **Zero-CDN Admin Dashboard:** `public/index.html` ships 100% self-contained with zero external scripts or stylesheets.
+- **Encrypted BYOK storage:** Optional provider keys are encrypted at rest with AES-256-GCM.
+- **Scoped API keys:** Per-key modality scopes across all 11 modalities, plus RPM, RPD, and monthly quota limits.
+- **SSRF guard & auth-drift quarantine:** Meta-Pool tool calls block private, loopback, and internal hosts and quarantine endpoints returning `401` or `403`.
+- **Zero-CDN admin dashboard:** `public/index.html` ships self-contained with zero external scripts or stylesheets.
 
 ## License
 

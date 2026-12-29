@@ -3,14 +3,21 @@ const BASE = (process.env.ZEROPOOL_URL || "http://127.0.0.1:8787").replace(/\/+$
 const TOKEN = process.env.ZEROPOOL_ADMIN_TOKEN || process.env.ADMIN_TOKEN || "";
 
 async function call(path, method = "GET", body) {
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(TOKEN ? { "X-Admin-Token": TOKEN } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+  const headers = {
+    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    ...(TOKEN ? { "X-Admin-Token": TOKEN } : {}),
+  };
+  let res;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method,
+      headers,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (err) {
+    console.error(`Error: unable to reach ${BASE} (${err.message || err})`);
+    process.exit(1);
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error(`Error (${res.status}):`, data?.error?.message || JSON.stringify(data));

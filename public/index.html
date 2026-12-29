@@ -7,8 +7,6 @@
   <style>
     :root {
       --bg: #070a0f;
-      --bg-mesh: radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.14), transparent 65%),
-                 radial-gradient(700px 380px at 90% -15%, rgba(59, 130, 246, 0.14), transparent 60%);
       --surface: #0d121b;
       --elevated: #131b29;
       --hover: #1a2436;
@@ -16,10 +14,12 @@
       --border-strong: #2d3d57;
       --text: #eef2f8;
       --muted: #8b9bb4;
-      --subtle: #5c6d87;
+      --subtle: #7b8da6;
       --accent: #10b981;
       --accent-bright: #34d399;
       --accent-dim: rgba(16, 185, 129, 0.14);
+      --primary-ink: #032217;
+      --code-text: #dbeafe;
       --blue: #60a5fa;
       --blue-dim: rgba(96, 165, 250, 0.14);
       --amber: #f59e0b;
@@ -39,8 +39,8 @@
     }
     [data-theme="light"] {
       --bg: #f4f7fb;
-      --bg-mesh: radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.10), transparent 65%),
-                 radial-gradient(700px 380px at 90% -15%, rgba(37, 99, 235, 0.08), transparent 60%);
+      --primary-ink: #ffffff;
+      --code-text: #dbeafe;
       --surface: #ffffff;
       --elevated: #f8fafc;
       --hover: #eef2f7;
@@ -67,13 +67,13 @@
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
-    body { margin: 0; background-color: var(--bg); background-image: var(--bg-mesh); background-attachment: fixed; color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
     :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
     .app-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
     aside.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; gap: 14px; overflow-y: auto; z-index: 20; }
     .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
-    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #10b981, #2563eb); display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff; letter-spacing: -0.04em; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); flex-shrink: 0; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-dim); border: 1px solid rgba(16, 185, 129, 0.42); display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--accent-bright); letter-spacing: -0.04em; flex-shrink: 0; }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
     .version-pill { padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 999px; background: var(--accent-dim); color: var(--accent-bright); letter-spacing: 0.02em; }
     .brand .sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
@@ -107,7 +107,7 @@
     button { cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; background: var(--elevated); color: var(--text); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.14s, border-color 0.14s, transform 0.08s; }
     button:hover { background: var(--hover); border-color: var(--border-strong); }
     button:active { transform: translateY(1px); }
-    button.primary { background: var(--accent); color: #032217; border-color: var(--accent); font-weight: 600; }
+    button.primary { background: var(--accent); color: var(--primary-ink); border-color: var(--accent); font-weight: 600; }
     button.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
     button.danger { background: var(--red-dim); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
     button.danger:hover { background: rgba(248, 113, 113, 0.24); }
@@ -147,7 +147,9 @@
     tbody tr:hover td { background: color-mix(in srgb, var(--hover) 45%, transparent); }
     tr:last-child td { border-bottom: none; }
     .provider-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
-    .p-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; transition: border-color 0.14s, transform 0.14s; cursor: pointer; }
+    .p-card { width: 100%; text-align: left; align-items: stretch; justify-content: flex-start; font-weight: 400; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; transition: border-color 0.14s, transform 0.14s; cursor: pointer; }
+    .link-btn { background: transparent; border: none; padding: 0; color: var(--text); font-weight: 650; text-align: left; justify-content: flex-start; }
+    .link-btn:hover { background: transparent; color: var(--accent-bright); }
     .p-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .p-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
@@ -169,7 +171,7 @@
     .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
     .scope-grid { display: flex; flex-wrap: wrap; gap: 10px; padding: 9px 11px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
     .scope-grid label { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-size: 12px; cursor: pointer; }
-    pre.code { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.55; margin: 0; color: #dbeafe; white-space: pre-wrap; word-break: break-word; }
+    pre.code { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.55; margin: 0; color: var(--code-text); white-space: pre-wrap; word-break: break-word; }
     .banner { padding: 12px 15px; border-radius: var(--radius-sm); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .banner.success { background: var(--accent-dim); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--accent-bright); }
     .banner.error { background: var(--red-dim); border: 1px solid rgba(248, 113, 113, 0.4); color: var(--red); }
@@ -212,7 +214,7 @@
         <div class="logo">ZP</div>
         <div>
           <h1>ZeroPool <span class="version-pill">v3.0</span></h1>
-          <div class="sub">Plus Ultra AI Gateway</div>
+          <div class="sub">Multimodal AI &amp; Meta-Pool Gateway</div>
         </div>
       </div>
       <button class="cmd-trigger" id="btnOpenCmd" aria-label="Open command palette">
@@ -221,15 +223,15 @@
       </button>
       <nav class="tabs" role="tablist" aria-label="Dashboard sections">
         <div class="nav-section-label">Control Plane</div>
-        <button class="active" data-tab="overview" role="tab"><span class="nav-left">Overview</span><span class="nav-count" id="navHealthBadge">-</span></button>
-        <button data-tab="providers" role="tab"><span class="nav-left">Curated Providers</span><span class="nav-count" id="navProvCount">55</span></button>
-        <button data-tab="metapool" role="tab"><span class="nav-left">1,000+ Meta-Pool</span><span class="nav-count" id="navMetaCount">0</span></button>
-        <button data-tab="aliases" role="tab"><span class="nav-left">Smart Aliases</span><span class="nav-count" id="navAliasCount">16</span></button>
+        <button type="button" class="active" data-tab="overview" role="tab" aria-selected="true" tabindex="0"><span class="nav-left">Overview</span><span class="nav-count" id="navHealthBadge">-</span></button>
+        <button type="button" data-tab="providers" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Curated Providers</span><span class="nav-count" id="navProvCount">55</span></button>
+        <button type="button" data-tab="metapool" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">1,000+ Meta-Pool</span><span class="nav-count" id="navMetaCount">0</span></button>
+        <button type="button" data-tab="aliases" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Smart Aliases</span><span class="nav-count" id="navAliasCount">16</span></button>
         <div class="nav-section-label">Developer Tools</div>
-        <button data-tab="playground" role="tab"><span class="nav-left">Playground Studio</span><span class="nav-count">11 mod</span></button>
-        <button data-tab="keys" role="tab"><span class="nav-left">Scoped API Keys</span><span class="nav-count" id="navKeysCount">0</span></button>
-        <button data-tab="logs" role="tab"><span class="nav-left">Telemetry Logs</span><span class="nav-count" id="navLogsCount">0</span></button>
-        <button data-tab="quickstart" role="tab"><span class="nav-left">SDK &amp; CLI Quickstart</span></button>
+        <button type="button" data-tab="playground" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Playground Studio</span><span class="nav-count">11 mod</span></button>
+        <button type="button" data-tab="keys" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Scoped API Keys</span><span class="nav-count" id="navKeysCount">0</span></button>
+        <button type="button" data-tab="logs" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Telemetry Logs</span><span class="nav-count" id="navLogsCount">0</span></button>
+        <button type="button" data-tab="quickstart" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">SDK &amp; CLI Quickstart</span></button>
       </nav>
       <div class="sidebar-footer">
         <div class="conn-pill"><span class="dot" id="connDot"></span><span id="connLabel">Not connected</span></div>
@@ -544,14 +546,30 @@
       providerView: localStorage.getItem("zeropool_prov_view") || "table",
       providers: [], aliases: {}, logs: [], authFilter: "", qsTab: "openai-js",
       metaOffset: 0, metaLimit: 60, metaTotal: 0, drawerProviderId: null,
-      lastCreatedKey: "zp_live_your_key_here", pgHistory: [], refreshTimer: null,
+      lastCreatedKey: "zp_live_your_key_here", pgHistory: [], refreshTimer: null, lastAudioUrl: null, cmdIndex: 0,
     };
     const $ = (id) => document.getElementById(id);
     function toast(msg) { const el = $("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600); }
     function esc(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    async function copyText(text, okMsg) {
+      if (!navigator.clipboard) { toast("Clipboard unavailable"); return; }
+      try { await navigator.clipboard.writeText(text); toast(okMsg); } catch { toast("Clipboard copy failed"); }
+    }
+    function healthColor(score) { return score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)"; }
+    function authBadgeHtml(authType) {
+      if (authType === "keyless") return '<span class="badge b-green">keyless</span>';
+      if (authType === "local-no-key") return '<span class="badge b-blue">local</span>';
+      return '<span class="badge b-amber">byok</span>';
+    }
     function applyTheme(t) { state.theme = t; document.documentElement.setAttribute("data-theme", t); localStorage.setItem("zeropool_theme", t); $("btnTheme").textContent = t === "dark" ? "Light Mode" : "Dark Mode"; }
-    function switchTab(tabId) {
-      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+    function switchTab(tabId, shouldFocus = false) {
+      document.querySelectorAll("nav.tabs button").forEach((b) => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+        b.tabIndex = active ? 0 : -1;
+        if (active && shouldFocus) b.focus();
+      });
       document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabId}`));
       $("activeTabTitle").textContent = TAB_TITLES[tabId] || "ZeroPool";
       $("sidebar").classList.remove("mobile-open");
@@ -640,8 +658,8 @@
       const coords = pts.map((p, i) => ({ x: pad + i * step, y: h - pad - ((p.latencyMs || 0) / maxLat) * (h - pad * 2), ok: p.statusCode >= 200 && p.statusCode < 300, p }));
       const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const area = `${pad},${h - pad} ${poly} ${coords[coords.length - 1].x.toFixed(1)},${h - pad}`;
-      const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${c.ok ? "#34d399" : "#f87171"}"><title>${esc(c.p.providerId)} (${c.p.statusCode}) - ${Math.round(c.p.latencyMs)}ms</title></circle>`).join("");
-      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" aria-label="Latency sparkline"><defs><linearGradient id="zpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/></linearGradient></defs><polygon points="${area}" fill="url(#zpGrad)" /><polyline fill="none" stroke="#34d399" stroke-width="2" points="${poly}" />${dots}</svg>`;
+      const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${c.ok ? "var(--accent-bright)" : "var(--red)"}"><title>${esc(c.p.providerId)} (${c.p.statusCode}) - ${Math.round(c.p.latencyMs)}ms</title></circle>`).join("");
+      wrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" aria-label="Latency sparkline"><defs><linearGradient id="zpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0"/></linearGradient></defs><polygon points="${area}" fill="url(#zpGrad)" /><polyline fill="none" stroke="var(--accent-bright)" stroke-width="2" points="${poly}" />${dots}</svg>`;
     }
     function renderProviders() {
       const q = ($("providerSearch").value || "").trim().toLowerCase(), mod = $("modalityFilter").value;
@@ -660,17 +678,17 @@
       if (!filtered.length) { $("providersBody").innerHTML = `<tr><td colspan="6" class="muted">No providers match the current filter.</td></tr>`; $("providersCardGrid").innerHTML = `<div class="muted">No providers match the current filter.</div>`; return; }
       $("providersBody").innerHTML = filtered.map((p) => {
         const rt = p.runtime || { enabled: true, healthScore: 100, circuitOpenUntil: 0, ewmaLatencyMs: 0, hasByokKey: false };
-        const score = Math.round(rt.healthScore ?? 100), barColor = score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)";
+        const score = Math.round(rt.healthScore ?? 100), barColor = healthColor(score);
         const circuitOpen = (rt.circuitOpenUntil || 0) > Date.now();
-        const authBadge = p.authType === "keyless" ? `<span class="badge b-green">keyless</span>` : p.authType === "local-no-key" ? `<span class="badge b-blue">local</span>` : `<span class="badge b-amber">byok</span>`;
+        const authBadge = authBadgeHtml(p.authType);
         const keyBadge = rt.hasByokKey || p.envKeyConfigured ? `<span class="badge b-green">key set</span>` : p.authType === "byok-optional" ? `<span class="badge b-gray">no key</span>` : `<span class="badge b-gray">not needed</span>`;
-        return `<tr><td><strong style="cursor:pointer;" data-inspect="${esc(p.id)}">${esc(p.name)}</strong> ${p.isCustom ? '<span class="badge b-purple">custom</span>' : ""}<div class="mono muted">${esc(p.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((p.rateLimitNote || "").slice(0, 90))}</div></td><td>${authBadge}<div class="mono muted" style="margin-top:4px;">${esc(p.adapter)}</div></td><td><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div class="muted" style="font-size:11px; margin-top:4px;">${(p.models || []).length} model(s)</div></td><td class="num"><div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit</span>' : ""}</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div><div class="muted" style="font-size:11px; margin-top:3px;">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div></td><td>${keyBadge}</td><td><div style="display:flex; gap:5px; flex-wrap:wrap;"><button class="sm" data-inspect="${esc(p.id)}">Inspect</button><button class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">${rt.enabled ? "Disable" : "Enable"}</button>${p.isCustom ? `<button class="sm danger" data-del-provider="${esc(p.id)}">Del</button>` : ""}</div></td></tr>`;
+        return `<tr><td><button type="button" class="link-btn" data-inspect="${esc(p.id)}">${esc(p.name)}</button> ${p.isCustom ? '<span class="badge b-purple">custom</span>' : ""}<div class="mono muted">${esc(p.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((p.rateLimitNote || "").slice(0, 90))}</div></td><td>${authBadge}<div class="mono muted" style="margin-top:4px;">${esc(p.adapter)}</div></td><td><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div class="muted" style="font-size:11px; margin-top:4px;">${(p.models || []).length} model(s)</div></td><td class="num"><div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit</span>' : ""}</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div><div class="muted" style="font-size:11px; margin-top:3px;">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div></td><td>${keyBadge}</td><td><div style="display:flex; gap:5px; flex-wrap:wrap;"><button type="button" class="sm" data-inspect="${esc(p.id)}">Inspect</button><button type="button" class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">${rt.enabled ? "Disable" : "Enable"}</button>${p.isCustom ? `<button type="button" class="sm danger" data-del-provider="${esc(p.id)}">Del</button>` : ""}</div></td></tr>`;
       }).join("");
       $("providersCardGrid").innerHTML = filtered.map((p) => {
         const rt = p.runtime || { enabled: true, healthScore: 100, ewmaLatencyMs: 0 };
-        const score = Math.round(rt.healthScore ?? 100), barColor = score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)";
-        const authBadge = p.authType === "keyless" ? `<span class="badge b-green">keyless</span>` : p.authType === "local-no-key" ? `<span class="badge b-blue">local</span>` : `<span class="badge b-amber">byok</span>`;
-        return `<div class="p-card" data-inspect="${esc(p.id)}"><div class="p-card-head"><div><strong>${esc(p.name)}</strong><div class="mono muted">${esc(p.id)}</div></div>${authBadge}</div><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div style="display:flex; align-items:center; justify-content:space-between; font-size:12px;"><span class="num">${score}% health · ${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</span><span class="badge ${rt.enabled ? "b-green" : "b-red"}">${rt.enabled ? "enabled" : "disabled"}</span></div><div class="health-bar" style="width:100%;"><span style="width:${score}%; background:${barColor};"></span></div></div>`;
+        const score = Math.round(rt.healthScore ?? 100), barColor = healthColor(score);
+        const authBadge = authBadgeHtml(p.authType);
+        return `<button type="button" class="p-card" data-inspect="${esc(p.id)}"><div class="p-card-head"><div><strong>${esc(p.name)}</strong><div class="mono muted">${esc(p.id)}</div></div>${authBadge}</div><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div style="display:flex; align-items:center; justify-content:space-between; font-size:12px;"><span class="num">${score}% health · ${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</span><span class="badge ${rt.enabled ? "b-green" : "b-red"}">${rt.enabled ? "enabled" : "disabled"}</span></div><div class="health-bar" style="width:100%;"><span style="width:${score}%; background:${barColor};"></span></div></button>`;
       }).join("");
     }
     function openProviderDrawer(id) {
@@ -691,7 +709,7 @@
         if (q) params.set("q", q); if (source) params.set("source", source); if (category) params.set("category", category);
         const data = await api("/api/admin/metapool?" + params.toString()), stats = data.stats || {}, items = data.items || [];
         state.metaTotal = stats.total ?? 0;
-        $("metaCountLabel").textContent = `${state.metaOffset + 1}-${state.metaOffset + items.length} of ${state.metaTotal} stored`;
+        $("metaCountLabel").textContent = items.length ? `${state.metaOffset + 1}-${state.metaOffset + items.length} of ${state.metaTotal} stored` : `0 of ${state.metaTotal} stored`;
         const catSel = $("metaCatFilter"), prevCat = catSel.value;
         if (Array.isArray(stats.categories) && stats.categories.length > 0 && catSel.options.length <= 1) {
           catSel.innerHTML = '<option value="">All Categories</option>' + stats.categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
@@ -700,7 +718,7 @@
         const tbody = $("metaBody");
         if (!items.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No Meta-Pool endpoints found. Click "Sync 1,000+ Live Feeds" to ingest them.</td></tr>`; return; }
         tbody.innerHTML = items.map((ep) => {
-          const score = Math.round(ep.healthScore ?? 80), barColor = score >= 75 ? "var(--accent-bright)" : score >= 45 ? "var(--amber)" : "var(--red)";
+          const score = Math.round(ep.healthScore ?? 80), barColor = healthColor(score);
           return `<tr><td><strong>${esc(ep.name)}</strong><div class="mono muted">${esc(ep.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((ep.description || "").slice(0, 120))}</div></td><td><span class="badge b-blue">${esc(ep.category)}</span><div class="mono muted" style="font-size:11px; margin-top:4px;">${esc(ep.sourceFeed)}</div></td><td><span class="badge b-gray">${esc(ep.protocol)}</span></td><td class="num"><div>${score}%</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div></td><td class="mono" style="font-size:11px; max-width:230px; word-break:break-all;">${esc(ep.url)}</td><td><button class="sm" data-copy-meta="${esc(ep.id)}">Copy cURL</button></td></tr>`;
         }).join("");
       } catch (e) { $("metaBody").innerHTML = `<tr><td colspan="6" class="muted">Meta-Pool error: ${esc(e.message)}</td></tr>`; }
@@ -762,11 +780,12 @@
       { label: "Clear LRU Response Cache", hint: "Action", run: () => $("btnClearCache").click() },
       { label: "Toggle Dark / Light Theme", hint: "UI", run: () => applyTheme(state.theme === "dark" ? "light" : "dark") },
     ];
-    function openCmdPalette() { $("cmdOverlay").classList.add("open"); $("cmdInput").value = ""; renderCmdList(""); setTimeout(() => $("cmdInput").focus(), 20); }
+    function openCmdPalette() { state.cmdIndex = 0; $("cmdOverlay").classList.add("open"); $("cmdInput").value = ""; renderCmdList(""); setTimeout(() => $("cmdInput").focus(), 20); }
     function renderCmdList(filter) {
       const q = filter.trim().toLowerCase();
       const matched = COMMANDS.filter((c) => !q || c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
-      $("cmdList").innerHTML = matched.map((c, idx) => `<button class="cmd-item ${idx === 0 ? "selected" : ""}" data-cmd-idx="${COMMANDS.indexOf(c)}"><span>${esc(c.label)}</span><span class="kbd">${esc(c.hint)}</span></button>`).join("") || `<div class="muted" style="padding:12px;">No matching commands.</div>`;
+      state.cmdIndex = matched.length ? Math.max(0, Math.min(state.cmdIndex, matched.length - 1)) : 0;
+      $("cmdList").innerHTML = matched.map((c, idx) => `<button type="button" class="cmd-item ${idx === state.cmdIndex ? "selected" : ""}" data-cmd-idx="${COMMANDS.indexOf(c)}"><span>${esc(c.label)}</span><span class="kbd">${esc(c.hint)}</span></button>`).join("") || `<div class="muted" style="padding:12px;">No matching commands.</div>`;
     }
     $("btnConnect").addEventListener("click", () => { state.token = $("adminToken").value.trim(); localStorage.setItem("zeropool_admin_token", state.token); loadAll(); });
     $("btnTheme").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
@@ -778,7 +797,20 @@
     });
     $("btnOpenCmd").addEventListener("click", openCmdPalette);
     $("cmdOverlay").addEventListener("click", (e) => { if (e.target === $("cmdOverlay")) $("cmdOverlay").classList.remove("open"); });
-    $("cmdInput").addEventListener("input", (e) => renderCmdList(e.target.value));
+    $("cmdInput").addEventListener("input", (e) => { state.cmdIndex = 0; renderCmdList(e.target.value); });
+    $("cmdInput").addEventListener("keydown", (e) => {
+      const items = Array.from($("cmdList").querySelectorAll("button[data-cmd-idx]"));
+      if (!items.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        state.cmdIndex = (state.cmdIndex + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        renderCmdList($("cmdInput").value);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const active = items[state.cmdIndex] || items[0];
+        if (active) active.click();
+      }
+    });
     $("cmdList").addEventListener("click", (e) => { const btn = e.target.closest("button[data-cmd-idx]"); if (!btn) return; $("cmdOverlay").classList.remove("open"); COMMANDS[Number(btn.dataset.cmdIdx)].run(); });
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
@@ -790,7 +822,16 @@
     async function triggerMetaSync() { try { toast("Syncing 1,000+ keyless endpoints from 4 live feeds..."); const res = await api("/api/admin/metapool/sync", { method: "POST" }); toast(`Meta-Pool synced: ${res.totalStored ?? 0} live endpoints`); loadAll(); } catch (e) { toast(`Meta-Pool sync failed: ${e.message}`); } }
     $("btnSyncMeta").addEventListener("click", triggerMetaSync);
     $("btnOverviewSyncMeta").addEventListener("click", triggerMetaSync);
-    document.querySelectorAll("nav.tabs button").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    const navTabBtns = Array.from(document.querySelectorAll("nav.tabs button"));
+    navTabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        const next = (idx + (e.key === "ArrowDown" ? 1 : -1) + navTabBtns.length) % navTabBtns.length;
+        switchTab(navTabBtns[next].dataset.tab, true);
+      });
+    });
     $("modalityMatrix").addEventListener("click", (e) => { const tile = e.target.closest("button[data-jump-mod]"); if (!tile) return; $("modalityFilter").value = tile.dataset.jumpMod; renderProviders(); switchTab("providers"); });
     $("providerSearch").addEventListener("input", renderProviders);
     $("modalityFilter").addEventListener("change", renderProviders);
@@ -824,7 +865,7 @@
     $("providersCardGrid").addEventListener("click", handleProviderClick);
     $("btnCloseDrawer").addEventListener("click", () => $("drawerOverlay").classList.remove("open"));
     $("drawerOverlay").addEventListener("click", (e) => { if (e.target === $("drawerOverlay")) $("drawerOverlay").classList.remove("open"); });
-    $("drModels").addEventListener("click", async (e) => { const b = e.target.closest("button[data-copy-model]"); if (!b) return; await navigator.clipboard.writeText(b.dataset.copyModel); toast(`Copied ${b.dataset.copyModel}`); });
+    $("drModels").addEventListener("click", (e) => { const b = e.target.closest("button[data-copy-model]"); if (!b) return; void copyText(b.dataset.copyModel, `Copied ${b.dataset.copyModel}`); });
     $("btnDrSave").addEventListener("click", async () => {
       const id = state.drawerProviderId; if (!id) return;
       const body = { customBaseUrl: $("drBaseUrl").value.trim() || null };
@@ -834,7 +875,7 @@
     $("btnDrTest").addEventListener("click", () => {
       const p = state.providers.find((x) => x.id === state.drawerProviderId); if (!p) return;
       const mod = (p.modalities || [])[0] || "text";
-      if (["text", "search", "reader", "translate", "tools", "image", "audio", "embedding"].includes(mod)) { $("pgModality").value = mod; syncPgModalityUI(); }
+      if (Object.prototype.hasOwnProperty.call(PG_SAMPLES, mod)) { $("pgModality").value = mod; syncPgModalityUI(); }
       $("pgModel").value = `${p.id}/${p.models?.[0]?.id || "default"}`; $("drawerOverlay").classList.remove("open"); switchTab("playground"); toast(`Loaded ${p.id} in Playground`);
     });
     $("metaSearch").addEventListener("input", () => { state.metaOffset = 0; void loadMetaPool(); });
@@ -842,16 +883,15 @@
     $("metaCatFilter").addEventListener("change", () => { state.metaOffset = 0; void loadMetaPool(); });
     $("btnMetaPrev").addEventListener("click", () => { state.metaOffset = Math.max(0, state.metaOffset - state.metaLimit); void loadMetaPool(); });
     $("btnMetaNext").addEventListener("click", () => { if (state.metaOffset + state.metaLimit < state.metaTotal) { state.metaOffset += state.metaLimit; void loadMetaPool(); } });
-    $("metaBody").addEventListener("click", async (ev) => {
+    $("metaBody").addEventListener("click", (ev) => {
       const btn = ev.target.closest("button[data-copy-meta]"); if (!btn) return;
       const id = btn.dataset.copyMeta;
-      await navigator.clipboard.writeText(`curl ${window.location.origin}/v1/tools/call -H "Authorization: Bearer ${state.lastCreatedKey}" -H "Content-Type: application/json" -d '{"endpointId":"${id}"}'`);
-      toast(`Copied /v1/tools/call cURL for ${id}`);
+      void copyText(`curl ${window.location.origin}/v1/tools/call -H "Authorization: Bearer ${state.lastCreatedKey}" -H "Content-Type: application/json" -d '{"endpointId":"${id}"}'`, `Copied /v1/tools/call cURL for ${id}`);
     });
     $("aliasesGrid").addEventListener("click", (ev) => {
       const btn = ev.target.closest("button[data-try-alias]"); if (!btn) return;
       const mod = btn.dataset.tryMod;
-      if (["text", "search", "reader", "translate", "tools", "image", "audio", "embedding"].includes(mod)) { $("pgModality").value = mod; syncPgModalityUI(); }
+      if (Object.prototype.hasOwnProperty.call(PG_SAMPLES, mod)) { $("pgModality").value = mod; syncPgModalityUI(); }
       $("pgModel").value = btn.dataset.tryAlias; switchTab("playground"); toast(`Loaded alias "${btn.dataset.tryAlias}"`);
     });
     document.querySelectorAll("[data-scope-preset]").forEach((btn) => btn.addEventListener("click", () => {
@@ -865,8 +905,8 @@
         state.lastCreatedKey = res.rawKey; $("newKeyValue").textContent = res.rawKey; $("newKeyBanner").classList.remove("hidden"); $("keyName").value = ""; renderQuickstart(); toast("API key generated"); loadAll();
       } catch (e) { toast(`Error: ${e.message}`); }
     });
-    $("btnCopyNewKey").addEventListener("click", async () => { await navigator.clipboard.writeText($("newKeyValue").textContent); toast("API key copied"); });
-    $("btnCopyEnvKey").addEventListener("click", async () => { await navigator.clipboard.writeText(`export OPENAI_BASE_URL="${window.location.origin}/v1"\nexport OPENAI_API_KEY="${$("newKeyValue").textContent}"`); toast("Env exports copied"); });
+    $("btnCopyNewKey").addEventListener("click", () => void copyText($("newKeyValue").textContent, "API key copied"));
+    $("btnCopyEnvKey").addEventListener("click", () => void copyText(`export OPENAI_BASE_URL="${window.location.origin}/v1"\nexport OPENAI_API_KEY="${$("newKeyValue").textContent}"`, "Env exports copied"));
     $("keysBody").addEventListener("click", async (ev) => {
       const btn = ev.target.closest("button"); if (!btn) return;
       try {
@@ -887,7 +927,7 @@
     function syncPgModalityUI() { const m = $("pgModality").value; $("pgTranslateRow").classList.toggle("hidden", m !== "translate"); $("pgModel").value = PG_SAMPLES[m]?.model || "auto"; }
     $("pgModality").addEventListener("change", syncPgModalityUI);
     $("btnPgSample").addEventListener("click", () => { const m = $("pgModality").value, s = PG_SAMPLES[m]; if (s) { $("pgModel").value = s.model; $("pgInput").value = s.input; toast(`Loaded ${m} sample`); } });
-    $("btnCopyPgOut").addEventListener("click", async () => { await navigator.clipboard.writeText($("pgOutput").textContent); toast("Response copied"); });
+    $("btnCopyPgOut").addEventListener("click", () => void copyText($("pgOutput").textContent, "Response copied"));
     $("btnRunPg").addEventListener("click", async () => {
       const modality = $("pgModality").value, model = $("pgModel").value.trim() || "auto", input = $("pgInput").value.trim(), race = $("pgRace").checked;
       if (!input) { toast("Enter a prompt, query, URL, or path first"); return; }
@@ -906,13 +946,13 @@
         const prov = res.headers.get("X-ZeroPool-Provider") || "-", modUsed = res.headers.get("X-ZeroPool-Model") || "-", lat = res.headers.get("X-ZeroPool-Latency-Ms") || "-", cache = res.headers.get("X-ZeroPool-Cache") || "-", raced = res.headers.get("X-ZeroPool-Raced") === "true";
         $("pgMeta").innerHTML = `<span class="badge ${res.ok ? "b-green" : "b-red"}">HTTP ${res.status}</span><span class="badge b-blue">${esc(prov)}</span><span class="badge b-gray mono">${esc(modUsed)}</span><span class="badge b-gray num">${esc(lat)} ms</span><span class="badge ${cache === "HIT" ? "b-cyan" : "b-gray"}">Cache: ${esc(cache)}</span>${raced ? '<span class="badge b-purple">RACED</span>' : ""}`;
         const ct = res.headers.get("content-type") || "";
-        if (ct.startsWith("audio/")) { const blob = await res.blob(); $("pgVisual").innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%;"></audio>`; $("pgOutput").textContent = `Audio stream received (${blob.size} bytes, ${ct})`; }
+        if (ct.startsWith("audio/")) { const blob = await res.blob(); if (state.lastAudioUrl) URL.revokeObjectURL(state.lastAudioUrl); state.lastAudioUrl = URL.createObjectURL(blob); $("pgVisual").innerHTML = `<audio controls src="${state.lastAudioUrl}" style="width:100%;"></audio>`; $("pgOutput").textContent = `Audio stream received (${blob.size} bytes, ${ct})`; }
         else {
           const text = await res.text();
           try {
             const json = JSON.parse(text);
             if (modality === "image" && json.data?.[0]?.url) $("pgVisual").innerHTML = `<img src="${esc(json.data[0].url)}" alt="Generated" style="max-width:100%; max-height:360px; border-radius:8px; border:1px solid var(--border);" />`;
-            else if (modality === "search" && Array.isArray(json.results)) $("pgVisual").innerHTML = json.results.slice(0, 5).map((r) => `<div class="search-result-card"><a href="${esc(r.url || "#")}" target="_blank" rel="noopener">${esc(r.title || "Result")}</a><div class="muted" style="font-size:12px; margin-top:3px;">${esc((r.snippet || "").slice(0, 200))}</div></div>`).join("");
+            else if (modality === "search" && Array.isArray(json.results)) $("pgVisual").innerHTML = json.results.slice(0, 5).map((r) => `<div class="search-result-card"><a href="${esc(r.url || "#")}" target="_blank" rel="noopener noreferrer">${esc(r.title || "Result")}</a><div class="muted" style="font-size:12px; margin-top:3px;">${esc((r.snippet || "").slice(0, 200))}</div></div>`).join("");
             else if (modality === "translate" && json.translatedText) $("pgVisual").innerHTML = `<div class="banner success" style="margin-bottom:0;"><strong>Translation (${esc(json.source)} -> ${esc(json.target)}):</strong> <span>${esc(json.translatedText)}</span></div>`;
             $("pgOutput").textContent = JSON.stringify(json, null, 2);
           } catch { $("pgOutput").textContent = text; }
@@ -933,10 +973,13 @@
     $("btnRefreshLogs").addEventListener("click", loadAll);
     $("btnExportLogs").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `zeropool-logs-${new Date().toISOString().slice(0, 10)}.json`; a.click(); toast("Exported logs JSON");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `zeropool-logs-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Exported logs JSON");
     });
     document.querySelectorAll("[data-qs]").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll("[data-qs]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); state.qsTab = btn.dataset.qs; renderQuickstart(); }));
-    $("btnCopyQs").addEventListener("click", async () => { await navigator.clipboard.writeText($("qsCode").textContent); toast("Snippet copied"); });
+    $("btnCopyQs").addEventListener("click", () => void copyText($("qsCode").textContent, "Snippet copied"));
     applyTheme(state.theme); renderScopeCheckboxes("keyScopes", ALL_MODALITIES); renderScopeCheckboxes("cpModalities", ["text"]); renderQuickstart();
     if (state.token) { $("adminToken").value = state.token; loadAll(); } else { $("authNotice").classList.remove("hidden"); }
   </script>

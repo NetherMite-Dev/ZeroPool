@@ -2,6 +2,19 @@
 
 All automated nightly syncs and manual registry updates are recorded here.
 
+## 2026.12.30 — Nightly Keyless Provider Sync
+- **Re-probed all 34 keyless providers (`lastVerified` -> `2026-12-30`):**
+  - **Strong & faster:** `ovhcloud-anon` **624ms**, `kilo-gateway` **303ms**, `firecrawl-keyless` **429ms**, `jina-reader` **393ms**, `pollinations-image-classic` **515ms**, `ai-horde-image` **535ms**, `ai-horde-text` **315ms**, `llm7-io` **509ms** (`experimental`), `github-public-search` **123ms**, `arxiv-search` **229ms**, `openalex-search` **299ms**, `open-meteo` **390ms**, `frankfurter-fx` **210ms** (`/v2/currencies`), `npm-registry` **248ms**, `pypi-registry` **160ms**, `osv-vulns` **318ms**, `dictionary-dev` **291ms**.
+  - **Flagged / Monitoring (no removals tonight):**
+    - `gutendex-search` (`degraded`): timed out after **25.1s** (2nd consecutive night timeout after Dec 29; flagged for pruning if dead next run).
+    - `context-dev-keyless` (`experimental`): returned HTTP 401 (`Keyless access isn't available for this request`) on shared cloud IP; monitoring.
+    - `tavily-keyless` (`experimental`): HTTP 429 `ip_rate_limit_exceeded` (2nd consecutive night on shared cloud IP).
+    - `mymemory-translate` (`active`): HTTP 429 daily anonymous quota exhausted on shared cloud IP (normal on residential IPs at 5K chars/day). Cleaned up stale LibreTranslate reference in `translate-best` alias description.
+    - `searxng-public` (`experimental`): returned HTML bot challenge instead of JSON.
+    - `binance-market` (`active`): HTTP 451 geo-restriction on US cloud runner IP.
+- **New candidate rejected:** `GrexLabs` (`https://www.grexlabs.in/api/v1`) — `/models` returned HTTP 200 (445ms) but `POST /chat/completions` returned HTTP 403 Cloudflare bot challenge (`Just a moment...`). Not added.
+- **Totals (`v2026.12.30`):** 56 curated providers (34 `keyless` [29 `active`, 4 `experimental`, 1 `degraded`], 6 `local-no-key`, 16 `byok-optional`), 16 aliases.
+
 ## 2026.12.29 — Nightly Keyless Provider Sync
 - **Pruned 2 dead keyless providers (3rd consecutive night failure):**
   - `libretranslate-cutie` (timed out >10.7s on Dec 29 after HTTP 503 on Dec 27 & Dec 28)

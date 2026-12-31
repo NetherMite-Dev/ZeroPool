@@ -2,6 +2,19 @@
 
 All automated nightly syncs and manual registry updates are recorded here.
 
+## 2026.12.31 — Nightly Keyless Provider Sync
+- **Promoted `gutendex-search` (`degraded` -> `active`):** Recovered from 25.1s timeout to **HTTP 200 in 368ms** on `/books/?ids=1342` (updated `healthCheckPath`).
+- **Recovered `mymemory-translate`:** Back to **HTTP 200 (797ms, `quotaFinished: false`)**.
+- **Re-probed all 34 keyless providers (`lastVerified` -> `2026-12-31`):**
+  - **Strong & fast:** `firecrawl-keyless` **376ms**, `kilo-gateway` **272ms**, `ovhcloud-anon` **807ms**, `llm7-io` **334ms** (`experimental`), `pollinations-image-classic` **405ms**, `ai-horde-image` **404ms**, `ai-horde-text` **288ms**, `jina-reader` **437ms**, `github-public-search` **124ms**, `arxiv-search` **158ms**, `npm-registry` **118ms**, `pypi-registry` **111ms**, `open-meteo` **262ms**, `frankfurter-fx` **234ms**, `osv-vulns` **273ms**, `dictionary-dev` **266ms**.
+  - **Flagged / Monitoring (0 removed, 0 downgraded):**
+    - `tavily-keyless` (`experimental`): HTTP 429 `ip_rate_limit_exceeded` (3rd consecutive night on shared cloud IP; docs still list `X-Tavily-Access-Mode: keyless`).
+    - `context-dev-keyless` (`experimental`): HTTP 401 (`Keyless access isn't available for this request`, 2nd night on shared cloud IP).
+    - `searxng-public` (`experimental`): HTML bot challenge instead of JSON.
+    - `binance-market` (`active`): HTTP 451 geo-restriction on US cloud runner IP.
+- **BYOK tier docs truth-sync (`lastVerified` -> `2026-12-31`):** Updated `rateLimitNote` on `cerebras-byok` (card required, $5 30-day trial), `together-byok` ($15 min credit purchase), `huggingface-byok` ($0.10/mo free credit removed), `cohere-byok` (non-commercial eval only), and `gemini-byok` (EEA/CH/UK Paid Services rule, 2.5 Pro/Flash deprecated). Noted new **keyed** free search APIs (`TinySearch`, `Keenable`, `LangSearch`) excluded from keyless REST tier.
+- **Totals (`v2026.12.31`):** 56 curated providers (34 `keyless` [30 `active`, 4 `experimental`, 0 `degraded`], 6 `local-no-key`, 16 `byok-optional`), 16 aliases.
+
 ## 2026.12.30 — Nightly Keyless Provider Sync
 - **Re-probed all 34 keyless providers (`lastVerified` -> `2026-12-30`):**
   - **Strong & faster:** `ovhcloud-anon` **624ms**, `kilo-gateway` **303ms**, `firecrawl-keyless` **429ms**, `jina-reader` **393ms**, `pollinations-image-classic` **515ms**, `ai-horde-image` **535ms**, `ai-horde-text` **315ms**, `llm7-io` **509ms** (`experimental`), `github-public-search` **123ms**, `arxiv-search` **229ms**, `openalex-search` **299ms**, `open-meteo` **390ms**, `frankfurter-fx` **210ms** (`/v2/currencies`), `npm-registry` **248ms**, `pypi-registry` **160ms**, `osv-vulns` **318ms**, `dictionary-dev` **291ms**.

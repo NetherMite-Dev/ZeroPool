@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroPool v3.0 — Mission Control &amp; 1,000+ Keyless Meta-Pool</title>
+  <title>ZeroPool v3.0 — Admin Dashboard &amp; 1,000+ Keyless Meta-Pool</title>
   <style>
     :root {
       --bg: #070a0f;
@@ -18,6 +18,10 @@
       --accent: #10b981;
       --accent-bright: #34d399;
       --accent-dim: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(16, 185, 129, 0.42);
+      --accent-border-soft: rgba(16, 185, 129, 0.28);
+      --accent-pill-bg: rgba(16, 185, 129, 0.22);
+      --accent-ring: rgba(52, 211, 153, 0.22);
       --primary-ink: #032217;
       --code-text: #dbeafe;
       --blue: #60a5fa;
@@ -26,11 +30,15 @@
       --amber-dim: rgba(245, 158, 11, 0.14);
       --red: #f87171;
       --red-dim: rgba(248, 113, 113, 0.14);
+      --red-ring: rgba(248, 113, 113, 0.22);
+      --red-border: rgba(248, 113, 113, 0.38);
+      --red-hover: rgba(248, 113, 113, 0.24);
       --purple: #c084fc;
       --purple-dim: rgba(192, 132, 252, 0.14);
       --cyan: #22d3ee;
       --cyan-dim: rgba(34, 211, 238, 0.14);
       --code-bg: #05080d;
+      --overlay-bg: rgba(3, 6, 12, 0.65);
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       --radius: 12px;
       --radius-sm: 8px;
@@ -52,17 +60,25 @@
       --accent: #059669;
       --accent-bright: #047857;
       --accent-dim: rgba(5, 150, 105, 0.12);
+      --accent-border: rgba(5, 150, 105, 0.38);
+      --accent-border-soft: rgba(5, 150, 105, 0.24);
+      --accent-pill-bg: rgba(5, 150, 105, 0.18);
+      --accent-ring: rgba(4, 120, 87, 0.2);
       --blue: #2563eb;
       --blue-dim: rgba(37, 99, 235, 0.11);
       --amber: #d97706;
       --amber-dim: rgba(217, 119, 6, 0.12);
       --red: #dc2626;
       --red-dim: rgba(220, 38, 38, 0.11);
+      --red-ring: rgba(220, 38, 38, 0.18);
+      --red-border: rgba(220, 38, 38, 0.32);
+      --red-hover: rgba(220, 38, 38, 0.18);
       --purple: #9333ea;
       --purple-dim: rgba(147, 51, 234, 0.11);
       --cyan: #0891b2;
       --cyan-dim: rgba(8, 145, 178, 0.11);
       --code-bg: #0f172a;
+      --overlay-bg: rgba(15, 23, 42, 0.45);
       --shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
     }
     * { box-sizing: border-box; }
@@ -73,26 +89,26 @@
     .app-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
     aside.sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 12px; gap: 14px; overflow-y: auto; z-index: 20; }
     .brand { display: flex; align-items: center; gap: 11px; padding: 4px 6px; }
-    .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-dim); border: 1px solid rgba(16, 185, 129, 0.42); display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--accent-bright); letter-spacing: -0.04em; flex-shrink: 0; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-dim); border: 1px solid var(--accent-border); display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--accent-bright); letter-spacing: -0.04em; flex-shrink: 0; }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
     .version-pill { padding: 1px 6px; font-size: 10px; font-weight: 700; border-radius: 999px; background: var(--accent-dim); color: var(--accent-bright); letter-spacing: 0.02em; }
     .brand .sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
-    .cmd-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 7px 10px; background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 12px; cursor: pointer; }
+    .cmd-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; padding: 7px 10px; background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); font-size: 12px; cursor: pointer; }
     .cmd-trigger:hover { border-color: var(--border-strong); color: var(--text); }
     .kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
     nav.tabs { display: flex; flex-direction: column; gap: 3px; }
     .nav-section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--subtle); padding: 8px 10px 4px; font-weight: 700; }
-    nav.tabs button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; }
+    nav.tabs button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; text-align: left; background: transparent; border: 1px solid transparent; color: var(--muted); padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s; }
     nav.tabs button:hover { background: var(--elevated); color: var(--text); }
-    nav.tabs button.active { background: var(--accent-dim); color: var(--accent-bright); border-color: rgba(16, 185, 129, 0.28); font-weight: 600; }
+    nav.tabs button.active { background: var(--accent-dim); color: var(--accent-bright); border-color: var(--accent-border-soft); font-weight: 600; }
     .nav-left { display: inline-flex; align-items: center; gap: 8px; }
     .nav-count { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 999px; background: var(--elevated); color: var(--muted); font-variant-numeric: tabular-nums; }
-    nav.tabs button.active .nav-count { background: rgba(16, 185, 129, 0.22); color: var(--accent-bright); }
+    nav.tabs button.active .nav-count { background: var(--accent-pill-bg); color: var(--accent-bright); }
     .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
     .conn-pill { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); padding: 6px 9px; border-radius: var(--radius-sm); background: var(--elevated); border: 1px solid var(--border); }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--subtle); flex-shrink: 0; }
-    .dot.live { background: var(--accent-bright); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22); }
-    .dot.err { background: var(--red); box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.22); }
+    .dot.live { background: var(--accent-bright); box-shadow: 0 0 0 3px var(--accent-ring); }
+    .dot.err { background: var(--red); box-shadow: 0 0 0 3px var(--red-ring); }
     .main-col { display: flex; flex-direction: column; min-width: 0; }
     header.topbar { position: sticky; top: 0; z-index: 15; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 24px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
     .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -103,17 +119,18 @@
     main.content { padding: 20px 24px 64px; max-width: 1420px; width: 100%; }
     input, select, textarea, button { font-family: inherit; font-size: 13px; }
     input[type="text"], input[type="password"], input[type="number"], input[type="url"], select, textarea { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; transition: border-color 0.14s; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="url"], select { min-height: 36px; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
-    button { cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; background: var(--elevated); color: var(--text); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.14s, border-color 0.14s, transform 0.08s; }
+    button { cursor: pointer; min-height: 36px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; background: var(--elevated); color: var(--text); font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.14s, border-color 0.14s, transform 0.08s; }
     button:hover { background: var(--hover); border-color: var(--border-strong); }
     button:active { transform: translateY(1px); }
     button.primary { background: var(--accent); color: var(--primary-ink); border-color: var(--accent); font-weight: 600; }
     button.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
-    button.danger { background: var(--red-dim); color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
-    button.danger:hover { background: rgba(248, 113, 113, 0.24); }
+    button.danger { background: var(--red-dim); color: var(--red); border-color: var(--red-border); }
+    button.danger:hover { background: var(--red-hover); }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.ghost:hover { background: var(--elevated); color: var(--text); }
-    button.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+    button.sm { min-height: 32px; padding: 4px 10px; font-size: 12px; border-radius: 6px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
@@ -127,19 +144,21 @@
     .kpi .meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .modality-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
-    .mod-tile { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 11px; cursor: pointer; transition: border-color 0.14s, background 0.14s; text-align: left; display: flex; flex-direction: column; gap: 4px; }
+    .mod-tile { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 11px; cursor: pointer; transition: border-color 0.14s, background 0.14s; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     .mod-tile:hover { border-color: var(--accent); background: var(--hover); }
     .mod-tile .m-name { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); }
     .mod-tile .m-stat { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .stacked-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--elevated); margin: 10px 0; gap: 2px; }
     .stacked-bar > span { display: block; height: 100%; }
     .feed-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+    .feed-name { width: 190px; }
+    .feed-count { width: 55px; text-align: right; }
     .feed-bar-wrap { flex: 1; height: 7px; border-radius: 999px; background: var(--elevated); overflow: hidden; }
     .feed-bar-wrap > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--blue)); }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .chip { padding: 5px 11px; border-radius: 999px; font-size: 12px; background: var(--elevated); border: 1px solid var(--border); color: var(--muted); }
-    .chip.active { background: var(--accent-dim); color: var(--accent-bright); border-color: rgba(16, 185, 129, 0.45); font-weight: 600; }
+    .chip { min-height: 36px; padding: 5px 12px; border-radius: 999px; font-size: 12px; background: var(--elevated); border: 1px solid var(--border); color: var(--muted); }
+    .chip.active { background: var(--accent-dim); color: var(--accent-bright); border-color: var(--accent-border); font-weight: 600; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 13px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -148,7 +167,7 @@
     tr:last-child td { border-bottom: none; }
     .provider-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
     .p-card { width: 100%; text-align: left; align-items: stretch; justify-content: flex-start; font-weight: 400; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; transition: border-color 0.14s, transform 0.14s; cursor: pointer; }
-    .link-btn { background: transparent; border: none; padding: 0; color: var(--text); font-weight: 650; text-align: left; justify-content: flex-start; }
+    .link-btn { min-height: auto; background: transparent; border: none; padding: 0; color: var(--text); font-weight: 650; text-align: left; justify-content: flex-start; }
     .link-btn:hover { background: transparent; color: var(--accent-bright); }
     .p-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
     .p-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -164,7 +183,9 @@
     .muted { color: var(--muted); }
     .num { font-variant-numeric: tabular-nums; }
     .mod-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .mod-badge { align-self: flex-start; }
     .health-bar { width: 78px; height: 6px; background: var(--elevated); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .health-bar-full { width: 100%; }
     .health-bar > span { display: block; height: 100%; border-radius: 999px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; }
@@ -173,29 +194,66 @@
     .scope-grid label { display: inline-flex; align-items: center; gap: 5px; color: var(--text); font-size: 12px; cursor: pointer; }
     pre.code { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.55; margin: 0; color: var(--code-text); white-space: pre-wrap; word-break: break-word; }
     .banner { padding: 12px 15px; border-radius: var(--radius-sm); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .banner.success { background: var(--accent-dim); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--accent-bright); }
-    .banner.error { background: var(--red-dim); border: 1px solid rgba(248, 113, 113, 0.4); color: var(--red); }
+    .banner.success { background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent-bright); }
+    .banner.error { background: var(--red-dim); border: 1px solid var(--red-border); color: var(--red); }
     .alias-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
     .alias-card { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
     .alias-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .alias-name { font-size: 14px; font-weight: 700; }
     .chain-list { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .chain-step { font-family: var(--mono); font-size: 11px; padding: 3px 7px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
     .pg-split { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.25fr); gap: 16px; align-items: start; }
     .search-result-card { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; }
     .search-result-card a { color: var(--blue); text-decoration: none; font-weight: 600; }
     .search-result-card a:hover { text-decoration: underline; }
-    .overlay { position: fixed; inset: 0; background: rgba(3, 6, 12, 0.65); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .overlay { position: fixed; inset: 0; background: var(--overlay-bg); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; }
     .overlay.open { display: flex; }
     .drawer-overlay { justify-content: flex-end; padding: 0; }
     .drawer { width: min(480px, 100vw); height: 100vh; background: var(--surface); border-left: 1px solid var(--border); padding: 20px; overflow-y: auto; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+    .drawer-stats { margin-bottom: 0; padding: 12px; }
+    .drawer-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+    .span-2 { grid-column: span 2; }
     .cmd-modal { width: min(560px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
     .cmd-input { width: 100%; padding: 14px 16px; border: none; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font-size: 14px; border-radius: 0; }
     .cmd-list { max-height: 340px; overflow-y: auto; padding: 6px; }
     .cmd-item { width: 100%; justify-content: space-between; background: transparent; border-color: transparent; padding: 9px 12px; text-align: left; border-radius: var(--radius-sm); }
     .cmd-item:hover, .cmd-item.selected { background: var(--accent-dim); color: var(--accent-bright); }
+    .cmd-empty { padding: 12px; }
     .toast { position: fixed; right: 20px; bottom: 20px; background: var(--elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 0.18s, transform 0.18s; z-index: 80; }
     .toast.show { opacity: 1; transform: translateY(0); }
     .hidden { display: none !important; }
+    .row-gap-xs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .row-gap-sm { display: flex; gap: 6px; }
+    .row-gap-md { display: flex; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .row-between-sm { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .flex-1 { flex: 1; }
+    .select-compact { flex: 1; min-height: 32px; padding: 4px 6px; font-size: 12px; }
+    .input-token { width: 165px; }
+    .input-search { width: 240px; }
+    .input-search-md { width: 260px; }
+    .input-search-lg { width: 290px; }
+    .chart-box { height: 126px; display: flex; align-items: center; justify-content: center; background: var(--elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; }
+    .mix-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12.5px; }
+    .pg-history { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .section-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .field-kicker { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .url-cell { font-size: 11px; max-width: 230px; word-break: break-all; }
+    .pg-audio { width: 100%; }
+    .pg-image { max-width: 100%; max-height: 360px; border-radius: 8px; border: 1px solid var(--border); }
+    .text-2xs { font-size: 11px; }
+    .text-xs { font-size: 11.5px; }
+    .text-sm { font-size: 12px; }
+    .text-md { font-size: 13px; }
+    .mt-2xs { margin-top: 2px; }
+    .mt-xs { margin-top: 3px; }
+    .mt-sm { margin-top: 4px; }
+    .mt-md { margin-top: 12px; }
+    .mb-0 { margin-bottom: 0; }
+    .mb-sm { margin-bottom: 10px; }
+    .mb-md { margin-bottom: 12px; }
+    .ml-xs { margin-left: 6px; }
     @media (max-width: 960px) {
       .app-layout { grid-template-columns: 1fr; }
       aside.sidebar { position: fixed; left: 0; top: 0; width: 260px; transform: translateX(-100%); transition: transform 0.2s; z-index: 70; }
@@ -217,27 +275,27 @@
           <div class="sub">Multimodal AI &amp; Meta-Pool Gateway</div>
         </div>
       </div>
-      <button class="cmd-trigger" id="btnOpenCmd" aria-label="Open command palette">
+      <button type="button" class="cmd-trigger" id="btnOpenCmd" aria-label="Open command palette">
         <span>Quick Actions...</span>
         <span class="kbd">Ctrl K</span>
       </button>
       <nav class="tabs" role="tablist" aria-label="Dashboard sections">
         <div class="nav-section-label">Control Plane</div>
         <button type="button" class="active" data-tab="overview" role="tab" aria-selected="true" tabindex="0"><span class="nav-left">Overview</span><span class="nav-count" id="navHealthBadge">-</span></button>
-        <button type="button" data-tab="providers" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Curated Providers</span><span class="nav-count" id="navProvCount">55</span></button>
+        <button type="button" data-tab="providers" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Curated Providers</span><span class="nav-count" id="navProvCount">56</span></button>
         <button type="button" data-tab="metapool" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">1,000+ Meta-Pool</span><span class="nav-count" id="navMetaCount">0</span></button>
-        <button type="button" data-tab="aliases" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Smart Aliases</span><span class="nav-count" id="navAliasCount">16</span></button>
+        <button type="button" data-tab="aliases" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Routing Aliases</span><span class="nav-count" id="navAliasCount">16</span></button>
         <div class="nav-section-label">Developer Tools</div>
-        <button type="button" data-tab="playground" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Playground Studio</span><span class="nav-count">11 mod</span></button>
+        <button type="button" data-tab="playground" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">API Playground</span><span class="nav-count">11 mod</span></button>
         <button type="button" data-tab="keys" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Scoped API Keys</span><span class="nav-count" id="navKeysCount">0</span></button>
         <button type="button" data-tab="logs" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">Telemetry Logs</span><span class="nav-count" id="navLogsCount">0</span></button>
         <button type="button" data-tab="quickstart" role="tab" aria-selected="false" tabindex="-1"><span class="nav-left">SDK &amp; CLI Quickstart</span></button>
       </nav>
       <div class="sidebar-footer">
         <div class="conn-pill"><span class="dot" id="connDot"></span><span id="connLabel">Not connected</span></div>
-        <div style="display:flex; gap:6px;">
-          <button id="btnTheme" class="sm" style="flex:1;" title="Toggle Dark/Light theme">Theme</button>
-          <select id="autoRefresh" aria-label="Auto refresh interval" style="flex:1; padding:4px 6px; font-size:12px;">
+        <div class="row-gap-sm">
+          <button type="button" id="btnTheme" class="sm flex-1" title="Toggle Dark/Light theme">Theme</button>
+          <select id="autoRefresh" aria-label="Auto refresh interval" class="select-compact">
             <option value="0">Refresh: Off</option>
             <option value="10000">Every 10s</option>
             <option value="30000">Every 30s</option>
@@ -249,18 +307,18 @@
     <div class="main-col">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="mobile-menu-btn sm" id="btnMobileMenu" aria-label="Toggle navigation">Menu</button>
+          <button type="button" class="mobile-menu-btn sm" id="btnMobileMenu" aria-label="Toggle navigation">Menu</button>
           <div>
-            <div class="page-title" id="activeTabTitle">Mission Control Overview</div>
+            <div class="page-title" id="activeTabTitle">Gateway Overview</div>
             <div class="page-sub" id="registryMeta">Self-hosted multimodal AI &amp; 1,000+ keyless Meta-Pool gateway</div>
           </div>
         </div>
         <div class="top-actions">
-          <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token" style="width:165px;" />
-          <button id="btnConnect" class="primary">Connect</button>
-          <button id="btnSync" title="Sync curated registry from GitHub">Sync Registry</button>
-          <button id="btnProbe" title="Probe healthy endpoints">Probe Pool</button>
-          <button id="btnClearCache" title="Clear LRU response cache">Clear Cache</button>
+          <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token" class="input-token" />
+          <button type="button" id="btnConnect" class="primary">Connect</button>
+          <button type="button" id="btnSync" title="Sync curated registry from GitHub">Sync Registry</button>
+          <button type="button" id="btnProbe" title="Probe healthy endpoints">Probe Pool</button>
+          <button type="button" id="btnClearCache" title="Clear LRU response cache">Clear Cache</button>
         </div>
       </header>
 
@@ -282,21 +340,21 @@
 
           <div class="two-col">
             <div class="card">
-              <div class="card-head"><h2>11-Modality Live Coverage Matrix</h2><span class="muted" style="font-size:11.5px;">Click any tile to filter Providers</span></div>
+              <div class="card-head"><h2>11-Modality Live Coverage Matrix</h2><span class="muted text-xs">Click any tile to filter Providers</span></div>
               <div class="modality-grid" id="modalityMatrix"></div>
             </div>
             <div class="card">
-              <div class="card-head"><h2>Recent Request Latency Telemetry</h2><span class="mono muted" id="sparkSummary" style="font-size:11.5px;">No traffic yet</span></div>
-              <div id="latencyChartWrap" style="height:126px; display:flex; align-items:center; justify-content:center; background:var(--elevated); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px;"><span class="muted">Run a Playground request or connect live traffic to render telemetry.</span></div>
-              <div style="margin-top:12px;">
-                <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);"><span>Provider Auth Composition</span><span class="mono" id="mixLegend">Keyless / Local / BYOK</span></div>
+              <div class="card-head"><h2>Recent Request Latency Telemetry</h2><span class="mono muted text-xs" id="sparkSummary">No traffic yet</span></div>
+              <div id="latencyChartWrap" class="chart-box"><span class="muted">Run a Playground request or connect live traffic to render telemetry.</span></div>
+              <div class="mt-md">
+                <div class="mix-meta"><span>Provider Auth Composition</span><span class="mono" id="mixLegend">Keyless / Local / BYOK</span></div>
                 <div class="stacked-bar" id="mixBar"></div>
               </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-head"><h2>1,000+ Keyless Meta-Pool Feed Health</h2><button id="btnOverviewSyncMeta" class="sm primary">Sync All 4 Live Feeds</button></div>
+            <div class="card-head"><h2>1,000+ Keyless Meta-Pool Feed Health</h2><button type="button" id="btnOverviewSyncMeta" class="sm primary">Sync All 4 Live Feeds</button></div>
             <div id="feedBreakdown"><span class="muted">Click "Sync All 4 Live Feeds" to ingest marcelscruz/public-apis, freepublicapis.com, searx.space, and aihorde.net.</span></div>
           </div>
         </section>
@@ -304,25 +362,25 @@
         <section id="tab-providers" class="panel">
           <div class="toolbar">
             <div class="filter-group">
-              <input id="providerSearch" type="text" placeholder="Search 55+ providers, models, adapters..." style="width:260px;" />
+              <input id="providerSearch" type="text" placeholder="Search 56 providers, models, adapters..." class="input-search-md" />
               <select id="modalityFilter" aria-label="Filter by modality">
                 <option value="">All 11 modalities</option><option value="text">text</option><option value="vision">vision</option><option value="image">image</option><option value="audio">audio</option><option value="stt">stt</option><option value="video">video</option><option value="embedding">embedding</option><option value="search">search</option><option value="reader">reader</option><option value="translate">translate</option><option value="tools">tools</option>
               </select>
-              <button class="chip active" data-auth="">All</button>
-              <button class="chip" data-auth="keyless">Keyless</button>
-              <button class="chip" data-auth="local-no-key">Local</button>
-              <button class="chip" data-auth="byok-optional">BYOK</button>
-              <button class="chip" data-auth="custom">Custom</button>
+              <button type="button" class="chip active" data-auth="">All</button>
+              <button type="button" class="chip" data-auth="keyless">Keyless</button>
+              <button type="button" class="chip" data-auth="local-no-key">Local</button>
+              <button type="button" class="chip" data-auth="byok-optional">BYOK</button>
+              <button type="button" class="chip" data-auth="custom">Custom</button>
             </div>
             <div class="filter-group">
-              <button class="sm" id="btnViewTable">Table</button>
-              <button class="sm" id="btnViewCards">Cards</button>
-              <button id="btnToggleCustomForm" class="primary">+ Custom Provider</button>
+              <button type="button" class="sm" id="btnViewTable">Table</button>
+              <button type="button" class="sm" id="btnViewCards">Cards</button>
+              <button type="button" id="btnToggleCustomForm" class="primary">+ Custom Provider</button>
             </div>
           </div>
 
           <div id="customProviderCard" class="card hidden">
-            <div class="card-head"><h2>Add Custom OpenAI-Compatible Provider</h2><button id="btnCancelCustomProvider" class="sm ghost">Close</button></div>
+            <div class="card-head"><h2>Add Custom OpenAI-Compatible Provider</h2><button type="button" id="btnCancelCustomProvider" class="sm ghost">Close</button></div>
             <div class="form-grid">
               <div class="field"><label for="cpId">Provider ID (lowercase slug)</label><input id="cpId" type="text" placeholder="my-vllm-box" /></div>
               <div class="field"><label for="cpName">Display Name</label><input id="cpName" type="text" placeholder="My Home GPU Server" /></div>
@@ -331,8 +389,8 @@
               <div class="field"><label for="cpModel">Default Model ID</label><input id="cpModel" type="text" placeholder="llama-3.3-70b" /></div>
               <div class="field"><label for="cpByok">Optional API Key (AES-256-GCM)</label><input id="cpByok" type="password" placeholder="Optional" /></div>
             </div>
-            <div class="field" style="margin-bottom:12px;"><label>Modalities</label><div class="scope-grid" id="cpModalities"></div></div>
-            <button id="btnSaveCustomProvider" class="primary">Save Custom Provider</button>
+            <div class="field mb-md"><label>Modalities</label><div class="scope-grid" id="cpModalities"></div></div>
+            <button type="button" id="btnSaveCustomProvider" class="primary">Save Custom Provider</button>
           </div>
 
           <div id="providersTableWrap" class="table-wrap">
@@ -349,13 +407,13 @@
             <div class="card-head">
               <div>
                 <h2>1,000+ Keyless Meta-Pool Explorer</h2>
-                <div class="muted" style="font-size:12px; margin-top:2px;">Live SQLite aggregator pulling <span class="mono">marcelscruz/public-apis</span>, <span class="mono">freepublicapis.com</span>, <span class="mono">searx.space</span>, and <span class="mono">aihorde.net</span> with SSRF guard &amp; 401/403 auth-drift quarantine.</div>
+                <div class="muted text-sm mt-2xs">Live SQLite aggregator pulling <span class="mono">marcelscruz/public-apis</span>, <span class="mono">freepublicapis.com</span>, <span class="mono">searx.space</span>, and <span class="mono">aihorde.net</span> with SSRF guard &amp; 401/403 auth-drift quarantine.</div>
               </div>
-              <button id="btnSyncMeta" class="primary">Sync 1,000+ Live Feeds</button>
+              <button type="button" id="btnSyncMeta" class="primary">Sync 1,000+ Live Feeds</button>
             </div>
-            <div class="toolbar" style="margin-bottom:0;">
+            <div class="toolbar mb-0">
               <div class="filter-group">
-                <input id="metaSearch" type="text" placeholder="Search 1,000+ keyless APIs, SearXNG, Horde models..." style="width:290px;" />
+                <input id="metaSearch" type="text" placeholder="Search 1,000+ keyless APIs, SearXNG, Horde models..." class="input-search-lg" />
                 <select id="metaSourceFilter" aria-label="Filter by source feed">
                   <option value="">All 4 Feeds</option>
                   <option value="marcelscruz-public-apis">marcelscruz/public-apis</option>
@@ -366,9 +424,9 @@
                 <select id="metaCatFilter" aria-label="Filter by category"><option value="">All Categories</option></select>
               </div>
               <div class="filter-group">
-                <span id="metaCountLabel" class="mono muted" style="font-size:12px;"></span>
-                <button id="btnMetaPrev" class="sm">Prev</button>
-                <button id="btnMetaNext" class="sm">Next</button>
+                <span id="metaCountLabel" class="mono muted text-sm"></span>
+                <button type="button" id="btnMetaPrev" class="sm">Prev</button>
+                <button type="button" id="btnMetaNext" class="sm">Next</button>
               </div>
             </div>
           </div>
@@ -382,7 +440,7 @@
 
         <section id="tab-aliases" class="panel">
           <div class="card">
-            <div class="card-head"><h2>16 Smart Routing Aliases</h2><span class="muted" style="font-size:12px;">Pass any alias as <span class="mono">model</span> for automatic failover &amp; hedged racing</span></div>
+            <div class="card-head"><h2>16 Routing Aliases</h2><span class="muted text-sm">Pass any alias as <span class="mono">model</span> for automatic failover &amp; hedged racing</span></div>
             <div class="alias-grid" id="aliasesGrid"></div>
           </div>
         </section>
@@ -390,7 +448,7 @@
         <section id="tab-playground" class="panel">
           <div class="pg-split">
             <div class="card">
-              <div class="card-head"><h2>Request Composer</h2><button id="btnPgSample" class="sm">Load Sample</button></div>
+              <div class="card-head"><h2>Request Composer</h2><button type="button" id="btnPgSample" class="sm">Load Sample</button></div>
               <div class="form-grid">
                 <div class="field">
                   <label for="pgModality">Modality</label>
@@ -405,7 +463,7 @@
                     <option value="embedding">Embeddings (/v1/embeddings)</option>
                   </select>
                 </div>
-                <div class="field"><label for="pgModel">Model or Smart Alias</label><input id="pgModel" type="text" value="auto" placeholder="auto, fast, coding, search-papers..." /></div>
+                <div class="field"><label for="pgModel">Model or Routing Alias</label><input id="pgModel" type="text" value="auto" placeholder="auto, fast, coding, search-papers..." /></div>
               </div>
               <div id="pgTranslateRow" class="form-grid hidden">
                 <div class="field"><label for="pgSourceLang">Source Language</label><input id="pgSourceLang" type="text" value="en" placeholder="en" /></div>
@@ -416,23 +474,23 @@
                   </select>
                 </div>
               </div>
-              <div class="field" style="margin-bottom:10px;">
+              <div class="field mb-sm">
                 <label for="pgInput" id="pgInputLabel">Prompt / Query / URL / Tool Path</label>
                 <textarea id="pgInput" rows="4" placeholder="Enter your prompt, search query, URL, text to translate, or tool path (e.g. /forecast?latitude=28.61&longitude=77.21&current_weather=true)..."></textarea>
               </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-                <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; font-size:12.5px;"><input id="pgRace" type="checkbox" /><span>Parallel Hedged Race (top 2)</span></label>
-                <button id="btnRunPg" class="primary">Run Request</button>
+              <div class="row-between">
+                <label class="check-label"><input id="pgRace" type="checkbox" /><span>Parallel Hedged Race (top 2)</span></label>
+                <button type="button" id="btnRunPg" class="primary">Run Request</button>
               </div>
-              <div id="pgHistoryWrap" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);" class="hidden">
-                <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:6px; font-weight:600;">Recent Runs</div>
+              <div id="pgHistoryWrap" class="pg-history hidden">
+                <div class="section-kicker">Recent Runs</div>
                 <div id="pgHistoryList" class="filter-group"></div>
               </div>
             </div>
             <div class="card">
-              <div class="card-head"><h2>Live Response Inspector</h2><div class="filter-group"><button id="btnCopyPgOut" class="sm">Copy JSON</button></div></div>
-              <div id="pgMeta" class="filter-group" style="margin-bottom:10px;"><span class="badge b-gray">Ready — send a request to inspect routing headers</span></div>
-              <div id="pgVisual" style="margin-bottom:12px;"></div>
+              <div class="card-head"><h2>Live Response Inspector</h2><div class="filter-group"><button type="button" id="btnCopyPgOut" class="sm">Copy JSON</button></div></div>
+              <div id="pgMeta" class="filter-group mb-sm"><span class="badge b-gray">Ready — send a request to inspect routing headers</span></div>
+              <div id="pgVisual" class="mb-md"></div>
               <pre class="code" id="pgOutput">Response payload will appear here.</pre>
             </div>
           </div>
@@ -440,16 +498,16 @@
 
         <section id="tab-keys" class="panel">
           <div id="newKeyBanner" class="banner success hidden">
-            <div><strong>New Scoped API Key Created (copy now — shown once):</strong><div class="mono" id="newKeyValue" style="margin-top:4px; font-size:13px;"></div></div>
-            <div class="filter-group"><button id="btnCopyNewKey" class="sm primary">Copy Key</button><button id="btnCopyEnvKey" class="sm">Copy Env Export</button></div>
+            <div><strong>New Scoped API Key Created (copy now — shown once):</strong><div class="mono text-md mt-sm" id="newKeyValue"></div></div>
+            <div class="filter-group"><button type="button" id="btnCopyNewKey" class="sm primary">Copy Key</button><button type="button" id="btnCopyEnvKey" class="sm">Copy Env Export</button></div>
           </div>
           <div class="card">
             <div class="card-head">
               <h2>Create Scoped API Key</h2>
               <div class="filter-group">
-                <button class="sm" data-scope-preset="all">All 11</button>
-                <button class="sm" data-scope-preset="coding">Coding</button>
-                <button class="sm" data-scope-preset="research">Research &amp; Tools</button>
+                <button type="button" class="sm" data-scope-preset="all">All 11</button>
+                <button type="button" class="sm" data-scope-preset="coding">Coding</button>
+                <button type="button" class="sm" data-scope-preset="research">Research &amp; Tools</button>
               </div>
             </div>
             <div class="form-grid">
@@ -458,8 +516,8 @@
               <div class="field"><label for="keyRpd">RPD Limit</label><input id="keyRpd" type="number" value="2000" min="1" max="1000000" /></div>
               <div class="field"><label for="keyQuota">Monthly Quota (0 = unlimited)</label><input id="keyQuota" type="number" value="0" min="0" max="10000000" /></div>
             </div>
-            <div class="field" style="margin-bottom:12px;"><label>Allowed Modality Scopes (11 total)</label><div class="scope-grid" id="keyScopes"></div></div>
-            <button id="btnCreateKey" class="primary">Generate API Key</button>
+            <div class="field mb-md"><label>Allowed Modality Scopes (11 total)</label><div class="scope-grid" id="keyScopes"></div></div>
+            <button type="button" id="btnCreateKey" class="primary">Generate API Key</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -472,10 +530,10 @@
         <section id="tab-logs" class="panel">
           <div class="toolbar">
             <div class="filter-group">
-              <input id="logSearch" type="text" placeholder="Filter by provider, model, error..." style="width:240px;" />
+              <input id="logSearch" type="text" placeholder="Filter by provider, model, error..." class="input-search" />
               <select id="logStatusFilter" aria-label="Filter logs by status"><option value="">All statuses</option><option value="ok">2xx Success</option><option value="err">Errors (4xx/5xx)</option></select>
             </div>
-            <div class="filter-group"><button id="btnExportLogs" class="sm">Export JSON</button><button id="btnRefreshLogs" class="sm primary">Refresh</button></div>
+            <div class="filter-group"><button type="button" id="btnExportLogs" class="sm">Export JSON</button><button type="button" id="btnRefreshLogs" class="sm primary">Refresh</button></div>
           </div>
           <div class="table-wrap">
             <table>
@@ -487,14 +545,14 @@
 
         <section id="tab-quickstart" class="panel">
           <div class="card">
-            <div class="card-head"><h2>Drop-in SDK, REST &amp; CLI Quickstart</h2><button id="btnCopyQs" class="sm primary">Copy Snippet</button></div>
-            <div class="filter-group" style="margin-bottom:12px;">
-              <button class="chip active" data-qs="openai-js">OpenAI JS/TS</button>
-              <button class="chip" data-qs="python">Python</button>
-              <button class="chip" data-qs="claude">Claude Code / Anthropic</button>
-              <button class="chip" data-qs="curl">cURL (Translate + Search + Reader)</button>
-              <button class="chip" data-qs="tools">1,000+ Meta-Pool Tools</button>
-              <button class="chip" data-qs="cli">ZeroPool CLI</button>
+            <div class="card-head"><h2>Drop-in SDK, REST &amp; CLI Quickstart</h2><button type="button" id="btnCopyQs" class="sm primary">Copy Snippet</button></div>
+            <div class="filter-group mb-md">
+              <button type="button" class="chip active" data-qs="openai-js">OpenAI JS/TS</button>
+              <button type="button" class="chip" data-qs="python">Python</button>
+              <button type="button" class="chip" data-qs="claude">Claude Code / Anthropic</button>
+              <button type="button" class="chip" data-qs="curl">cURL (Translate + Search + Reader)</button>
+              <button type="button" class="chip" data-qs="tools">1,000+ Meta-Pool Tools</button>
+              <button type="button" class="chip" data-qs="cli">ZeroPool CLI</button>
             </div>
             <pre class="code" id="qsCode"></pre>
           </div>
@@ -505,17 +563,17 @@
 
   <div class="overlay drawer-overlay" id="drawerOverlay">
     <div class="drawer" role="dialog" aria-modal="true" aria-label="Provider Inspector">
-      <div class="card-head" style="margin-bottom:0;">
+      <div class="card-head mb-0">
         <div><h2 id="drTitle">Provider</h2><div class="mono muted" id="drId"></div></div>
-        <button id="btnCloseDrawer" class="sm">Close</button>
+        <button type="button" id="btnCloseDrawer" class="sm">Close</button>
       </div>
       <div id="drBadges" class="filter-group"></div>
-      <div id="drStats" class="card" style="margin-bottom:0; padding:12px;"></div>
+      <div id="drStats" class="card drawer-stats"></div>
       <div class="field"><label for="drBaseUrl">Custom Base URL Override (optional)</label><input id="drBaseUrl" type="url" placeholder="Default provider URL" /></div>
       <div class="field"><label for="drByok">BYOK API Key (encrypted with AES-256-GCM at rest)</label><input id="drByok" type="password" placeholder="Leave blank to keep unchanged" /></div>
-      <div style="display:flex; gap:8px;"><button id="btnDrSave" class="primary" style="flex:1;">Save Settings</button><button id="btnDrTest" style="flex:1;">Test in Playground</button></div>
-      <div><div style="font-size:11.5px; color:var(--muted); font-weight:600; margin-bottom:6px;">Available Models (click to copy)</div><div id="drModels" class="filter-group"></div></div>
-      <div id="drNotes" class="muted" style="font-size:12px;"></div>
+      <div class="row-gap-md"><button type="button" id="btnDrSave" class="primary flex-1">Save Settings</button><button type="button" id="btnDrTest" class="flex-1">Test in Playground</button></div>
+      <div><div class="field-kicker">Available Models (click to copy)</div><div id="drModels" class="filter-group"></div></div>
+      <div id="drNotes" class="muted text-sm"></div>
     </div>
   </div>
 
@@ -531,11 +589,11 @@
   <script>
     const ALL_MODALITIES = ["text", "vision", "image", "audio", "stt", "video", "embedding", "search", "reader", "translate", "tools"];
     const TAB_TITLES = {
-      overview: "Mission Control Overview",
-      providers: "Curated Provider Pool (55+)",
+      overview: "Gateway Overview",
+      providers: "Curated Provider Pool (56)",
       metapool: "1,000+ Keyless Meta-Pool Explorer",
-      aliases: "Smart Routing Aliases",
-      playground: "Multimodal Playground Studio",
+      aliases: "Routing Aliases",
+      playground: "Multimodal API Playground",
       keys: "Scoped API Keys & Quotas",
       logs: "Gateway Telemetry & Request Logs",
       quickstart: "Drop-in SDK & CLI Quickstart",
@@ -637,7 +695,7 @@
       if (!entries.length) { fb.innerHTML = `<span class="muted">No Meta-Pool feeds synced yet. Click "Sync All 4 Live Feeds" to ingest 1,000+ keyless endpoints.</span>`; }
       else {
         const maxVal = Math.max(1, ...entries.map(([, v]) => v));
-        fb.innerHTML = entries.map(([name, count]) => `<div class="feed-row"><span class="mono" style="width:190px;">${esc(name)}</span><div class="feed-bar-wrap"><span style="width:${Math.max(4, (count / maxVal) * 100)}%;"></span></div><span class="mono num" style="width:55px; text-align:right;">${count}</span></div>`).join("");
+        fb.innerHTML = entries.map(([name, count]) => `<div class="feed-row"><span class="mono feed-name">${esc(name)}</span><div class="feed-bar-wrap"><span style="width:${Math.max(4, (count / maxVal) * 100)}%;"></span></div><span class="mono num feed-count">${count}</span></div>`).join("");
       }
     }
     function renderModalityMatrix() {
@@ -645,7 +703,7 @@
         const matching = state.providers.filter((p) => (p.modalities || []).includes(m));
         const healthy = matching.filter((p) => p.runtime?.enabled !== false && (p.runtime?.healthScore ?? 80) >= 50).length;
         const keyless = matching.filter((p) => p.authType === "keyless").length;
-        return `<button class="mod-tile" data-jump-mod="${m}"><span class="m-name">${m}</span><span class="m-stat">${healthy}/${matching.length} healthy</span><span class="badge ${keyless > 0 ? "b-green" : "b-amber"}" style="align-self:flex-start;">${keyless} keyless</span></button>`;
+        return `<button type="button" class="mod-tile" data-jump-mod="${m}"><span class="m-name">${m}</span><span class="m-stat">${healthy}/${matching.length} healthy</span><span class="badge mod-badge ${keyless > 0 ? "b-green" : "b-amber"}">${keyless} keyless</span></button>`;
       }).join("");
     }
     function renderLatencyChart() {
@@ -682,13 +740,13 @@
         const circuitOpen = (rt.circuitOpenUntil || 0) > Date.now();
         const authBadge = authBadgeHtml(p.authType);
         const keyBadge = rt.hasByokKey || p.envKeyConfigured ? `<span class="badge b-green">key set</span>` : p.authType === "byok-optional" ? `<span class="badge b-gray">no key</span>` : `<span class="badge b-gray">not needed</span>`;
-        return `<tr><td><button type="button" class="link-btn" data-inspect="${esc(p.id)}">${esc(p.name)}</button> ${p.isCustom ? '<span class="badge b-purple">custom</span>' : ""}<div class="mono muted">${esc(p.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((p.rateLimitNote || "").slice(0, 90))}</div></td><td>${authBadge}<div class="mono muted" style="margin-top:4px;">${esc(p.adapter)}</div></td><td><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div class="muted" style="font-size:11px; margin-top:4px;">${(p.models || []).length} model(s)</div></td><td class="num"><div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit</span>' : ""}</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div><div class="muted" style="font-size:11px; margin-top:3px;">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div></td><td>${keyBadge}</td><td><div style="display:flex; gap:5px; flex-wrap:wrap;"><button type="button" class="sm" data-inspect="${esc(p.id)}">Inspect</button><button type="button" class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">${rt.enabled ? "Disable" : "Enable"}</button>${p.isCustom ? `<button type="button" class="sm danger" data-del-provider="${esc(p.id)}">Del</button>` : ""}</div></td></tr>`;
+        return `<tr><td><button type="button" class="link-btn" data-inspect="${esc(p.id)}">${esc(p.name)}</button> ${p.isCustom ? '<span class="badge b-purple">custom</span>' : ""}<div class="mono muted">${esc(p.id)}</div><div class="muted text-2xs mt-2xs">${esc((p.rateLimitNote || "").slice(0, 90))}</div></td><td>${authBadge}<div class="mono muted mt-sm">${esc(p.adapter)}</div></td><td><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div class="muted text-2xs mt-sm">${(p.models || []).length} model(s)</div></td><td class="num"><div>${score}% ${circuitOpen ? '<span class="badge b-red">circuit</span>' : ""}</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div><div class="muted text-2xs mt-xs">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)} ms` : "unprobed"}</div></td><td>${keyBadge}</td><td><div class="row-gap-xs"><button type="button" class="sm" data-inspect="${esc(p.id)}">Inspect</button><button type="button" class="sm" data-toggle-provider="${esc(p.id)}" data-enabled="${rt.enabled ? "1" : "0"}">${rt.enabled ? "Disable" : "Enable"}</button>${p.isCustom ? `<button type="button" class="sm danger" data-del-provider="${esc(p.id)}">Del</button>` : ""}</div></td></tr>`;
       }).join("");
       $("providersCardGrid").innerHTML = filtered.map((p) => {
         const rt = p.runtime || { enabled: true, healthScore: 100, ewmaLatencyMs: 0 };
         const score = Math.round(rt.healthScore ?? 100), barColor = healthColor(score);
         const authBadge = authBadgeHtml(p.authType);
-        return `<button type="button" class="p-card" data-inspect="${esc(p.id)}"><div class="p-card-head"><div><strong>${esc(p.name)}</strong><div class="mono muted">${esc(p.id)}</div></div>${authBadge}</div><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div style="display:flex; align-items:center; justify-content:space-between; font-size:12px;"><span class="num">${score}% health · ${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</span><span class="badge ${rt.enabled ? "b-green" : "b-red"}">${rt.enabled ? "enabled" : "disabled"}</span></div><div class="health-bar" style="width:100%;"><span style="width:${score}%; background:${barColor};"></span></div></button>`;
+        return `<button type="button" class="p-card" data-inspect="${esc(p.id)}"><div class="p-card-head"><div><strong>${esc(p.name)}</strong><div class="mono muted">${esc(p.id)}</div></div>${authBadge}</div><div class="mod-list">${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}</div><div class="row-between-sm"><span class="num">${score}% health · ${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</span><span class="badge ${rt.enabled ? "b-green" : "b-red"}">${rt.enabled ? "enabled" : "disabled"}</span></div><div class="health-bar health-bar-full"><span style="width:${score}%; background:${barColor};"></span></div></button>`;
       }).join("");
     }
     function openProviderDrawer(id) {
@@ -696,10 +754,10 @@
       state.drawerProviderId = id;
       const rt = p.runtime || { enabled: true, healthScore: 100, ewmaLatencyMs: 0, customBaseUrl: "" };
       $("drTitle").textContent = p.name; $("drId").textContent = `${p.id} • ${p.adapter}`;
-      $("drBadges").innerHTML = `<span class="badge ${p.authType === "keyless" ? "b-green" : p.authType === "local-no-key" ? "b-blue" : "b-amber"}">${esc(p.authType)}</span>${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}`;
-      $("drStats").innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;"><div><span class="muted">Health Score:</span> <strong class="num">${Math.round(rt.healthScore ?? 100)}%</strong></div><div><span class="muted">EWMA Latency:</span> <strong class="num">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</strong></div><div style="grid-column:span 2;"><span class="muted">Base URL:</span> <span class="mono">${esc(p.baseUrl)}</span></div><div style="grid-column:span 2;"><span class="muted">Rate Limit:</span> ${esc(p.rateLimitNote || "N/A")}</div></div>`;
+      $("drBadges").innerHTML = `${authBadgeHtml(p.authType)}${(p.modalities || []).map((m) => `<span class="badge b-gray">${esc(m)}</span>`).join("")}`;
+      $("drStats").innerHTML = `<div class="drawer-stats-grid"><div><span class="muted">Health Score:</span> <strong class="num">${Math.round(rt.healthScore ?? 100)}%</strong></div><div><span class="muted">EWMA Latency:</span> <strong class="num">${rt.ewmaLatencyMs ? `${Math.round(rt.ewmaLatencyMs)}ms` : "unprobed"}</strong></div><div class="span-2"><span class="muted">Base URL:</span> <span class="mono">${esc(p.baseUrl)}</span></div><div class="span-2"><span class="muted">Rate Limit:</span> ${esc(p.rateLimitNote || "N/A")}</div></div>`;
       $("drBaseUrl").value = rt.customBaseUrl || ""; $("drByok").value = "";
-      $("drModels").innerHTML = (p.models || []).map((m) => `<button class="sm mono" data-copy-model="${esc(p.id + "/" + m.id)}" title="Click to copy model ID">${esc(m.id)}</button>`).join("");
+      $("drModels").innerHTML = (p.models || []).map((m) => `<button type="button" class="sm mono" data-copy-model="${esc(p.id + "/" + m.id)}" title="Click to copy model ID">${esc(m.id)}</button>`).join("");
       $("drNotes").textContent = p.notes || ""; $("drawerOverlay").classList.add("open");
     }
     async function loadMetaPool() {
@@ -719,7 +777,7 @@
         if (!items.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No Meta-Pool endpoints found. Click "Sync 1,000+ Live Feeds" to ingest them.</td></tr>`; return; }
         tbody.innerHTML = items.map((ep) => {
           const score = Math.round(ep.healthScore ?? 80), barColor = healthColor(score);
-          return `<tr><td><strong>${esc(ep.name)}</strong><div class="mono muted">${esc(ep.id)}</div><div class="muted" style="font-size:11px; margin-top:2px;">${esc((ep.description || "").slice(0, 120))}</div></td><td><span class="badge b-blue">${esc(ep.category)}</span><div class="mono muted" style="font-size:11px; margin-top:4px;">${esc(ep.sourceFeed)}</div></td><td><span class="badge b-gray">${esc(ep.protocol)}</span></td><td class="num"><div>${score}%</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div></td><td class="mono" style="font-size:11px; max-width:230px; word-break:break-all;">${esc(ep.url)}</td><td><button class="sm" data-copy-meta="${esc(ep.id)}">Copy cURL</button></td></tr>`;
+          return `<tr><td><strong>${esc(ep.name)}</strong><div class="mono muted">${esc(ep.id)}</div><div class="muted text-2xs mt-2xs">${esc((ep.description || "").slice(0, 120))}</div></td><td><span class="badge b-blue">${esc(ep.category)}</span><div class="mono muted text-2xs mt-sm">${esc(ep.sourceFeed)}</div></td><td><span class="badge b-gray">${esc(ep.protocol)}</span></td><td class="num"><div>${score}%</div><div class="health-bar"><span style="width:${score}%; background:${barColor};"></span></div></td><td class="mono url-cell">${esc(ep.url)}</td><td><button type="button" class="sm" data-copy-meta="${esc(ep.id)}">Copy cURL</button></td></tr>`;
         }).join("");
       } catch (e) { $("metaBody").innerHTML = `<tr><td colspan="6" class="muted">Meta-Pool error: ${esc(e.message)}</td></tr>`; }
     }
@@ -728,7 +786,7 @@
       if (!entries.length) { grid.innerHTML = `<div class="muted">No aliases loaded.</div>`; return; }
       grid.innerHTML = entries.map(([name, cfg]) => {
         const stratBadge = cfg.strategy === "race" ? `<span class="badge b-purple">race (hedged)</span>` : cfg.strategy === "latency-first" ? `<span class="badge b-blue">latency</span>` : `<span class="badge b-green">${esc(cfg.strategy)}</span>`;
-        return `<div class="alias-card"><div class="alias-head"><div><span class="mono" style="font-size:14px; font-weight:700;">${esc(name)}</span><span class="badge b-gray" style="margin-left:6px;">${esc(cfg.modality)}</span></div>${stratBadge}</div><div class="muted" style="font-size:12px;">${esc(cfg.description || "")}</div><div class="chain-list">${(cfg.candidates || []).map((step) => `<span class="chain-step">${esc(step.provider + "/" + step.model)}</span>`).join("")}</div><div><button class="sm primary" data-try-alias="${esc(name)}" data-try-mod="${esc(cfg.modality)}">Try in Playground</button></div></div>`;
+        return `<div class="alias-card"><div class="alias-head"><div><span class="mono alias-name">${esc(name)}</span><span class="badge b-gray ml-xs">${esc(cfg.modality)}</span></div>${stratBadge}</div><div class="muted text-sm">${esc(cfg.description || "")}</div><div class="chain-list">${(cfg.candidates || []).map((step) => `<span class="chain-step">${esc(step.provider + "/" + step.model)}</span>`).join("")}</div><div><button type="button" class="sm primary" data-try-alias="${esc(name)}" data-try-mod="${esc(cfg.modality)}">Try in Playground</button></div></div>`;
       }).join("");
     }
     function renderKeys(keys) {
@@ -736,7 +794,7 @@
       if (!keys.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No API keys created yet.</td></tr>`; return; }
       tbody.innerHTML = keys.map((k) => {
         const quotaPct = k.monthlyQuota ? Math.min(100, Math.round(((k.usedRequests || 0) / k.monthlyQuota) * 100)) : 0;
-        return `<tr><td><strong>${esc(k.name)}</strong><div class="mono muted">${esc(k.prefix)}...</div></td><td><div class="mod-list">${(k.scopes || []).map((s) => `<span class="badge b-gray">${esc(s)}</span>`).join("")}</div></td><td class="num">${k.rpmLimit} / ${k.rpdLimit}</td><td class="num"><div>${k.usedRequests ?? 0}${k.monthlyQuota ? ` / ${k.monthlyQuota}` : " reqs"}</div>${k.monthlyQuota ? `<div class="health-bar"><span style="width:${quotaPct}%; background:var(--blue);"></span></div>` : ""}</td><td>${k.enabled ? '<span class="badge b-green">active</span>' : '<span class="badge b-red">disabled</span>'}</td><td><div style="display:flex; gap:5px;"><button class="sm" data-toggle-key="${esc(k.id)}" data-enabled="${k.enabled ? "1" : "0"}">${k.enabled ? "Disable" : "Enable"}</button><button class="sm danger" data-del-key="${esc(k.id)}">Delete</button></div></td></tr>`;
+        return `<tr><td><strong>${esc(k.name)}</strong><div class="mono muted">${esc(k.prefix)}...</div></td><td><div class="mod-list">${(k.scopes || []).map((s) => `<span class="badge b-gray">${esc(s)}</span>`).join("")}</div></td><td class="num">${k.rpmLimit} / ${k.rpdLimit}</td><td class="num"><div>${k.usedRequests ?? 0}${k.monthlyQuota ? ` / ${k.monthlyQuota}` : " reqs"}</div>${k.monthlyQuota ? `<div class="health-bar"><span style="width:${quotaPct}%; background:var(--blue);"></span></div>` : ""}</td><td>${k.enabled ? '<span class="badge b-green">active</span>' : '<span class="badge b-red">disabled</span>'}</td><td><div class="row-gap-xs"><button type="button" class="sm" data-toggle-key="${esc(k.id)}" data-enabled="${k.enabled ? "1" : "0"}">${k.enabled ? "Disable" : "Enable"}</button><button type="button" class="sm danger" data-del-key="${esc(k.id)}">Delete</button></div></td></tr>`;
       }).join("");
     }
     function renderLogs() {
@@ -751,7 +809,7 @@
       if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="6" class="muted">No matching requests logged.</td></tr>`; return; }
       tbody.innerHTML = filtered.map((l) => {
         const ok = l.statusCode >= 200 && l.statusCode < 300;
-        return `<tr><td class="mono muted">${esc((l.createdAt || "").replace("T", " ").slice(0, 19))}</td><td><span class="badge b-gray">${esc(l.modality)}</span></td><td><div class="mono">${esc(l.providerId)}</div><div class="muted" style="font-size:11px;">${esc(l.resolvedModel || "")}</div></td><td><span class="badge ${ok ? "b-green" : "b-red"}">${l.statusCode}</span></td><td class="num">${Math.round(l.latencyMs || 0)} ms</td><td class="muted" style="font-size:12px;">${esc(l.errorMessage || "OK")}</td></tr>`;
+        return `<tr><td class="mono muted">${esc((l.createdAt || "").replace("T", " ").slice(0, 19))}</td><td><span class="badge b-gray">${esc(l.modality)}</span></td><td><div class="mono">${esc(l.providerId)}</div><div class="muted text-2xs">${esc(l.resolvedModel || "")}</div></td><td><span class="badge ${ok ? "b-green" : "b-red"}">${l.statusCode}</span></td><td class="num">${Math.round(l.latencyMs || 0)} ms</td><td class="muted text-sm">${esc(l.errorMessage || "OK")}</td></tr>`;
       }).join("");
     }
     function renderQuickstart() {
@@ -767,11 +825,11 @@
       $("qsCode").textContent = snippets[state.qsTab] || snippets["openai-js"];
     }
     const COMMANDS = [
-      { label: "Go to Mission Control Overview", hint: "Tab", run: () => switchTab("overview") },
-      { label: "Go to Curated Providers (55+)", hint: "Tab", run: () => switchTab("providers") },
+      { label: "Go to Gateway Overview", hint: "Tab", run: () => switchTab("overview") },
+      { label: "Go to Curated Providers (56)", hint: "Tab", run: () => switchTab("providers") },
       { label: "Go to 1,000+ Meta-Pool Explorer", hint: "Tab", run: () => switchTab("metapool") },
-      { label: "Go to Smart Routing Aliases", hint: "Tab", run: () => switchTab("aliases") },
-      { label: "Go to Playground Studio", hint: "Tab", run: () => switchTab("playground") },
+      { label: "Go to Routing Aliases", hint: "Tab", run: () => switchTab("aliases") },
+      { label: "Go to API Playground", hint: "Tab", run: () => switchTab("playground") },
       { label: "Go to Scoped API Keys", hint: "Tab", run: () => switchTab("keys") },
       { label: "Go to Telemetry Logs", hint: "Tab", run: () => switchTab("logs") },
       { label: "Sync 1,000+ Meta-Pool Live Feeds", hint: "Action", run: () => $("btnSyncMeta").click() },
@@ -785,7 +843,7 @@
       const q = filter.trim().toLowerCase();
       const matched = COMMANDS.filter((c) => !q || c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
       state.cmdIndex = matched.length ? Math.max(0, Math.min(state.cmdIndex, matched.length - 1)) : 0;
-      $("cmdList").innerHTML = matched.map((c, idx) => `<button type="button" class="cmd-item ${idx === state.cmdIndex ? "selected" : ""}" data-cmd-idx="${COMMANDS.indexOf(c)}"><span>${esc(c.label)}</span><span class="kbd">${esc(c.hint)}</span></button>`).join("") || `<div class="muted" style="padding:12px;">No matching commands.</div>`;
+      $("cmdList").innerHTML = matched.map((c, idx) => `<button type="button" class="cmd-item ${idx === state.cmdIndex ? "selected" : ""}" data-cmd-idx="${COMMANDS.indexOf(c)}"><span>${esc(c.label)}</span><span class="kbd">${esc(c.hint)}</span></button>`).join("") || `<div class="muted cmd-empty">No matching commands.</div>`;
     }
     $("btnConnect").addEventListener("click", () => { state.token = $("adminToken").value.trim(); localStorage.setItem("zeropool_admin_token", state.token); loadAll(); });
     $("btnTheme").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
@@ -946,20 +1004,20 @@
         const prov = res.headers.get("X-ZeroPool-Provider") || "-", modUsed = res.headers.get("X-ZeroPool-Model") || "-", lat = res.headers.get("X-ZeroPool-Latency-Ms") || "-", cache = res.headers.get("X-ZeroPool-Cache") || "-", raced = res.headers.get("X-ZeroPool-Raced") === "true";
         $("pgMeta").innerHTML = `<span class="badge ${res.ok ? "b-green" : "b-red"}">HTTP ${res.status}</span><span class="badge b-blue">${esc(prov)}</span><span class="badge b-gray mono">${esc(modUsed)}</span><span class="badge b-gray num">${esc(lat)} ms</span><span class="badge ${cache === "HIT" ? "b-cyan" : "b-gray"}">Cache: ${esc(cache)}</span>${raced ? '<span class="badge b-purple">RACED</span>' : ""}`;
         const ct = res.headers.get("content-type") || "";
-        if (ct.startsWith("audio/")) { const blob = await res.blob(); if (state.lastAudioUrl) URL.revokeObjectURL(state.lastAudioUrl); state.lastAudioUrl = URL.createObjectURL(blob); $("pgVisual").innerHTML = `<audio controls src="${state.lastAudioUrl}" style="width:100%;"></audio>`; $("pgOutput").textContent = `Audio stream received (${blob.size} bytes, ${ct})`; }
+        if (ct.startsWith("audio/")) { const blob = await res.blob(); if (state.lastAudioUrl) URL.revokeObjectURL(state.lastAudioUrl); state.lastAudioUrl = URL.createObjectURL(blob); $("pgVisual").innerHTML = `<audio controls src="${state.lastAudioUrl}" class="pg-audio"></audio>`; $("pgOutput").textContent = `Audio stream received (${blob.size} bytes, ${ct})`; }
         else {
           const text = await res.text();
           try {
             const json = JSON.parse(text);
-            if (modality === "image" && json.data?.[0]?.url) $("pgVisual").innerHTML = `<img src="${esc(json.data[0].url)}" alt="Generated" style="max-width:100%; max-height:360px; border-radius:8px; border:1px solid var(--border);" />`;
-            else if (modality === "search" && Array.isArray(json.results)) $("pgVisual").innerHTML = json.results.slice(0, 5).map((r) => `<div class="search-result-card"><a href="${esc(r.url || "#")}" target="_blank" rel="noopener noreferrer">${esc(r.title || "Result")}</a><div class="muted" style="font-size:12px; margin-top:3px;">${esc((r.snippet || "").slice(0, 200))}</div></div>`).join("");
-            else if (modality === "translate" && json.translatedText) $("pgVisual").innerHTML = `<div class="banner success" style="margin-bottom:0;"><strong>Translation (${esc(json.source)} -> ${esc(json.target)}):</strong> <span>${esc(json.translatedText)}</span></div>`;
+            if (modality === "image" && json.data?.[0]?.url) $("pgVisual").innerHTML = `<img src="${esc(json.data[0].url)}" alt="Generated" class="pg-image" />`;
+            else if (modality === "search" && Array.isArray(json.results)) $("pgVisual").innerHTML = json.results.slice(0, 5).map((r) => `<div class="search-result-card"><a href="${esc(r.url || "#")}" target="_blank" rel="noopener noreferrer">${esc(r.title || "Result")}</a><div class="muted text-sm mt-xs">${esc((r.snippet || "").slice(0, 200))}</div></div>`).join("");
+            else if (modality === "translate" && json.translatedText) $("pgVisual").innerHTML = `<div class="banner success mb-0"><strong>Translation (${esc(json.source)} -> ${esc(json.target)}):</strong> <span>${esc(json.translatedText)}</span></div>`;
             $("pgOutput").textContent = JSON.stringify(json, null, 2);
           } catch { $("pgOutput").textContent = text; }
         }
         state.pgHistory.unshift({ modality, model, input }); state.pgHistory = state.pgHistory.slice(0, 6);
         $("pgHistoryWrap").classList.remove("hidden");
-        $("pgHistoryList").innerHTML = state.pgHistory.map((h, i) => `<button class="sm" data-pg-hist="${i}">${esc(h.modality)}:${esc(h.model)}</button>`).join("");
+        $("pgHistoryList").innerHTML = state.pgHistory.map((h, i) => `<button type="button" class="sm" data-pg-hist="${i}">${esc(h.modality)}:${esc(h.model)}</button>`).join("");
         loadAll();
       } catch (e) { $("pgOutput").textContent = `Request failed: ${e.message}`; }
     });

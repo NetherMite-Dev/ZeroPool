@@ -2,6 +2,18 @@
 
 All automated nightly syncs and manual registry updates are recorded here.
 
+## 2027.01.01 — Nightly Keyless Provider Sync
+- **Added `you-com-mcp-free` (`active`, `https://api.you.com/mcp/free`):** Official zero-key Streamable HTTP MCP server exposing `you-search`, `you-extract`, and `you-discover` (100 queries/day per IP keyless). Verified **HTTP 200 in 341ms** on JSON-RPC `tools/list`.
+- **Re-probed all 34 existing keyless providers (`lastVerified` -> `2027-01-01`):**
+  - **Strong & steady:** `gutendex-search` **388ms** (2nd consecutive fast night), `mymemory-translate` **801ms** (`quotaFinished: false`), `firecrawl-keyless` **413ms**, `kilo-gateway` **270ms**, `ovhcloud-anon` **673ms**, `llm7-io` **461ms** (`experimental`), `pollinations-image-classic` **367ms**, `ai-horde-image` **483ms**, `ai-horde-text` **280ms**, `jina-reader` **478ms**, `github-public-search` **153ms**, `arxiv-search` **245ms**, `pypi-registry` **127ms**, `npm-registry` **227ms**, `osv-vulns` **244ms**, `frankfurter-fx` **244ms**, `open-meteo` **293ms**.
+  - **Flagged / Monitoring (0 removed, 0 downgraded):**
+    - `wikipedia-rest` (`active`): transient HTTP 429 on shared cloud runner IP.
+    - `tavily-keyless` (`experimental`): HTTP 429 `ip_rate_limit_exceeded` (4th night on shared cloud IP).
+    - `context-dev-keyless` (`experimental`): HTTP 401 (3rd night on shared cloud IP).
+    - `searxng-public` (`experimental`): HTML bot challenge instead of JSON.
+    - `binance-market` (`active`): HTTP 451 geo-restriction on US cloud runner IP.
+- **Totals (`v2027.01.01`):** 57 curated providers (35 `keyless` [31 `active`, 4 `experimental`, 0 `degraded`], 6 `local-no-key`, 16 `byok-optional`), 16 aliases.
+
 ## 2026.12.31 — Nightly Keyless Provider Sync
 - **Promoted `gutendex-search` (`degraded` -> `active`):** Recovered from 25.1s timeout to **HTTP 200 in 368ms** on `/books/?ids=1342` (updated `healthCheckPath`).
 - **Recovered `mymemory-translate`:** Back to **HTTP 200 (797ms, `quotaFinished: false`)**.

@@ -25,8 +25,13 @@ const ALL_MODALITIES = [
   "tools",
 ] as const;
 
+const httpUrlSchema = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//i.test(u), { message: "URL must use http:// or https://" });
+
 const createKeySchema = z.object({
-  name: z.string().min(1).max(80),
+  name: z.string().trim().min(1).max(80),
   scopes: z.array(z.enum(ALL_MODALITIES)).min(1),
   rpmLimit: z.number().int().min(1).max(10_000).optional(),
   rpdLimit: z.number().int().min(1).max(1_000_000).optional(),
@@ -34,22 +39,37 @@ const createKeySchema = z.object({
   expiresAt: z.string().nullable().optional(),
 });
 
+const patchKeySchema = z.object({
+  enabled: z.boolean().optional(),
+  name: z.string().trim().min(1).max(80).optional(),
+  scopes: z.array(z.enum(ALL_MODALITIES)).min(1).optional(),
+  rpmLimit: z.number().int().min(1).max(10_000).optional(),
+  rpdLimit: z.number().int().min(1).max(1_000_000).optional(),
+  monthlyQuota: z.number().int().min(0).max(10_000_000).optional(),
+});
+
 const patchProviderSchema = z.object({
   enabled: z.boolean().optional(),
-  customBaseUrl: z.string().nullable().optional(),
+  customBaseUrl: httpUrlSchema.nullable().optional(),
   byokKey: z.string().nullable().optional(),
 });
 
 const createCustomProviderSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/).min(2).max(50),
-  name: z.string().min(2).max(80),
-  baseUrl: z.string().url(),
+  name: z.string().trim().min(2).max(80),
+  baseUrl: httpUrlSchema,
   authType: z.enum(["keyless", "local-no-key", "byok-optional"]).default("keyless"),
   modalities: z.array(z.enum(ALL_MODALITIES)).min(1),
-  defaultModel: z.string().min(1).max(120).default("default"),
+  defaultModel: z.string().trim().min(1).max(120).default("default"),
   byokKey: z.string().optional(),
   notes: z.string().max(300).optional(),
 });
+
+function clampInt(raw: string | undefined, fallback: number, min: number, max: number): number {
+  const n = Number.parseInt(raw || "", 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
 
 export function createAdminRoutes(deps: {
   adminToken: string;
@@ -92,8 +112,8 @@ export function createAdminRoutes(deps: {
     const q = c.req.query("q");
     const category = c.req.query("category");
     const source = c.req.query("source");
-    const limit = Number.parseInt(c.req.query("limit") || "60", 10) || 60;
-    const offset = Number.parseInt(c.req.query("offset") || "0", 10) || 0;
+    const limit = clampInt(c.req.query("limit"), 60, 1, 500);
+    const offset = clampInt(c.req.query("offset"), 0, 0, 100_000);
     return c.json({
       stats: deps.metaPool.stats(),
       items: deps.metaPool.search({ q, category, source, limit, offset }),
@@ -117,15 +137,11 @@ export function createAdminRoutes(deps: {
   });
 
   app.patch("/keys/:id", async (c) => {
-    const body = (await c.req.json().catch(() => ({}))) as {
-      enabled?: boolean;
-      name?: string;
-      scopes?: Modality[];
-      rpmLimit?: number;
-      rpdLimit?: number;
-      monthlyQuota?: number;
-    };
-    const updated = deps.keyRepo.update(c.req.param("id"), body);
+    const parsed = patchKeySchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return c.json({ error: { message: "Invalid key update payload.", details: parsed.error.flatten() } }, 400);
+    }
+    const updated = deps.keyRepo.update(c.req.param("id"), parsed.data);
     if (!updated) return c.json({ error: { message: "Key not found." } }, 404);
     return c.json({ key: updated });
   });
@@ -194,7 +210,7 @@ export function createAdminRoutes(deps: {
     }
     const parsed = patchProviderSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
-      return c.json({ error: { message: "Invalid provider update." } }, 400);
+      return c.json({ error: { message: "Invalid provider update.", details: parsed.error.flatten() } }, 400);
     }
     if (parsed.data.enabled !== undefined) deps.stateRepo.setEnabled(id, parsed.data.enabled);
     if (parsed.data.customBaseUrl !== undefined) {
@@ -222,7 +238,7 @@ export function createAdminRoutes(deps: {
   });
 
   app.get("/logs", (c) => {
-    const limit = Number.parseInt(c.req.query("limit") || "100", 10) || 100;
+    const limit = clampInt(c.req.query("limit"), 100, 1, 500);
     return c.json({ logs: deps.logRepo.recent(limit) });
   });
 

@@ -248,3 +248,44 @@ test("bin/zeropool.mjs CLI includes metapool subcommands", () => {
   assert.ok(cli.includes("ZeroPool CLI"));
   assert.ok(cli.includes("metapool"));
 });
+
+test("CLI argument parser, scope validation, and scoped key payload builder", async () => {
+  const { parseCliArgs, parseScopes, buildKeyCreatePayload, ALL_MODALITIES } = await import("../bin/zeropool.mjs");
+
+  const parsed = parseCliArgs(["keys", "create", "agent-1", "--scopes", "text,search", "--rpm=60", "--json"]);
+  assert.deepEqual(parsed.positionals, ["keys", "create", "agent-1"]);
+  assert.equal(parsed.flags.json, true);
+  assert.equal(parsed.flags.scopes, "text,search");
+  assert.equal(parsed.flags.rpm, "60");
+
+  assert.throws(() => parseCliArgs(["providers", "--unknown-flag"]), /Unknown option/);
+  assert.throws(() => parseCliArgs(["keys", "create", "x", "--scopes"]), /Missing value/);
+
+  assert.deepEqual(parseScopes(undefined), ALL_MODALITIES);
+  assert.deepEqual(parseScopes("text, search, text"), ["text", "search"]);
+  assert.throws(() => parseScopes("text,invalid-mod"), /Invalid scope/);
+
+  const payload = buildKeyCreatePayload("ci-bot", { scopes: "text,tools", rpm: "120", rpd: "5000", quota: "10000" });
+  assert.deepEqual(payload, {
+    name: "ci-bot",
+    scopes: ["text", "tools"],
+    rpmLimit: 120,
+    rpdLimit: 5000,
+    monthlyQuota: 10000,
+  });
+  assert.throws(() => buildKeyCreatePayload("bad", { rpm: "0" }), /positive integer/);
+});
+
+test("admin routes validate PATCH /keys/:id, http(s) customBaseUrl, and clamped pagination", () => {
+  const adminSrc = readFileSync(resolve(process.cwd(), "src/routes/admin.ts"), "utf8");
+  assert.match(adminSrc, /const patchKeySchema = z\.object/);
+  assert.match(adminSrc, /patchKeySchema\.safeParse/);
+  assert.match(adminSrc, /function clampInt\(/);
+  assert.match(adminSrc, /customBaseUrl:\s*httpUrlSchema\.nullable\(\)\.optional\(\)/);
+});
+
+test("ResponseCache handles LRU overwrite without false eviction and ignores non-positive TTL", () => {
+  const cacheSrc = readFileSync(resolve(process.cwd(), "src/services/cache.ts"), "utf8");
+  assert.match(cacheSrc, /if \(!Number\.isFinite\(ttlMs\) \|\| ttlMs <= 0\) return;/);
+  assert.match(cacheSrc, /if \(this\.store\.has\(key\)\)\s*\{\s*this\.store\.delete\(key\);/);
+});

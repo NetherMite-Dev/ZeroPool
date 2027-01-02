@@ -1,10 +1,10 @@
 # ZeroPool v3.0
 
-Self-hosted, OpenAI- and Anthropic-compatible multimodal AI and tool gateway. It pools 56 curated providers (34 keyless, 6 local zero-key, 16 optional BYOK) alongside a live 1,000+ keyless Meta-Pool ingestor across 11 modalities, behind scoped API keys, routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
+Self-hosted, OpenAI- and Anthropic-compatible multimodal AI and tool gateway. It pools 57 curated providers (35 keyless, 6 local zero-key, 16 optional BYOK) alongside a live 1,000+ keyless Meta-Pool ingestor across 11 modalities, behind scoped API keys, routing aliases, hedged racing, LRU caching, and a zero-CDN admin dashboard.
 
 ## What's New in v3.0
 
-- **56 curated providers (34 keyless, 6 local, 16 BYOK)** across **11 modalities**: `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, `translate`, and `tools`.
+- **57 curated providers (35 keyless, 6 local, 16 BYOK)** across **11 modalities**: `text`, `vision`, `image`, `audio` (TTS), `stt` (Whisper), `video`, `embedding`, `search`, `reader`, `translate`, and `tools`.
 - **1,000+ keyless Meta-Pool ingestor (`MetaPoolService` + SQLite `meta_endpoints`)**:
   - Ingests, normalizes, and deduplicates 4 machine-readable feeds:
     1. `marcelscruz/public-apis` (~977 `Auth: ""` keyless APIs)
@@ -21,7 +21,7 @@ Self-hosted, OpenAI- and Anthropic-compatible multimodal AI and tool gateway. It
   - Academic & books: `crossref-search`, `pubmed-search`, `europepmc-search`, `dblp-search` (`api.dblp.org/v1`), `doaj-search`, `openlibrary-search`, `gutendex-search`
   - Dev & grounding tools: `stackexchange-search`, `osv-vulns`, `npm-registry`, `pypi-registry`, `open-meteo`, `frankfurter-fx`, `binance-market`, `dictionary-dev`
 - **16 routing aliases** including `translate-best`, `search-books`, `tools-best`, and a 7-engine `search-papers` academic pool.
-- **Zero-CDN v3.0 dashboard & CLI**: Meta-Pool explorer tab plus `zeropool metapool sync|stats|search`.
+- **Zero-CDN v3.0 dashboard & full CLI**: Meta-Pool explorer tab plus CLI management for providers, aliases, logs, scoped keys, and `--json` output.
 
 ## Quick Start
 
@@ -57,7 +57,7 @@ npm run dev
 | `POST /v1/translate` | `translate` | MyMemory + LibreTranslate keyless translation |
 | `GET /v1/tools` | `tools` | Search curated tools + 1,000+ Meta-Pool endpoints |
 | `POST /v1/tools/call` | `tools` | SSRF-guarded execution for curated & Meta-Pool tools |
-| `GET /v1/models` | all | Lists all 16 aliases + 56 curated providers/models |
+| `GET /v1/models` | all | Lists all 16 aliases + 57 curated providers/models |
 
 ## Examples
 
@@ -107,11 +107,15 @@ export ZEROPOOL_URL="http://127.0.0.1:8787"
 export ZEROPOOL_ADMIN_TOKEN="your_admin_token"
 
 npx zeropool status
-npx zeropool providers
+npx zeropool providers --json
+npx zeropool providers disable pollinations-text
+npx zeropool aliases
+npx zeropool logs 20
 npx zeropool metapool sync      # Ingest 1,000+ live keyless endpoints
 npx zeropool metapool stats     # Show feed counts & categories
 npx zeropool metapool search weather
-npx zeropool keys create "my-agent"
+npx zeropool keys create "my-agent" --scopes text,search,tools --rpm 60
+npx zeropool keys revoke <key-id>
 ```
 
 ## Security & Reliability

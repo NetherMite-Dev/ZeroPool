@@ -39,7 +39,10 @@ export class ResponseCache {
   }
 
   set(key: string, item: Omit<CacheItem, "expiresAt">, ttlMs: number): void {
-    if (this.store.size >= this.maxEntries) {
+    if (!Number.isFinite(ttlMs) || ttlMs <= 0) return;
+    if (this.store.has(key)) {
+      this.store.delete(key);
+    } else if (this.store.size >= this.maxEntries) {
       const oldestKey = this.store.keys().next().value;
       if (oldestKey) this.store.delete(oldestKey);
     }
@@ -53,6 +56,10 @@ export class ResponseCache {
   }
 
   stats(): { entries: number; hits: number; misses: number; hitRate: number } {
+    const now = Date.now();
+    for (const [k, item] of this.store) {
+      if (now > item.expiresAt) this.store.delete(k);
+    }
     const total = this.hits + this.misses;
     return {
       entries: this.store.size,
